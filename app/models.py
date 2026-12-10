@@ -1,0 +1,247 @@
+"""Database tables (SQLModel). Every table in the scope is created from Phase 1,
+so later phases need no migrations.
+
+Conventions:
+- Event timestamps (`created_at`, `given_at`, ...) are timezone-aware UTC. SQLModel
+  rejects naive datetimes and returns aware UTC on read. Use `utcnow()`.
+- Plan dates/times (medicine times, appointment dates) are IST wall-clock values,
+  exactly as written on the discharge papers.
+- DB enum members are lowercase so plain strings ("paused") and enum members
+  both round-trip through SQLAlchemy.
+- JSON columns are not change-tracked in place: reassign the list/dict to save.
+"""
+
+from datetime import UTC, date, datetime, time
+from enum import StrEnum
+from typing import Any
+
+from sqlmodel import JSON, Field, SQLModel
+
+
+def utcnow() -> datetime:
+    """Current time, timezone-aware UTC."""
+    return datetime.now(UTC)
+
+
+# ---------------------------------------------------------------- enums
+
+
+class MotherStatus(StrEnum):
+    active = "active"
+    paused = "paused"
+    stopped = "stopped"
+
+
+class DeliveryType(StrEnum):
+    vaginal = "vaginal"
+    assisted = "assisted"
+    c_section = "c_section"
+
+
+class PlanStatus(StrEnum):
+    draft = "draft"
+    verified = "verified"
+
+
+class AppointmentStatus(StrEnum):
+    scheduled = "scheduled"
+    done = "done"
+    missed = "missed"
+    rescheduled = "rescheduled"
+    cancelled = "cancelled"
+
+
+class Direction(StrEnum):
+    inbound = "inbound"
+    outbound = "outbound"
+
+
+class MessageKind(StrEnum):
+    inbound = "inbound"  # anything she sends
+    reply = "reply"  # agent / fallback answer to her message
+    command = "command"  # reply to HELP, PAUSE, ...
+    safety = "safety"  # fixed safety reply; always sent, even when paused
+    reminder = "reminder"
+    checkin = "checkin"
+    report = "report"
+    consent = "consent"
+    system = "system"
+
+
+class Subject(StrEnum):
+    mother = "mother"
+    baby = "baby"
+    unclear = "unclear"
+
+
+class AlertLevel(StrEnum):
+    emergency = "emergency"
+    urgent = "urgent"
+    monitor = "monitor"
+    unclear = "unclear"
+
+
+class AlertStatus(StrEnum):
+    open = "open"
+    acknowledged = "acknowledged"
+    resolved = "resolved"
+
+
+# ---------------------------------------------------------------- tables
+
+
+class Mother(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    phone: str = Field(unique=True, index=True)  # E.164, e.g. +91XXXXXXXXXX
+    name: str
+    language: str = "kn"
+    age: int | None = None
+    district: str | None = None
+
+    # Delivery details
+    delivery_date: date | None = None
+    delivery_type: DeliveryType | None = None
+    delivery_hospital: str | None = None
+    baby_birth_weight_g: int | None = None
+
+    status: MotherStatus = MotherStatus.active
+
+    # Preferences (IST wall-clock). Medicine reminders are grouped into these two.
+    morning_reminder_time: time = time(8, 0)
+    evening_reminder_time: time = time(20, 0)
+    checkin_enabled: bool = False  # check-ins are opt-in
+    checkin_time: time | None = time(18, 0)
+    checkin_every_days: int = 1  # becomes 2 after 5 "good" replies in a row
+    good_streak: int = 0
+
+    last_inbound_at: datetime | None = None  # for the WhatsApp 24-hour window
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class Consent(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    mother_id: int = Field(foreign_key="mother.id", index=True)
+    wording_version: str = "v1"
+    given_at: datetime = Field(default_factory=utcnow)
+    revoked_at: datetime | None = None
+
+    share_with_doctor: bool = False
+    # e.g. ["medications", "symptoms", "mood", "appointments", "questions"]
+    shared_categories: list[str] = Field(default_factory=list, sa_type=JSON)
+    # [{"name": ..., "phone": ..., "relation": ...}] — the only people alerts go to
+    emergency_contacts: list[dict[str, Any]] = Field(default_factory=list, sa_type=JSON)
+
+
+class CarePlan(SQLModel, table=True):
+    __tablename__ = "care_plan"
+
+    id: int | None = Field(default=None, primary_key=True)
+    mother_id: int = Field(foreign_key="mother.id", index=True)
+    status: PlanStatus = PlanStatus.draft  # only `verified` plans reach the mother
+
+    delivery: dict[str, Any] = Field(default_factory=dict, sa_type=JSON)
+    risk_factors: list[str] = Field(default_factory=list, sa_type=JSON)
+    instructions: list[str] = Field(default_factory=list, sa_type=JSON)
+    warning_signs: list[str] = Field(default_factory=list, sa_type=JSON)
+
+    extraction: dict[str, Any] | None = Field(default=None, sa_type=JSON)  # raw Gemini output
+    uncertain_fields: list[str] = Field(default_factory=list, sa_type=JSON)
+    source_photos: list[str] = Field(default_factory=list, sa_type=JSON)  # deleted once verified
+
+    verified_by: str | None = None
+    verified_at: datetime | None = None
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class Medication(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    mother_id: int = Field(foreign_key="mother.id", index=True)
+    care_plan_id: int | None = Field(default=None, foreign_key="care_plan.id", index=True)
+    name: str
+    dose: str  # e.g. "1 tablet (500 mg)"
+    purpose: str | None = None  # e.g. "iron", "pain relief"
+    times: list[str] = Field(default_factory=list, sa_type=JSON)  # IST "HH:MM"
+    instructions: str | None = None  # e.g. "after food"
+    start_date: date | None = None
+    end_date: date | None = None  # None = until the doctor says otherwise
+    active: bool = True
+
+
+class Appointment(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    mother_id: int = Field(foreign_key="mother.id", index=True)
+    care_plan_id: int | None = Field(default=None, foreign_key="care_plan.id", index=True)
+    title: str
+    kind: str = "other"  # "stitch_check", "postnatal_6_week", ...
+    scheduled_date: date
+    scheduled_time: time | None = None  # IST
+    location: str | None = None
+    notes: str | None = None
+    status: AppointmentStatus = AppointmentStatus.scheduled
+
+
+class Message(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    mother_id: int | None = Field(default=None, foreign_key="mother.id", index=True)
+    phone: str = Field(index=True)
+    direction: Direction
+    channel: str  # "simulator" | "whatsapp"
+    kind: MessageKind = MessageKind.inbound
+    body: str = ""
+    media_type: str | None = None
+    service_initiated: bool = False  # counts toward the 3-a-day limit (safety excluded)
+    external_id: str | None = None  # e.g. Twilio message SID
+    created_at: datetime = Field(default_factory=utcnow, index=True)
+
+
+class Observation(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    mother_id: int = Field(foreign_key="mother.id", index=True)
+    message_id: int | None = Field(default=None, foreign_key="message.id")
+    symptom: str
+    subject: Subject = Subject.mother
+    negated: bool = False
+    severity: str | None = None
+    confidence: float | None = None
+    quote: str | None = None  # her exact words
+    source: str = "extraction"  # "extraction" | "keyword" | "checkin" | "agent"
+    created_at: datetime = Field(default_factory=utcnow, index=True)
+
+
+class Alert(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    mother_id: int = Field(foreign_key="mother.id", index=True)
+    observation_id: int | None = Field(default=None, foreign_key="observation.id")
+    level: AlertLevel  # set by fixed rules only, never by the model
+    rule_id: str | None = None
+    reason: str
+    notified: list[dict[str, Any]] = Field(default_factory=list, sa_type=JSON)
+    status: AlertStatus = AlertStatus.open
+    created_at: datetime = Field(default_factory=utcnow, index=True)
+    resolved_at: datetime | None = None
+
+
+class ShareLink(SQLModel, table=True):
+    __tablename__ = "share_link"
+
+    id: int | None = Field(default=None, primary_key=True)
+    mother_id: int = Field(foreign_key="mother.id", index=True)
+    token: str = Field(unique=True, index=True)
+    categories: list[str] = Field(default_factory=list, sa_type=JSON)
+    expires_at: datetime
+    revoked_at: datetime | None = None
+    view_count: int = 0
+    last_viewed_at: datetime | None = None
+    created_at: datetime = Field(default_factory=utcnow)
+
+
+class AuditLog(SQLModel, table=True):
+    __tablename__ = "audit_log"
+
+    id: int | None = Field(default=None, primary_key=True)
+    mother_id: int | None = Field(default=None, foreign_key="mother.id", index=True)
+    actor: str  # "mother" | "agent" | "system" | "health_worker" | "doctor"
+    action: str = Field(index=True)  # e.g. "command.pause", "tool.get_care_plan"
+    detail: dict[str, Any] = Field(default_factory=dict, sa_type=JSON)
+    created_at: datetime = Field(default_factory=utcnow, index=True)

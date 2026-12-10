@@ -1,0 +1,13 @@
+{% for m in messages %}
+<div class="msg {{ m.direction.value }} {{ m.kind.value }}">
+  {%- if m.direction.value == "outbound" and m.kind.value not in ("reply",) -%}
+  <span class="kind">{{ m.kind.value }}</span>
+{% endif -%}
+  {%- if m.media_type %}🎤 Voice note{% if m.body %}
+{% endif %}{% endif -%}
+  {{ m.body }}<span class="meta">{{ m.created_at | ist }}</span>
+</div>
+{% else %}
+<div class="empty">No messages yet. Try typing HELP.</div>
+{% endfor %}
+<span id="status-badge" hx-swap-oob="true" class="badge {{ mother.status.value }}">{{ mother.status.value }}</span>

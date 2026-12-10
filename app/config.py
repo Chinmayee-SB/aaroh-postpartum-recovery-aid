@@ -1,0 +1,42 @@
+"""App settings, loaded from `.env` with pydantic-settings.
+
+Every API key is optional so the app starts without them (Phase 1 needs none).
+Never log or print these values.
+"""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=BASE_DIR / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # External services (all optional until the phase that needs them).
+    # SecretStr keeps them out of reprs and logs.
+    gemini_api_key: SecretStr | None = None
+    bhashini_user_id: SecretStr | None = None
+    bhashini_api_key: SecretStr | None = None
+    twilio_account_sid: SecretStr | None = None
+    twilio_auth_token: SecretStr | None = None
+    twilio_whatsapp_from: str | None = None
+
+    # Local storage
+    database_url: str = f"sqlite:///{BASE_DIR / 'aaroh.db'}"
+    uploads_dir: Path = BASE_DIR / "data" / "uploads"
+
+    # Mothers are in India; all schedule times are IST.
+    timezone: str = "Asia/Kolkata"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

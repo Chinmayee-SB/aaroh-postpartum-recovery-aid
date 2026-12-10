@@ -1,0 +1,19 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Databases (app DB + LangGraph checkpoint DB, incl. WAL/SHM files)
+*.db
+*.db-*
+
+# Uploaded media (voice notes, discharge photos) — never committed
+data/uploads/
+
+# OS / editor
+.DS_Store
+.vscode/
