@@ -63,6 +63,8 @@ def handle_command(session: Session, mother: Mother, command: Command) -> str:
                 reply = replies.PAUSED
             elif before == MotherStatus.paused:
                 reply = replies.ALREADY_PAUSED
+            elif before == MotherStatus.pending:
+                reply = replies.NOT_STARTED
             else:
                 reply = replies.IS_STOPPED
         case Command.RESUME:
@@ -71,6 +73,8 @@ def handle_command(session: Session, mother: Mother, command: Command) -> str:
                 reply = replies.RESUMED
             elif before == MotherStatus.active:
                 reply = replies.ALREADY_ACTIVE
+            elif before == MotherStatus.pending:
+                reply = replies.NOT_STARTED
             else:
                 reply = replies.IS_STOPPED
         case Command.STOP:

@@ -68,6 +68,33 @@ IS_STOPPED = bilingual(
     "To start again, contact your ASHA worker or hospital.",
 )
 
+NOT_STARTED = bilingual(
+    "ನಿಮ್ಮ ಸಂದೇಶಗಳು ಇನ್ನೂ ಆರಂಭವಾಗಿಲ್ಲ. ಆರಂಭಿಸಲು ಒಪ್ಪಿಗೆ ಸಂದೇಶಕ್ಕೆ YES ಎಂದು ಉತ್ತರಿಸಿ. "
+    "ತುರ್ತು ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
+    "Your messages have not started yet. To start, reply YES to the consent message. "
+    "In an emergency, call 108.",
+)
+
+
+def consent_request(name: str, hospital: str | None) -> str:
+    """First message after a health worker approves her plan (wording v1).
+    Phase 6 handles her YES / NO reply."""
+    where_kn = f"{hospital} ನಿಂದ " if hospital else ""
+    where_en = f" from {hospital}" if hospital else ""
+    return bilingual(
+        f"ನಮಸ್ಕಾರ {name}, ನಾನು ಆರೋಹ್, {where_kn}ನಿಮ್ಮ ಹೆರಿಗೆಯ ನಂತರದ ಆರೈಕೆ ಸಹಾಯಕಿ. "
+        "ನಿಮ್ಮ ಡಿಸ್ಚಾರ್ಜ್ ಯೋಜನೆಯನ್ನು ನರ್ಸ್ ಪರಿಶೀಲಿಸಿದ್ದಾರೆ. "
+        "ನಾನು ಔಷಧಿ ಮತ್ತು ತಪಾಸಣೆಯ ಜ್ಞಾಪನೆಗಳನ್ನು ಕಳುಹಿಸಬಹುದು ಮತ್ತು ನಿಮ್ಮ ಯೋಜನೆಯ ಬಗ್ಗೆ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಬಹುದು. "
+        "ನಾನು ವೈದ್ಯರಲ್ಲ. ಒಪ್ಪಿದರೆ YES ಎಂದು, ಬೇಡವಾದರೆ NO ಎಂದು ಉತ್ತರಿಸಿ. "
+        "ತುರ್ತು ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
+        f"Hello {name}, I am Aaroh, your after-delivery care helper{where_en}. "
+        "A nurse has checked your discharge plan. "
+        "I can send you medicine and check-up reminders and answer questions about your plan. "
+        "I am not a doctor. Reply YES to agree, or NO if you do not want this. "
+        "In an emergency, call 108.",
+    )
+
+
 NOT_AVAILABLE_YET = bilingual(
     "ಈ ಸೌಲಭ್ಯ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ. ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ.",
     "This is not available yet. It is coming soon.",

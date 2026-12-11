@@ -34,6 +34,8 @@ def _ignores_temperature(model: str) -> bool:
 def get_chat_model(
     temperature: float = 0.0,
     thinking: Literal["minimal", "low", "medium", "high"] = "low",
+    timeout: float = 60,
+    model: str | None = None,
 ) -> BaseChatModel:
     """Gemini chat model. Low thinking keeps short structured tasks fast and
     inside the free-tier budget; default thinking timed out (504) on Kanglish."""
@@ -41,18 +43,19 @@ def get_chat_model(
     key = settings.gemini_api_key
     if key is None or not key.get_secret_value().strip():
         raise LLMUnavailable("GEMINI_API_KEY is not set in .env")
-    if _ignores_temperature(settings.gemini_model):
+    model = model or settings.gemini_model
+    if _ignores_temperature(model):
         raise LLMUnavailable(
-            f"GEMINI_MODEL={settings.gemini_model} ignores temperature; "
+            f"{model} ignores temperature; "
             "use gemini-3.1-flash-lite (extraction must run at temperature 0)"
         )
     return ChatGoogleGenerativeAI(
-        model=settings.gemini_model,
+        model=model,
         api_key=key,
         temperature=temperature,
         thinking_config={"thinking_level": thinking.upper()},
         max_retries=3,  # retry with exponential backoff (rate limits, 5xx)
-        timeout=60,
+        timeout=timeout,
     )
 
 

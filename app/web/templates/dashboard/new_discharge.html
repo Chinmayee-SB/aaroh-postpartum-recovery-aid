@@ -1,0 +1,31 @@
+{% extends "dashboard/base.html" %}
+{% block title %}New discharge{% endblock %}
+{% block main %}
+<h1>New discharge</h1>
+<div class="sub">Photograph the discharge summary and the prescription. Gemini reads them into a draft plan; you check it against the photos before anything is sent.</div>
+
+{% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+
+<div style="display:grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 20px; margin-top: 16px">
+  <form class="card" method="post" action="/dashboard/discharge" enctype="multipart/form-data">
+    <p><label>Mother's name<br><input type="text" name="name" value="{{ form.name or '' }}" required autocomplete="off"></label></p>
+    <p><label>Mobile number (WhatsApp)<br><input type="tel" name="phone" value="{{ form.phone or '' }}" placeholder="98450 12345" required autocomplete="off"></label></p>
+    <p><label>Photos of the discharge papers (1 to 4)<br>
+      <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" capture="environment" multiple required></label></p>
+    <p>
+      <button class="btn" type="submit">Upload and read</button>
+      <button class="btn secondary" type="button" disabled title="Coming in v2">🎤 Nurse voice note</button><span class="v2">Coming in v2</span>
+    </p>
+    <p class="sub">Photos are deleted as soon as the plan is approved or rejected.</p>
+  </form>
+
+  <div class="card">
+    <strong>Demo: synthetic sample papers</strong>
+    <p class="sub">Shwetha (synthetic), normal delivery with episiotomy, gestational hypertension. Two photos: a printed summary and a handwritten-style prescription.</p>
+    <p><img src="/dashboard/sample/shwetha_summary.jpg" alt="Synthetic discharge summary" style="width:48%"> <img src="/dashboard/sample/shwetha_prescription.jpg" alt="Synthetic prescription" style="width:48%"></p>
+    <form method="post" action="/dashboard/discharge/sample">
+      <button class="btn secondary" type="submit">Use these sample papers</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -10,6 +10,7 @@ from sqlmodel import Session
 
 from app.config import get_settings
 from app.db import get_engine, init_db
+from app.web.dashboard import router as dashboard_router
 from app.web.simulator import router as simulator_router
 from app.web.simulator import timeline_router
 from data.synthetic.seed import seed_demo
@@ -32,13 +33,14 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Aaroh", lifespan=lifespan)
+app.include_router(dashboard_router)
 app.include_router(simulator_router)
 app.include_router(timeline_router)
 
 
 @app.get("/", include_in_schema=False)
 def index() -> RedirectResponse:
-    return RedirectResponse("/simulator")
+    return RedirectResponse("/dashboard")
 
 
 @app.get("/health")

@@ -1,0 +1,204 @@
+{#- Right-hand panel of the verification page. Swapped by HTMX (polling, validation errors). -#}
+{%- set uncertain = uncertain if uncertain is defined else {} -%}
+{%- set errors = errors if errors is defined else {} -%}
+{%- macro note(key) -%}
+  {%- if key in errors %}<em class="e">{{ errors[key] }}</em>
+  {%- elif key in uncertain %}<em class="w">⚠ {{ uncertain[key] }}</em>{% endif -%}
+{%- endmacro -%}
+{%- macro cls(key) -%}{% if key in errors %}err{% elif key in uncertain %}flag{% endif %}{%- endmacro -%}
+{%- macro input(key, label, value, type="text", extra="") -%}
+<label class="f {{ cls(key) }}"><span>{{ label }}</span>
+  <input type="{{ type }}" name="{{ key }}" value="{{ '' if value is none else value }}" {{ extra }}>{{ note(key) }}</label>
+{%- endmacro -%}
+{%- macro lines(value) -%}{{ value if value is string else (value or []) | join("\n") }}{%- endmacro -%}
+{%- macro times(value) -%}{{ value if value is string else (value or []) | join(", ") }}{%- endmacro -%}
+
+<section id="panel" class="card"
+  {% if stage == "reading" %}hx-get="/dashboard/plans/{{ plan.id }}/panel" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+<style>
+  #panel .f { display: block; margin: 0 0 10px; }
+  #panel .f > span { display: block; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+  #panel .f.flag input, #panel .f.flag textarea, #panel .f.flag select { background: var(--warn); border-color: var(--warn-line); }
+  #panel .f.err input, #panel .f.err textarea, #panel .f.err select { background: var(--err-soft); border-color: var(--err); }
+  #panel em { display: block; font-style: normal; font-size: 12px; margin-top: 2px; }
+  #panel em.w { color: #7a5b00; }
+  #panel em.e { color: var(--err); font-weight: 600; }
+  #panel .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 12px; }
+  #panel .row { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px 2px; margin-bottom: 10px; background: #fbfcfd; }
+  #panel .row.flagged { border-color: var(--warn-line); }
+  #panel .row header { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; }
+  #panel .row header label { font-weight: 400; font-size: 12px; color: var(--err); }
+  #panel .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+  #panel .spinner { display: inline-block; width: 16px; height: 16px; border: 3px solid var(--line); border-top-color: var(--brand); border-radius: 50%; animation: spin 1s linear infinite; vertical-align: -3px; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+{% if stage == "reading" %}
+  <p><span class="spinner"></span><strong>Gemini is reading the papers…</strong></p>
+  <p class="sub">Usually 10 to 60 seconds. This page updates by itself.</p>
+
+{% elif stage == "failed" %}
+  <div class="alert err"><strong>Gemini could not read the papers.</strong><br>
+    <span class="sub">{{ plan.extraction.error }}</span></div>
+  <p class="sub">Usually Gemini is busy for a moment. Try again, or reject and upload clearer photos.</p>
+  <div class="actions">
+    <button class="btn" hx-post="/dashboard/plans/{{ plan.id }}/retry">Try again</button>
+    <button class="btn danger" hx-post="/dashboard/plans/{{ plan.id }}/reject" hx-vals='{"reason": "reading failed"}'
+            hx-confirm="Discard these papers? The photos will be deleted.">Reject</button>
+  </div>
+
+{% elif stage == "rejected" %}
+  <div class="alert err">This plan was rejected. Nothing was sent to {{ mother.name }}.</div>
+  <a class="btn secondary" href="/dashboard/discharge/new">Upload new papers</a>
+
+{% elif stage == "verified" %}
+  <div class="alert ok"><strong>Verified</strong> by {{ plan.verified_by }} on {{ plan.verified_at | ist }} IST.
+    The consent message was sent to {{ mother.phone }}.</div>
+  {% set d = draft %}
+  <h2>Delivery</h2>
+  <p>{{ d.delivery.date }} · {{ d.delivery.type_text or d.delivery.type }} · discharged {{ d.delivery.discharge_date }}<br>
+     <span class="sub">{{ d.delivery.hospital or "" }}{% if d.delivery.baby %} · {{ d.delivery.baby }}{% endif %}</span></p>
+  <h2>Medicines</h2>
+  <table>
+    <tr><th>Medicine</th><th>Dose</th><th>Times</th><th>From – to</th><th>Notes</th></tr>
+    {% for m in d.medications %}
+    <tr><td>{{ m.name }}</td><td>{{ m.dose }}</td><td>{{ m.times | join(", ") or "when needed" }}</td>
+        <td>{{ m.start_date or "" }} – {{ m.end_date or "until doctor says" }}</td><td>{{ m.instructions or "" }}</td></tr>
+    {% endfor %}
+  </table>
+  <h2>Follow-ups</h2>
+  <table>
+    <tr><th>Visit</th><th>Date</th><th>Time</th><th>Where</th></tr>
+    {% for a in d.appointments %}<tr><td>{{ a.title }}</td><td>{{ a.date }}</td><td>{{ a.time or "" }}</td><td>{{ a.location or "" }}</td></tr>{% endfor %}
+  </table>
+  <div class="actions">
+    <a class="btn" href="/simulator?phone={{ mother.phone | urlencode }}" target="_blank">Open her chat ↗</a>
+    <a class="btn secondary" href="/dashboard">Back to mothers</a>
+  </div>
+
+{% else %}{# review #}
+  {% set d = draft %}
+  {% set general = [] %}
+  {% for key, reason in uncertain.items() %}{% if key.startswith("unreadable.") or key in ("medications", "appointments") %}{% set _ = general.append(reason) %}{% endif %}{% endfor %}
+
+  {% if errors %}<div class="alert err"><strong>Please fix the fields marked in red.</strong></div>{% endif %}
+  <div class="alert warn">
+    <strong>Check every field against the photos.</strong>
+    {% if uncertain %}{{ uncertain | length }} item(s) need a closer look and are highlighted in yellow.{% endif %}
+    Nothing is sent to {{ mother.name }} until you approve.
+    {% if general %}<ul style="margin:6px 0 0">{% for g in general %}<li>{{ g }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+
+  <form hx-post="/dashboard/plans/{{ plan.id }}/approve" hx-target="#panel" hx-swap="outerHTML">
+    <h2>Mother and delivery</h2>
+    <div class="grid">
+      {{ input("mother_name", "Name", d.mother_name) }}
+      {{ input("delivery.date", "Delivery date", d.delivery.date, "date") }}
+      <label class="f {{ cls('delivery.type') }}"><span>Delivery type</span>
+        <select name="delivery.type">
+          <option value="">— choose —</option>
+          {% for v, label in [("vaginal", "Vaginal (normal)"), ("assisted", "Assisted (forceps / vacuum)"), ("c_section", "C-section")] %}
+          <option value="{{ v }}" {{ "selected" if d.delivery.type == v }}>{{ label }}</option>{% endfor %}
+        </select>{{ note("delivery.type") }}</label>
+      {{ input("delivery.discharge_date", "Discharge date", d.delivery.discharge_date, "date") }}
+      {{ input("delivery.type_text", "As written", d.delivery.type_text) }}
+      {{ input("delivery.indication", "Reason for C-section", d.delivery.indication) }}
+      {{ input("delivery.hospital", "Hospital", d.delivery.hospital) }}
+      {{ input("delivery.baby", "Baby", d.delivery.baby) }}
+      {{ input("delivery.baby_birth_weight_g", "Birth weight (g)", d.delivery.baby_birth_weight_g, "number") }}
+    </div>
+
+    <h2>Medicines</h2>
+    <p class="sub" style="margin-top:-4px">Times are 24-hour, comma separated (08:00, 20:00). Leave empty for "only when needed". An empty end date means "until the doctor stops it".</p>
+    <div id="meds">
+    {% for m in d.medications %}{% set i = loop.index0 %}{% set p = "medications." ~ i ~ "." %}
+      <div class="row {{ 'flagged' if uncertain | select('in', [p ~ 'name', p ~ 'times', p ~ 'end_date']) | list }}">
+        <header><span>Medicine {{ i + 1 }}</span><label><input type="checkbox" name="{{ p }}remove" value="1"> remove</label></header>
+        <div class="grid">
+          {{ input(p ~ "name", "Name and strength", m.name) }}
+          {{ input(p ~ "dose", "Dose", m.dose) }}
+          {{ input(p ~ "times", "Times", times(m.times)) }}
+          {{ input(p ~ "instructions", "Instructions", m.instructions) }}
+          {{ input(p ~ "start_date", "From", m.start_date, "date") }}
+          {{ input(p ~ "end_date", "Until", m.end_date, "date") }}
+          {{ input(p ~ "purpose", "For (only if written)", m.purpose) }}
+        </div>
+      </div>
+    {% endfor %}
+    </div>
+    <button type="button" class="btn secondary" onclick="addRow('meds', 'tpl-med')">+ Add medicine</button>
+
+    <h2>Follow-up visits</h2>
+    <div id="appts">
+    {% for a in d.appointments %}{% set i = loop.index0 %}{% set p = "appointments." ~ i ~ "." %}
+      <div class="row {{ 'flagged' if uncertain | select('in', [p ~ 'title', p ~ 'date']) | list }}">
+        <header><span>Visit {{ i + 1 }}</span><label><input type="checkbox" name="{{ p }}remove" value="1"> remove</label></header>
+        <input type="hidden" name="{{ p }}kind" value="{{ a.kind or 'other' }}">
+        <div class="grid">
+          {{ input(p ~ "title", "Visit", a.title) }}
+          {{ input(p ~ "date", "Date", a.date, "date") }}
+          {{ input(p ~ "time", "Time", a.time, "time") }}
+          {{ input(p ~ "location", "Where", a.location) }}
+        </div>
+      </div>
+    {% endfor %}
+    </div>
+    <button type="button" class="btn secondary" onclick="addRow('appts', 'tpl-appt')">+ Add visit</button>
+
+    <h2>Risk factors, advice and danger signs</h2>
+    <p class="sub" style="margin-top:-4px">One item per line.</p>
+    <label class="f {{ cls('risk_factors') }}"><span>Risk factors</span><textarea name="risk_factors">{{ lines(d.risk_factors) }}</textarea>{{ note("risk_factors") }}</label>
+    <label class="f {{ cls('instructions') }}"><span>Advice on discharge</span><textarea name="instructions" rows="5">{{ lines(d.instructions) }}</textarea>{{ note("instructions") }}</label>
+    <label class="f {{ cls('warning_signs') }}"><span>Return immediately if (danger signs on her papers)</span><textarea name="warning_signs" rows="5">{{ lines(d.warning_signs) }}</textarea>{{ note("warning_signs") }}</label>
+
+    <h2>Approve</h2>
+    {{ input("verified_by", "Your name and role", verified_by, "text", 'placeholder="e.g. S. Kavya, staff nurse"') }}
+    <label class="f {{ cls('confirm') }}" style="display:flex; gap:8px; align-items:flex-start">
+      <input type="checkbox" name="confirm" value="yes" style="margin-top:3px">
+      <span style="font-size:14px; color:var(--ink); font-weight:400">I checked every field against the photos of the papers.</span></label>
+    {{ note("confirm") }}
+    <div class="actions">
+      <button class="btn" type="submit">Approve and send consent message</button>
+      <span class="sub">Creates her medicines and visits, deletes the photos, and messages {{ mother.phone }}.</span>
+    </div>
+  </form>
+
+  <form class="actions" hx-post="/dashboard/plans/{{ plan.id }}/reject" hx-confirm="Reject this plan? Nothing will be sent and the photos will be deleted.">
+    <input type="text" name="reason" placeholder="Reason for rejecting (e.g. wrong patient, unreadable)" style="flex:1; min-width:200px">
+    <input type="hidden" name="verified_by" value="{{ verified_by }}">
+    <button class="btn danger" type="submit">Reject</button>
+  </form>
+
+  <template id="tpl-med">
+    <div class="row"><header><span>New medicine</span><label><input type="checkbox" name="medications.__i__.remove" value="1"> remove</label></header>
+      <div class="grid">
+        <label class="f"><span>Name and strength</span><input type="text" name="medications.__i__.name"></label>
+        <label class="f"><span>Dose</span><input type="text" name="medications.__i__.dose" value="1 tablet"></label>
+        <label class="f"><span>Times</span><input type="text" name="medications.__i__.times" placeholder="08:00, 20:00"></label>
+        <label class="f"><span>Instructions</span><input type="text" name="medications.__i__.instructions"></label>
+        <label class="f"><span>From</span><input type="date" name="medications.__i__.start_date" value="{{ d.delivery.discharge_date or '' }}"></label>
+        <label class="f"><span>Until</span><input type="date" name="medications.__i__.end_date"></label>
+        <label class="f"><span>For (only if written)</span><input type="text" name="medications.__i__.purpose"></label>
+      </div></div>
+  </template>
+  <template id="tpl-appt">
+    <div class="row"><header><span>New visit</span><label><input type="checkbox" name="appointments.__i__.remove" value="1"> remove</label></header>
+      <input type="hidden" name="appointments.__i__.kind" value="other">
+      <div class="grid">
+        <label class="f"><span>Visit</span><input type="text" name="appointments.__i__.title"></label>
+        <label class="f"><span>Date</span><input type="date" name="appointments.__i__.date"></label>
+        <label class="f"><span>Time</span><input type="time" name="appointments.__i__.time"></label>
+        <label class="f"><span>Where</span><input type="text" name="appointments.__i__.location"></label>
+      </div></div>
+  </template>
+  <script>
+    // New rows get the next free row number, so the server keeps them in order.
+    function addRow(listId, tplId) {
+      const list = document.getElementById(listId);
+      const next = 1000 + list.children.length;
+      const html = document.getElementById(tplId).innerHTML.replaceAll("__i__", next);
+      list.insertAdjacentHTML("beforeend", html);
+    }
+  </script>
+{% endif %}
+</section>

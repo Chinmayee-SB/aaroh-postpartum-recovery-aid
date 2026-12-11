@@ -1,0 +1,67 @@
+{
+  "mother": {
+    "name": "Shwetha (synthetic)"
+  },
+  "delivery": {
+    "date": "2026-12-09",
+    "type": "vaginal",
+    "discharge_date": "2026-12-11",
+    "hospital": "Synthetic District Hospital, Tumakuru",
+    "baby_birth_weight_g": 3100
+  },
+  "risk_factors": [
+    "Gestational hypertension",
+    "Moderate anaemia (Hb 9.8 g/dL)"
+  ],
+  "medications": [
+    {
+      "name": "Labetalol 100 mg",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2026-12-24"
+    },
+    {
+      "name": "Ferrous sulphate + Folic acid",
+      "times": [
+        "20:00"
+      ],
+      "end_date": "2027-03-10"
+    },
+    {
+      "name": "Calcium 500 mg",
+      "times": [
+        "08:00",
+        "14:00"
+      ],
+      "end_date": "2027-03-10"
+    },
+    {
+      "name": "Paracetamol 500 mg",
+      "times": [],
+      "end_date": null
+    },
+    {
+      "name": "Cefalexin 500 mg",
+      "times": [
+        "08:00",
+        "14:00",
+        "20:00"
+      ],
+      "end_date": "2026-12-15"
+    }
+  ],
+  "appointments": [
+    {
+      "title": "Episiotomy wound check",
+      "date": "2026-12-18",
+      "time": null
+    },
+    {
+      "title": "6-week postnatal check-up",
+      "date": "2027-01-20",
+      "time": "10:00"
+    }
+  ]
+}

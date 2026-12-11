@@ -1,0 +1,39 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Mothers{% endblock %}
+{% block main %}
+<div style="display:flex; align-items:center; gap:12px">
+  <div style="flex:1">
+    <h1>Mothers</h1>
+    <div class="sub">Plans read from discharge papers must be verified here before anything reaches the mother.</div>
+  </div>
+  <a class="btn" href="/dashboard/discharge/new">+ New discharge</a>
+</div>
+
+<h2>All mothers</h2>
+<table class="card" style="padding:0; overflow:hidden">
+  <tr><th>Name</th><th>Phone</th><th>Messages</th><th>Care plan</th><th>Delivery</th><th></th></tr>
+  {% for row in rows %}
+  {% set m = row.mother %}
+  <tr>
+    <td><strong>{{ m.name }}</strong></td>
+    <td>{{ m.phone }}</td>
+    <td><span class="pill {{ m.status.value }}">{{ m.status.value }}</span></td>
+    <td>
+      {% if row.plan %}
+      <span class="pill {{ row.stage }}">{{ {"reading": "reading papers", "review": "needs review", "failed": "reading failed"}.get(row.stage, row.stage) }}</span>
+      {% if row.plan.verified_by %}<div class="sub">by {{ row.plan.verified_by }}</div>{% endif %}
+      {% else %}<span class="sub">none</span>{% endif %}
+    </td>
+    <td>{% if m.delivery_date %}{{ m.delivery_date.strftime("%d %b %Y") }} · {{ m.delivery_type.value.replace("_", "-") if m.delivery_type }}{% else %}<span class="sub">—</span>{% endif %}</td>
+    <td style="white-space:nowrap">
+      {% if row.plan %}<a href="/dashboard/plans/{{ row.plan.id }}">{{ "Review plan" if row.stage == "review" else "Plan" }}</a> · {% endif %}
+      <a href="/timeline?phone={{ m.phone | urlencode }}">Timeline</a> ·
+      <a href="/simulator?phone={{ m.phone | urlencode }}" target="_blank">Chat ↗</a>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="sub">No mothers yet.</td></tr>
+  {% endfor %}
+</table>
+<p class="sub">Alerts, red flags first, per-mother pages and reports arrive in Phase 7.</p>
+{% endblock %}

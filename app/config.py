@@ -32,6 +32,10 @@ class Settings(BaseSettings):
 
     # Gemini model (override in .env with GEMINI_MODEL=...)
     gemini_model: str = "gemini-3.1-flash-lite"  # honours temperature 0; see app/llm.py
+    # Discharge paper reading only: tried when the main model fails (e.g. 503 "high demand").
+    # Also honours temperature 0. Free tier is ~20 requests/day, one per discharge.
+    # Override with GEMINI_PAPERS_FALLBACK_MODEL; set it equal to GEMINI_MODEL to turn it off.
+    gemini_papers_fallback_model: str | None = "gemini-3.5-flash"
 
     # Speech-to-text (app/pipelines/asr.py). Bhashini first when its keys are set,
     # Gemini audio as backup. The pipeline ID is MeitY's public ASR/NMT/TTS
@@ -47,6 +51,9 @@ class Settings(BaseSettings):
     # LangGraph conversation memory: its own file, apart from the app DB
     memory_db_path: Path = BASE_DIR / "aaroh_memory.db"
     uploads_dir: Path = BASE_DIR / "data" / "uploads"
+
+    # Where messages to mothers go until Phase 6 adds WhatsApp ("simulator" | "whatsapp")
+    default_channel: str = "simulator"
 
     # Mothers are in India; all schedule times are IST.
     timezone: str = "Asia/Kolkata"

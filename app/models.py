@@ -27,6 +27,7 @@ def utcnow() -> datetime:
 
 
 class MotherStatus(StrEnum):
+    pending = "pending"  # registered from discharge papers; plan not approved or no consent yet
     active = "active"
     paused = "paused"
     stopped = "stopped"
@@ -39,8 +40,9 @@ class DeliveryType(StrEnum):
 
 
 class PlanStatus(StrEnum):
-    draft = "draft"
-    verified = "verified"
+    draft = "draft"  # read by Gemini, waiting for a health worker
+    verified = "verified"  # approved; the only status that reaches the mother
+    rejected = "rejected"  # discarded by a health worker
 
 
 class AppointmentStatus(StrEnum):

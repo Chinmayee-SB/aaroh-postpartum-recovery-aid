@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} · Aaroh</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
+  <style>
+    :root {
+      --ink: #1f2328; --muted: #57606a; --line: #d8dee4; --bg: #f5f6f7;
+      --brand: #0b6e4f; --brand-soft: #e3f4ec; --warn: #fff4c2; --warn-line: #e3b400;
+      --err: #b42318; --err-soft: #fde8e6;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.45 "Noto Sans", "Noto Sans Kannada", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+    nav { background: var(--brand); color: #fff; display: flex; align-items: center; gap: 20px; padding: 10px 20px; }
+    nav .brand { font-weight: 700; font-size: 17px; letter-spacing: .02em; }
+    nav a { color: #fff; text-decoration: none; opacity: .9; }
+    nav a:hover { opacity: 1; text-decoration: underline; }
+    nav .right { margin-left: auto; font-size: 12px; opacity: .85; }
+    main { padding: 20px; max-width: 1400px; margin: 0 auto; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 22px 0 8px; }
+    .sub { color: var(--muted); font-size: 13px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; background: #f0f2f5; }
+    .btn { display: inline-block; background: var(--brand); color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 14px; cursor: pointer; text-decoration: none; }
+    .btn.secondary { background: #fff; color: var(--brand); border: 1px solid var(--brand); }
+    .btn.danger { background: #fff; color: var(--err); border: 1px solid var(--err); }
+    .btn:disabled, .btn[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
+    .pill { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; background: #eaeef2; }
+    .pill.review, .pill.pending { background: var(--warn); }
+    .pill.verified, .pill.active { background: var(--brand-soft); color: var(--brand); }
+    .pill.failed, .pill.rejected, .pill.stopped { background: var(--err-soft); color: var(--err); }
+    .pill.reading { background: #ddf4ff; }
+    .v2 { font-size: 11px; background: #eaeef2; color: var(--muted); border-radius: 999px; padding: 2px 8px; margin-left: 6px; }
+    .alert { border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+    .alert.err { background: var(--err-soft); color: var(--err); }
+    .alert.warn { background: var(--warn); border: 1px solid var(--warn-line); }
+    .alert.ok { background: var(--brand-soft); color: var(--brand); }
+    input[type=text], input[type=tel], input[type=date], input[type=time], input[type=number], select, textarea {
+      width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: #fff;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <nav>
+    <span class="brand">Aaroh</span>
+    <a href="/dashboard">Mothers</a>
+    <a href="/dashboard/discharge/new">New discharge</a>
+    <a href="/simulator" target="_blank">Chat simulator ↗</a>
+    <span class="right">Health-worker dashboard · synthetic demo data</span>
+  </nav>
+  <main>{% block main %}{% endblock %}</main>
+</body>
+</html>

@@ -5,14 +5,11 @@ background task (the same pattern as the Twilio webhook). The thread partial is
 polled by HTMX, so replies appear when `SimulatorChannel.send()` saves them.
 """
 
-from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
-from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, Response
-from fastapi.templating import Jinja2Templates
 from sqlmodel import Session, col, select
 
 from app.agent.graph import handle_incoming
@@ -20,23 +17,12 @@ from app.channels.base import IncomingMessage
 from app.config import get_settings
 from app.db import get_session
 from app.models import DoctorQuestion, Message, Mother, Observation
+from app.web.common import templates
 
 router = APIRouter(prefix="/simulator", tags=["simulator"])
 
-templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
-
 _AUDIO_SUFFIXES = {".ogg", ".opus", ".oga", ".wav", ".mp3", ".m4a", ".aac", ".webm", ".amr"}
 _MAX_AUDIO_BYTES = 16 * 1024 * 1024  # WhatsApp's own media limit
-
-
-def _ist(dt: datetime) -> str:
-    """UTC timestamp -> '10 Dec, 14:05' in the configured timezone (IST)."""
-    if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=UTC)
-    return dt.astimezone(ZoneInfo(get_settings().timezone)).strftime("%d %b, %H:%M")
-
-
-templates.env.filters["ist"] = _ist
 
 
 def _mother_or_404(session: Session, phone: str | None) -> Mother:

@@ -12,7 +12,6 @@
 """
 
 import logging
-import sqlite3
 import threading
 import time
 from collections import defaultdict
@@ -28,7 +27,6 @@ from langchain_core.messages import (
     trim_messages,
 )
 from langchain_core.runnables import RunnableConfig
-from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.graph.state import CompiledStateGraph
@@ -37,13 +35,13 @@ from sqlmodel import Session, select
 
 from app.agent import replies
 from app.agent.commands import handle_command, parse_command
+from app.agent.memory import get_checkpointer
 from app.agent.policy import check_reply
 from app.agent.prompts import build_system_prompt
 from app.agent.tools import TOOLS, verified_plan_json
 from app.audit import audit
 from app.channels import get_channel
 from app.channels.base import IncomingMessage, OutgoingMessage
-from app.config import get_settings
 from app.db import get_engine
 from app.llm import LLMUnavailable, get_chat_model, message_text
 from app.models import Direction, Message, MessageKind, Mother
@@ -276,9 +274,7 @@ def build_graph(checkpointer: Any = None) -> CompiledStateGraph:
 
 @lru_cache
 def get_graph() -> CompiledStateGraph:
-    conn = sqlite3.connect(get_settings().memory_db_path, check_same_thread=False)
-    conn.execute("PRAGMA journal_mode=WAL")
-    return build_graph(SqliteSaver(conn))
+    return build_graph(get_checkpointer())
 
 
 # ---------------------------------------------------------------- entry point

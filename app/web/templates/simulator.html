@@ -52,6 +52,8 @@
     .badge.active  { background: #25d366; color: #053b1f; }
     .badge.paused  { background: #ffcc00; color: #4a3b00; }
     .badge.stopped { background: #e53935; color: #fff; }
+    .badge.pending { background: #cfd8dc; color: #263238; }
+    .switch { font-size: 12px; border-radius: 6px; border: 0; padding: 2px 4px; max-width: 150px; }
     .note {
       font-size: 12px;
       color: var(--muted);
@@ -141,8 +143,14 @@
       <div class="who">
         <strong>{{ mother.name }}</strong>
         <small>{{ mother.phone }} · simulator ·
-          <a href="/timeline?phone={{ mother.phone | urlencode }}" target="_blank" style="color:#fff">timeline ↗</a></small>
+          <a href="/timeline?phone={{ mother.phone | urlencode }}" target="_blank" style="color:#fff">timeline ↗</a> ·
+          <a href="/dashboard" target="_blank" style="color:#fff">dashboard ↗</a></small>
       </div>
+      {% if mothers | length > 1 %}
+      <select class="switch" title="Switch mother" onchange="location.href='/simulator?phone=' + encodeURIComponent(this.value)">
+        {% for m in mothers %}<option value="{{ m.phone }}" {{ "selected" if m.id == mother.id }}>{{ m.name }}</option>{% endfor %}
+      </select>
+      {% endif %}
       <span id="status-badge" class="badge {{ mother.status.value }}">{{ mother.status.value }}</span>
     </header>
     <div class="note">Synthetic demo data · you are typing as {{ mother.name }}</div>

@@ -13,10 +13,13 @@ from pydantic import Field
 from sqlalchemy.engine import Engine
 from sqlmodel import Session
 
+from app.agent.discharge_graph import get_discharge_graph
 from app.agent.graph import get_graph
+from app.agent.memory import get_checkpointer
 from app.config import get_settings
 from app.db import init_db, set_engine
 from app.models import Mother
+from app.pipelines.discharge import PapersReading
 from app.pipelines.extract import ExtractedObservation, ExtractionResult
 from data.synthetic.seed import seed_demo
 
@@ -35,6 +38,9 @@ class FakeChatModel(BaseChatModel):
     extraction: list[ExtractedObservation] = Field(default_factory=list)
     fail_agent: bool = False
     fail_extraction: bool = False
+    papers: PapersReading | None = None  # what "Gemini" reads from discharge photos
+    fail_papers: bool = False
+    papers_inputs: list[Any] = Field(default_factory=list)
     agent_inputs: list[list[BaseMessage]] = Field(default_factory=list)
     extraction_calls: int = 0
 
@@ -54,6 +60,9 @@ class FakeChatModel(BaseChatModel):
         return self
 
     def with_structured_output(self, schema: Any, **kwargs: Any) -> Runnable:  # type: ignore[override]
+        if schema is PapersReading:
+            return RunnableLambda(self._read_papers)
+
         def run(_: Any) -> ExtractionResult:
             self.extraction_calls += 1
             if self.fail_extraction:
@@ -63,6 +72,15 @@ class FakeChatModel(BaseChatModel):
         return RunnableLambda(run)
 
 
+    def _read_papers(self, messages: Any) -> PapersReading:
+        self.papers_inputs.append(messages)
+        if self.fail_papers:
+            raise RuntimeError("503 UNAVAILABLE fake: model is experiencing high demand")
+        if self.papers is None:
+            raise AssertionError("Unexpected discharge reading: no scripted PapersReading")
+        return self.papers
+
+
 @pytest.fixture(autouse=True)
 def fake_llm(monkeypatch: pytest.MonkeyPatch) -> FakeChatModel:
     """Every test uses the fake; no test can reach real Gemini."""
@@ -70,6 +88,7 @@ def fake_llm(monkeypatch: pytest.MonkeyPatch) -> FakeChatModel:
     factory = lambda **_: fake  # noqa: E731
     monkeypatch.setattr("app.pipelines.extract.get_chat_model", factory)
     monkeypatch.setattr("app.agent.graph.get_chat_model", factory)
+    monkeypatch.setattr("app.pipelines.discharge.get_chat_model", factory)
     return fake
 
 
@@ -102,17 +121,23 @@ def fake_asr(monkeypatch: pytest.MonkeyPatch) -> FakeASR:
     return fake
 
 
+def _clear_graph_caches() -> None:
+    get_graph.cache_clear()
+    get_discharge_graph.cache_clear()
+    get_checkpointer.cache_clear()
+
+
 @pytest.fixture
 def engine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Engine]:
     """Fresh app DB, memory DB and uploads folder per test."""
     settings = get_settings()
     monkeypatch.setattr(settings, "uploads_dir", tmp_path / "uploads")
     monkeypatch.setattr(settings, "memory_db_path", tmp_path / "memory.db")
-    get_graph.cache_clear()
+    _clear_graph_caches()
     eng = set_engine(f"sqlite:///{tmp_path / 'test.db'}")
     init_db()
     yield eng
-    get_graph.cache_clear()
+    _clear_graph_caches()
     eng.dispose()
 
 
