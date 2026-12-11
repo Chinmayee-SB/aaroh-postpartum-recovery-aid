@@ -17,6 +17,7 @@ import threading
 import time
 from collections import defaultdict
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated, Any, Literal, TypedDict
 
 from langchain_core.messages import (
@@ -46,6 +47,7 @@ from app.config import get_settings
 from app.db import get_engine
 from app.llm import LLMUnavailable, get_chat_model, message_text
 from app.models import Direction, Message, MessageKind, Mother
+from app.pipelines.asr import ASRError, transcribe
 from app.pipelines.extract import extract_observations, save_observations
 
 log = logging.getLogger(__name__)
@@ -61,7 +63,7 @@ class ConversationState(TypedDict, total=False):
     mother_id: int
     message_id: int | None
     text: str
-    has_audio: bool
+    media_path: str | None  # her voice note, if any; deleted after the turn
     observations: list[dict[str, Any]]
     extraction_failed: bool
     agent_steps: int
@@ -73,10 +75,41 @@ class ConversationState(TypedDict, total=False):
 
 
 def normalise(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
-    if state.get("has_audio"):
-        # Phase 3: Bhashini / Gemini speech-to-text turns the voice note into text here.
-        return {"reply": replies.VOICE_NOT_YET, "reply_kind": MessageKind.reply.value}
-    return {"text": (state.get("text") or "").strip()}
+    """Voice note -> text. Afterwards a voice note is handled exactly like typed text."""
+    typed = (state.get("text") or "").strip()
+    if not state.get("media_path"):
+        return {"text": typed}
+
+    with Session(get_engine()) as session:
+        mother = session.get(Mother, state["mother_id"])
+        assert mother is not None
+        try:
+            result = transcribe(Path(state["media_path"]), language=mother.language)
+        except ASRError as exc:
+            log.warning("normalise: voice note not transcribed: %s", exc)
+            audit(session, actor="system", action="asr.failed", mother_id=mother.id,
+                  detail={"error": str(exc)[:300]})  # fmt: skip
+            session.commit()
+            return {"reply": replies.VOICE_FAILED, "reply_kind": MessageKind.reply.value}
+
+        text = f"{typed}\n{result.text}" if typed else result.text
+        inbound = session.get(Message, state.get("message_id"))
+        if inbound is not None:
+            inbound.body = text  # the simulator and dashboard show what she said
+            session.add(inbound)
+        audit(
+            session,
+            actor="system",
+            action="asr.transcribed",
+            mother_id=mother.id,
+            detail={"provider": result.provider, "language": result.language,
+                    "seconds": round(result.seconds, 1), "chars": len(result.text)},
+        )  # fmt: skip
+        session.commit()
+
+    # Replace the "[voice note]" placeholder in memory with her words (same message id).
+    placeholder = state["messages"][-1]
+    return {"text": text, "messages": [HumanMessage(content=text, id=placeholder.id)]}
 
 
 def commands(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
@@ -284,11 +317,11 @@ def handle_incoming(msg: IncomingMessage) -> None:
             return
 
         turn: ConversationState = {
-            "messages": [HumanMessage(content=msg.text or "[voice note]")],
+            "messages": [HumanMessage(content=msg.text or "[voice note]", id=f"in-{message_id}")],
             "mother_id": mother_id,
             "message_id": message_id,
             "text": msg.text or "",
-            "has_audio": msg.media_path is not None,
+            "media_path": str(msg.media_path) if msg.media_path else None,
             "observations": [],
             "extraction_failed": False,
             "agent_steps": 0,

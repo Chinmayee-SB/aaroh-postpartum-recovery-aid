@@ -47,7 +47,7 @@
       <td class="sym">{{ o.symptom }}</td>
       <td><span class="tag {{ o.subject.value }}">{{ o.subject.value }}</span></td>
       <td>{{ o.severity or "—" }}</td>
-      <td class="quote">“{{ o.quote }}”</td>
+      <td class="quote">{% if o.message_id in voice_ids %}<span title="from a voice note">🎤</span> {% endif %}“{{ o.quote }}”</td>
     </tr>
     {% endfor %}
   </table>

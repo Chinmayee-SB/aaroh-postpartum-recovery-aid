@@ -33,6 +33,15 @@ class Settings(BaseSettings):
     # Gemini model (override in .env with GEMINI_MODEL=...)
     gemini_model: str = "gemini-3.1-flash-lite"  # honours temperature 0; see app/llm.py
 
+    # Speech-to-text (app/pipelines/asr.py). Bhashini first when its keys are set,
+    # Gemini audio as backup. The pipeline ID is MeitY's public ASR/NMT/TTS
+    # pipeline; override with BHASHINI_PIPELINE_ID if ULCA shows a different one.
+    bhashini_config_url: str = (
+        "https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/getModelsPipeline"
+    )
+    bhashini_pipeline_id: str = "64392f96daac500b55c543cd"
+    asr_max_seconds: int = 120  # longer voice notes are cut here
+
     # Local storage
     database_url: str = f"sqlite:///{BASE_DIR / 'aaroh.db'}"
     # LangGraph conversation memory: its own file, apart from the app DB

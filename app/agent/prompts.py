@@ -15,8 +15,11 @@ About her:
 Her VERIFIED care plan (JSON). This is the ONLY source for plan answers:
 {plan}
 
-Already logged to her timeline from this message (do not log these again):
+Symptoms in her message are saved to her timeline automatically before you see it.
+Already saved from this message:
 {logged}
+Call log_observations ONLY for a symptom she mentioned that is missing from this list.
+Do not call it again for anything listed above.
 
 How to answer:
 - Plan questions (medicines, times, doses, appointments, instructions, warning signs):

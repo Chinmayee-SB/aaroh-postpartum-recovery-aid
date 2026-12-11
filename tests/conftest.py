@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,9 @@ from app.db import init_db, set_engine
 from app.models import Mother
 from app.pipelines.extract import ExtractedObservation, ExtractionResult
 from data.synthetic.seed import seed_demo
+
+# Synthetic Kannada clip (macOS "Soumya" voice): "stitches hurting a lot since last night, no fever"
+KANNADA_CLIP = Path(__file__).resolve().parent.parent / "data" / "synthetic" / "voice" / "stitch_pain_no_fever.ogg"
 
 
 class FakeChatModel(BaseChatModel):
@@ -66,6 +70,35 @@ def fake_llm(monkeypatch: pytest.MonkeyPatch) -> FakeChatModel:
     factory = lambda **_: fake  # noqa: E731
     monkeypatch.setattr("app.pipelines.extract.get_chat_model", factory)
     monkeypatch.setattr("app.agent.graph.get_chat_model", factory)
+    return fake
+
+
+@dataclass
+class FakeASR:
+    """Stands in for Bhashini / Gemini speech-to-text."""
+
+    name: str = "fake"
+    text: str = "ನಿನ್ನೆ ರಾತ್ರಿಯಿಂದ ಹೊಲಿಗೆ ತುಂಬಾ ನೋವಾಗುತ್ತಿದೆ, ಜ್ವರ ಇಲ್ಲ"
+    error: Exception | None = None
+    is_available: bool = True
+    calls: list[Path] = field(default_factory=list)
+
+    def available(self) -> bool:
+        return self.is_available
+
+    def transcribe(self, wav: Path, language: str) -> str:
+        self.calls.append(wav)
+        assert wav.exists() and wav.suffix == ".wav"
+        if self.error:
+            raise self.error
+        return self.text
+
+
+@pytest.fixture(autouse=True)
+def fake_asr(monkeypatch: pytest.MonkeyPatch) -> FakeASR:
+    """Every test uses the fake; no test can reach Bhashini or Gemini audio."""
+    fake = FakeASR()
+    monkeypatch.setattr("app.pipelines.asr.default_providers", lambda: [fake])
     return fake
 
 

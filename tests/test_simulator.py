@@ -13,6 +13,7 @@ from app.agent import replies
 from app.config import get_settings
 from app.models import Direction, Message, MessageKind, Mother, MotherStatus
 from data.synthetic.seed import LAKSHMI_PHONE
+from tests.conftest import FakeChatModel
 
 
 def _messages(session: Session) -> list[Message]:
@@ -57,20 +58,23 @@ def test_commands_never_reach_gemini(client: TestClient, session: Session, fake_
     assert all(m.kind == MessageKind.command for m in _messages(session) if m.direction == Direction.outbound)
 
 
-def test_voice_note_replies_and_deletes_audio(client: TestClient, session: Session) -> None:
+def test_unreadable_voice_note_gets_fixed_reply_and_audio_deleted(
+    client: TestClient, session: Session, fake_llm: FakeChatModel
+) -> None:
     r = client.post(
         "/simulator/send",
         data={"phone": LAKSHMI_PHONE},
-        files={"audio": ("note.ogg", b"OggS fake audio", "audio/ogg")},
+        files={"audio": ("note.ogg", b"OggS not really audio", "audio/ogg")},
     )
     assert r.status_code == 202
 
     inbound, outbound = _messages(session)
     assert inbound.media_type == "audio/ogg"
-    assert outbound.body == replies.VOICE_NOT_YET
+    assert outbound.body == replies.VOICE_FAILED
+    assert fake_llm.extraction_calls == 0 and fake_llm.agent_inputs == []
 
     uploads: Path = get_settings().uploads_dir
-    assert list(uploads.iterdir()) == []  # audio deleted after handling
+    assert list(uploads.iterdir()) == []  # upload and WAV copy both deleted
 
 
 def test_non_audio_upload_rejected(client: TestClient, session: Session) -> None:

@@ -73,10 +73,10 @@ NOT_AVAILABLE_YET = bilingual(
     "This is not available yet. It is coming soon.",
 )
 
-VOICE_NOT_YET = bilingual(
-    "ನಿಮ್ಮ ಧ್ವನಿ ಸಂದೇಶ ತಲುಪಿದೆ. ಧ್ವನಿ ಸಂದೇಶಗಳನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವ ಸೌಲಭ್ಯ ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ. "
-    "ದಯವಿಟ್ಟು ಈಗ ಟೈಪ್ ಮಾಡಿ. ತುರ್ತು ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
-    "Got your voice note. Voice notes come in Phase 3, so please type for now. "
+VOICE_FAILED = bilingual(
+    "ಕ್ಷಮಿಸಿ, ನಿಮ್ಮ ಧ್ವನಿ ಸರಿಯಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಕಳುಹಿಸಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ. "
+    "ತುರ್ತು ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
+    "Sorry, I could not understand your voice note. Please send it again or type it. "
     "In an emergency, call 108.",
 )
 

@@ -146,8 +146,21 @@ def timeline_page(
         .where(DoctorQuestion.mother_id == mother.id)
         .order_by(col(DoctorQuestion.created_at).desc())
     ).all()
+    message_ids = {o.message_id for o in observations if o.message_id is not None}
+    voice_ids = set(
+        session.exec(
+            select(Message.id).where(
+                col(Message.id).in_(message_ids), col(Message.media_type).is_not(None)
+            )
+        ).all()
+    )
     return templates.TemplateResponse(
         request,
         "timeline.html",
-        {"mother": mother, "observations": observations, "questions": questions},
+        {
+            "mother": mother,
+            "observations": observations,
+            "questions": questions,
+            "voice_ids": voice_ids,
+        },
     )
