@@ -6,7 +6,7 @@ app/safety/ do that (Phase 5). Code, not the agent, saves these to her timeline.
 """
 
 import logging
-from typing import Literal
+from typing import Any, Literal
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -15,6 +15,9 @@ from sqlmodel import Session
 
 from app.llm import LLMUnavailable, get_chat_model
 from app.models import Observation, Subject
+from app.safety.redflags import rulebook, symptom_codes
+
+SymptomCode = Literal[symptom_codes()]  # type: ignore[valid-type]  (from rules.yaml)
 
 log = logging.getLogger(__name__)
 
@@ -23,6 +26,10 @@ class ExtractedObservation(BaseModel):
     symptom: str = Field(
         description="Short English label, e.g. 'stitch pain', 'fever', 'heavy bleeding', "
         "'low mood', 'poor sleep', 'baby not feeding'."
+    )
+    code: SymptomCode = Field(  # type: ignore[valid-type]
+        default="other",
+        description="The closest symptom code from the list in the instructions; 'other' if none fits.",
     )
     subject: Literal["mother", "baby", "unclear"] = Field(
         description="Who it is about. 'unclear' if her words do not say."
@@ -55,23 +62,40 @@ Rules:
   bleeding, breasts, milk supply, her mood). Use "baby" when she names the baby
   ("magu", "maguvige", "baby"). Use "unclear" only when it could be either.
 - Severity is how she describes it, not how serious you think it is.
+  "a lot", "tumba", "jaasti", "very" -> severe; "a little", "swalpa" -> mild.
 - quote must be copied exactly from her message.
+- code: pick the closest code below. Use "heavy_bleeding" only when she says the bleeding
+  is a lot / heavy / soaking pads / big clots; plain bleeding is "bleeding".
 - Return an empty list if there is nothing health-related.
+
+Symptom codes:
+{codes}
 """
 
 
+def _prompt(context: str | None) -> str:
+    codes = "\n".join(f"- {code}: {info['hint']}" for code, info in rulebook().codes.items())
+    prompt = EXTRACTION_PROMPT.replace("{codes}", codes)
+    if context:
+        prompt += (
+            f"\nWe just asked her: \"{context}\"\nHer message may be an answer to that question: "
+            "read 'yes' / 'haudu' / 'illa' as answers to it, and copy the question's topic into the observation.\n"
+        )
+    return prompt
+
+
 def extract_observations(
-    text: str, model: BaseChatModel | None = None
+    text: str, model: BaseChatModel | None = None, context: str | None = None
 ) -> list[ExtractedObservation]:
-    """Raises LLMUnavailable if Gemini fails (the caller decides the fallback)."""
+    """Raises LLMUnavailable if Gemini fails (the caller decides the fallback).
+
+    `context`: a clarifying question we just asked, so "yes, a lot" can be read."""
     if not text.strip():
         return []
     llm = model or get_chat_model(temperature=0.0)
     structured = llm.with_structured_output(ExtractionResult)
     try:
-        result = structured.invoke(
-            [SystemMessage(EXTRACTION_PROMPT), HumanMessage(text)]
-        )
+        result = structured.invoke([SystemMessage(_prompt(context)), HumanMessage(text)])
     except Exception as exc:  # network, quota, malformed output
         log.warning("Extraction failed: %s", type(exc).__name__)
         raise LLMUnavailable("Observation extraction failed") from exc
@@ -95,6 +119,7 @@ def save_observations(
             mother_id=mother_id,
             message_id=message_id,
             symptom=o.symptom,
+            code=o.code,
             subject=Subject(o.subject),
             negated=o.negated,
             severity=o.severity,

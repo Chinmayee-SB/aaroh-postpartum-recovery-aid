@@ -42,10 +42,21 @@ def set_engine(url: str) -> Engine:
     return _engine
 
 
+# Columns added after a table was first created: (table, column, SQL type).
+# create_all() never alters existing tables, so these are added here.
+_ADDED_COLUMNS = [("observation", "code", "VARCHAR")]
+
+
 def init_db() -> None:
     import app.models  # noqa: F401  (registers every table on the metadata)
 
-    SQLModel.metadata.create_all(get_engine())
+    engine = get_engine()
+    SQLModel.metadata.create_all(engine)
+    with engine.begin() as conn:
+        for table, column, sql_type in _ADDED_COLUMNS:
+            existing = {row[1] for row in conn.exec_driver_sql(f"PRAGMA table_info({table})")}
+            if column not in existing:
+                conn.exec_driver_sql(f"ALTER TABLE {table} ADD COLUMN {column} {sql_type}")
 
 
 def get_session() -> Iterator[Session]:

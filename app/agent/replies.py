@@ -127,3 +127,73 @@ POLICY_FALLBACK = bilingual(
     "I can't advise on this. Please ask your doctor or ASHA worker. "
     "In an emergency, call 108.",
 )
+
+
+# ---------------------------------------------------------------- safety (Phase 5)
+# Fixed texts chosen by app/safety rules, never written by the model.
+# They name the symptom she reported, never a diagnosis.
+
+
+def _join(items: list[str]) -> str:
+    return ", ".join(dict.fromkeys(items))  # keep order, drop repeats
+
+
+def safety_emergency(labels_kn: list[str], labels_en: list[str], notified: list[str],
+                     extra_kn: list[str], extra_en: list[str]) -> str:  # fmt: skip
+    told_kn = f" ನಾವು {', '.join(notified)} ಅವರಿಗೂ ತಿಳಿಸಿದ್ದೇವೆ." if notified else ""
+    told_en = f" We have also told {', '.join(notified)}." if notified else ""
+    return bilingual(
+        f"⚠️ ನೀವು ಹೇಳಿದ್ದು ({_join(labels_kn)}) ಅಪಾಯದ ಲಕ್ಷಣವಾಗಿರಬಹುದು. "
+        f"ಈಗಲೇ 108 ಗೆ ಕರೆ ಮಾಡಿ ಅಥವಾ ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆಗೆ ಹೋಗಿ. ಒಬ್ಬರೇ ಹೋಗಬೇಡಿ.{told_kn}"
+        + "".join(f"\n{x}" for x in extra_kn),
+        f"⚠️ What you described ({_join(labels_en)}) can be a danger sign. "
+        f"Call 108 now or go to the nearest hospital. Do not go alone.{told_en}"
+        + "".join(f"\n{x}" for x in extra_en),
+    )
+
+
+def safety_urgent(labels_kn: list[str], labels_en: list[str], notified: list[str],
+                  extra_kn: list[str], extra_en: list[str]) -> str:  # fmt: skip
+    told_kn = f" ನಾವು {', '.join(notified)} ಅವರಿಗೂ ತಿಳಿಸಿದ್ದೇವೆ." if notified else ""
+    told_en = f" We have also told {', '.join(notified)}." if notified else ""
+    return bilingual(
+        f"ನೀವು ಹೇಳಿದ್ದನ್ನು ({_join(labels_kn)}) ಇಂದೇ ವೈದ್ಯರು ನೋಡಬೇಕು. "
+        f"ದಯವಿಟ್ಟು ಇಂದೇ ನಿಮ್ಮ ವೈದ್ಯರು ಅಥವಾ ಆಶಾ ಕಾರ್ಯಕರ್ತೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ, ಅಥವಾ ಆಸ್ಪತ್ರೆಗೆ ಹೋಗಿ. "
+        f"ಹೆಚ್ಚಾದರೆ ತಕ್ಷಣ 108 ಗೆ ಕರೆ ಮಾಡಿ.{told_kn}"
+        + "".join(f"\n{x}" for x in extra_kn),
+        f"What you described ({_join(labels_en)}) needs a check today. "
+        f"Please contact your doctor or ASHA worker today, or go to the hospital. "
+        f"If it gets worse, call 108 at once.{told_en}"
+        + "".join(f"\n{x}" for x in extra_en),
+    )
+
+
+def clarify(question_kn: str, question_en: str) -> str:
+    return bilingual(
+        f"{question_kn}\nಇದು ಈಗ ತುಂಬಾ ಜೋರಾಗಿದ್ದರೆ, ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯಬೇಡಿ: 108 ಗೆ ಕರೆ ಮಾಡಿ.",
+        f"{question_en}\nIf it is very bad right now, do not wait to reply: call 108.",
+    )
+
+
+BABY_CONCERN = bilingual(
+    "ಮಗುವಿನ ಬಗ್ಗೆ ತಿಳಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ. ದಯವಿಟ್ಟು ಇಂದೇ ನಿಮ್ಮ ಆಸ್ಪತ್ರೆ ಅಥವಾ ಆಶಾ ಕಾರ್ಯಕರ್ತೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ. "
+    "ನಿಮ್ಮ ಆರೋಗ್ಯ ಕಾರ್ಯಕರ್ತೆಗೂ ತಿಳಿಸಿದ್ದೇವೆ. ಮಗುವಿಗೆ ಉಸಿರಾಟದ ತೊಂದರೆ, ಫಿಟ್ಸ್, ಹಾಲು ಕುಡಿಯದಿರುವುದು ಅಥವಾ "
+    "ತುಂಬಾ ಜ್ವರ / ತಣ್ಣಗಾಗಿದ್ದರೆ, ತಕ್ಷಣ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
+    "Thank you for telling me about your baby. Please contact your hospital or ASHA worker today. "
+    "We have also told your health worker. If the baby has trouble breathing, fits, will not feed, "
+    "or is very hot or very cold, call 108 at once.",
+)
+
+
+def contact_alert(mother_name: str, labels_kn: list[str], labels_en: list[str], level: str, when: str) -> str:
+    """To a contact she chose. Says only what she reported and what she was told."""
+    if level == "emergency":
+        told_kn, told_en = "ಈಗಲೇ 108 ಗೆ ಕರೆ ಮಾಡಲು", "call 108 now"
+    else:
+        told_kn, told_en = "ಇಂದೇ ವೈದ್ಯರನ್ನು ನೋಡಲು", "see a doctor today"
+    return bilingual(
+        f"ಆರೋಹ್ ಸುರಕ್ಷತಾ ಸಂದೇಶ: {mother_name} ಅವರು {when} ಕ್ಕೆ ({_join(labels_kn)}) ಬಗ್ಗೆ ತಿಳಿಸಿದರು. "
+        f"ಅವರಿಗೆ {told_kn} ಹೇಳಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಈಗಲೇ ಅವರನ್ನು ನೋಡಿಕೊಳ್ಳಿ.",
+        f"Aaroh safety alert: {mother_name} reported {_join(labels_en)} at {when}. "
+        f"She was told to {told_en}. Please check on her now.",
+    )

@@ -202,6 +202,7 @@ class Observation(SQLModel, table=True):
     mother_id: int = Field(foreign_key="mother.id", index=True)
     message_id: int | None = Field(default=None, foreign_key="message.id")
     symptom: str
+    code: str | None = None  # symptom code from app/safety/rules.yaml
     subject: Subject = Subject.mother
     negated: bool = False
     severity: str | None = None

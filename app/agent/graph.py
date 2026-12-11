@@ -4,6 +4,9 @@
                     |                      |
                     +---- (command) -------+--> send      (normalise can also go to send)
 
+- safety: fixed rules (app/safety) decide the level. EMERGENCY / URGENT / baby /
+  UNCLEAR send a fixed reply and end the turn; the model never sets the level.
+
 - Every node is a plain function (state, config) -> dict, so it can run without
   LangGraph if needed.
 - Memory: SQLite checkpointer in its own file; thread_id = her phone number.
@@ -47,6 +50,8 @@ from app.llm import LLMUnavailable, get_chat_model, message_text
 from app.models import Direction, Message, MessageKind, Mother
 from app.pipelines.asr import ASRError, transcribe
 from app.pipelines.extract import extract_observations, save_observations
+from app.safety.actions import SafetyOutcome, act
+from app.safety.redflags import NOTIFY_LEVELS, assess, rulebook
 
 log = logging.getLogger(__name__)
 
@@ -55,8 +60,9 @@ HISTORY_MESSAGES = 20  # memory sent to the model each turn
 
 
 class ConversationState(TypedDict, total=False):
-    # Persisted across turns (conversation memory)
+    # Persisted across turns (conversation memory). Never put these in a turn's input.
     messages: Annotated[list[AnyMessage], add_messages]
+    pending_ask: str | None  # clarifying topic we asked about last turn
     # Per turn (every key is reset in the input of each turn)
     mother_id: int
     message_id: int | None
@@ -64,6 +70,7 @@ class ConversationState(TypedDict, total=False):
     media_path: str | None  # her voice note, if any; deleted after the turn
     observations: list[dict[str, Any]]
     extraction_failed: bool
+    safety_level: str | None
     agent_steps: int
     reply: str | None
     reply_kind: str
@@ -124,29 +131,46 @@ def commands(state: ConversationState, config: RunnableConfig) -> dict[str, Any]
 
 def extract(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
     started = time.monotonic()
+    pending = state.get("pending_ask")
+    context = rulebook().clarify[pending]["en"] if pending in rulebook().clarify else None
     try:
-        found = extract_observations(state["text"])
+        found = extract_observations(state["text"], context=context)
         log.info("extract: %d observation(s) in %.1fs", len(found), time.monotonic() - started)
     except LLMUnavailable:
         log.warning("extract: failed after %.1fs", time.monotonic() - started)
         # Phase 5: the keyword backup turns a failed extraction into UNCLEAR, never "nothing".
         return {"observations": [], "extraction_failed": True}
     with Session(get_engine()) as session:
-        save_observations(
+        rows = save_observations(
             session,
             mother_id=state["mother_id"],
             message_id=state.get("message_id"),
             observations=found,
         )
         session.commit()
-    return {"observations": [o.model_dump() for o in found], "extraction_failed": False}
+        saved = [{**o.model_dump(), "id": row.id} for o, row in zip(found, rows, strict=True)]
+    return {"observations": saved, "extraction_failed": False}
 
 
 def safety(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
-    # Phase 5: fixed rules + keyword backup set EMERGENCY / URGENT / MONITOR / UNCLEAR.
-    # EMERGENCY/URGENT send the fixed safety reply + alerts and end the turn;
-    # UNCLEAR asks one clarifying question. Until then, everything goes to the agent.
-    return {}
+    """Fixed rules + keyword backup. Runs for every non-command message, whatever her
+    status: a safety reply always goes out, even when she has paused messages."""
+    assessment = assess(
+        state.get("observations", []),
+        state.get("text", ""),
+        extraction_failed=state.get("extraction_failed", False),
+        pending_ask=state.get("pending_ask"),
+    )
+    outcome: SafetyOutcome = act(
+        assessment,
+        mother_id=state["mother_id"],
+        message_id=state.get("message_id"),
+        channel=config["configurable"]["channel"],
+    )
+    update: dict[str, Any] = {"safety_level": assessment.level, "pending_ask": outcome.pending_ask}
+    if outcome.reply:
+        update.update(reply=outcome.reply, reply_kind=MessageKind.safety.value)
+    return update
 
 
 def agent(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
@@ -184,6 +208,13 @@ def agent(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
 
 
 def policy(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
+    safety_reply = _agent_safety_reply(state)
+    if safety_reply:  # a symptom the agent logged fired a rule: the fixed reply wins
+        return {
+            "messages": [AIMessage(content=safety_reply, id=state["messages"][-1].id)],
+            "reply": safety_reply,
+            "reply_kind": MessageKind.safety.value,
+        }
     last = state["messages"][-1]
     text = message_text(last)
     broken = check_reply(text) if text else ["empty_reply"]
@@ -205,6 +236,27 @@ def policy(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
         "reply": replies.POLICY_FALLBACK,
         "reply_kind": MessageKind.reply.value,
     }
+
+
+def _agent_safety_reply(state: ConversationState) -> str | None:
+    """If log_observations (agent) fired an URGENT/EMERGENCY rule this turn, its fixed
+    reply was stored on the tool's audit entry; send that instead of the agent's words."""
+    from app.models import AuditLog  # local: keeps the import list short
+
+    message_id = state.get("message_id")
+    if message_id is None:
+        return None
+    with Session(get_engine()) as session:
+        entries = session.exec(
+            select(AuditLog).where(
+                AuditLog.mother_id == state["mother_id"], AuditLog.action == "tool.log_observations.safety"
+            )
+        ).all()
+    for entry in reversed(entries):
+        detail = entry.detail or {}
+        if detail.get("message_id") == message_id and detail.get("level") in NOTIFY_LEVELS:
+            return str(detail["reply"])
+    return None
 
 
 def send(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
@@ -320,6 +372,7 @@ def handle_incoming(msg: IncomingMessage) -> None:
             "media_path": str(msg.media_path) if msg.media_path else None,
             "observations": [],
             "extraction_failed": False,
+            "safety_level": None,
             "agent_steps": 0,
             "reply": None,
             "reply_kind": MessageKind.reply.value,

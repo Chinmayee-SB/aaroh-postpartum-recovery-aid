@@ -16,7 +16,7 @@ from app.agent.graph import handle_incoming
 from app.channels.base import IncomingMessage
 from app.config import get_settings
 from app.db import get_session
-from app.models import DoctorQuestion, Message, Mother, Observation
+from app.models import Alert, DoctorQuestion, Message, Mother, Observation
 from app.web.common import templates
 
 router = APIRouter(prefix="/simulator", tags=["simulator"])
@@ -132,6 +132,9 @@ def timeline_page(
         .where(DoctorQuestion.mother_id == mother.id)
         .order_by(col(DoctorQuestion.created_at).desc())
     ).all()
+    alerts = session.exec(
+        select(Alert).where(Alert.mother_id == mother.id).order_by(col(Alert.created_at).desc(), col(Alert.id).desc())
+    ).all()
     message_ids = {o.message_id for o in observations if o.message_id is not None}
     voice_ids = set(
         session.exec(
@@ -148,5 +151,6 @@ def timeline_page(
             "observations": observations,
             "questions": questions,
             "voice_ids": voice_ids,
+            "alerts": alerts,
         },
     )

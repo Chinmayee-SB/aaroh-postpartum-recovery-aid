@@ -1,0 +1,78 @@
+# Keyword backup for danger signs, run on her raw words (typed or transcribed).
+# It never lowers a level. If a keyword matches and the extraction found nothing
+# for that topic (or extraction failed), the result is UNCLEAR: one clarifying
+# question, never "nothing found".
+#
+# Only danger signs are listed (urgent / emergency topics), so everyday words
+# ("tired", "stitch pain") do not trigger extra questions.
+#
+# Matching:
+#   kn     Kannada script, substring match
+#   latin  Kannada in English letters, and English. Whole word, case-insensitive;
+#          a trailing * also matches longer words ("bleed*" -> "bleeding").
+#
+# All Kannada and Kanglish terms are pending review by a fluent reader.
+
+topics:
+  bleeding:
+    covers: [bleeding, heavy_bleeding]
+    ask: bleeding
+    kn: ["ರಕ್ತಸ್ರಾವ", "ರಕ್ತ ಹೋಗ", "ರಕ್ತ ಬರ", "ರಕ್ತ ಸೋರ", "ರಕ್ತದ ಹೆಪ್ಪು"]
+    latin: ["rakta", "raktha", "rakthasrava", "raktasrava", "bleed*", "clot*"]
+  seizure:
+    covers: [seizure, unconscious]
+    ask: general
+    kn: ["ಫಿಟ್ಸ್", "ಸೆಳೆತ", "ಮೂರ್ಛೆ", "ಪ್ರಜ್ಞೆ ತಪ್ಪ"]
+    latin: ["fits", "convuls*", "seizure*", "faint*", "unconscious", "murche", "prajne"]
+  breathing:
+    covers: [breathing_difficulty, chest_pain]
+    ask: general
+    kn: ["ಉಸಿರಾಡಲು ಕಷ್ಟ", "ಉಸಿರು ಕಟ್ಟ", "ಉಸಿರಾಟದ ತೊಂದರೆ", "ಎದೆ ನೋವು"]
+    latin: ["breathless*", "breathe", "breathing", "usiru", "ede novu", "chest pain"]
+  headache:
+    covers: [headache, blurred_vision]
+    ask: headache
+    kn: ["ತಲೆನೋವು", "ತಲೆ ನೋವು", "ಕಣ್ಣು ಮಂಜು", "ಕಣ್ಣು ಮಸುಕು"]
+    latin: ["headache*", "tale novu", "talenovu", "blurred", "blurry", "kannu manju"]
+  self_harm:
+    covers: [self_harm_thoughts, low_mood]
+    ask: general
+    kn: ["ಸಾಯಬೇಕು", "ಸಾಯಲು", "ಸತ್ತು ಹೋಗ", "ಆತ್ಮಹತ್ಯೆ", "ಬದುಕಲು ಇಷ್ಟವಿಲ್ಲ"]
+    latin: ["suicid*", "kill myself", "want to die", "end my life", "hurt myself", "harm myself",
+            "hurt the baby", "harm the baby", "saayabeku", "saybeku", "atmahatye"]
+  fever:
+    covers: [fever]
+    ask: general
+    kn: ["ಜ್ವರ", "ಚಳಿ ಜ್ವರ"]
+    latin: ["jvara*", "jwara*", "jvra*", "jwra*", "fever*", "chills"]
+  infection:
+    covers: [foul_discharge, wound_problem]
+    ask: general
+    kn: ["ದುರ್ವಾಸನೆ", "ಕೀವು", "ಹೊಲಿಗೆ ಬಿಚ್ಚ"]
+    latin: ["pus", "keevu", "kivu", "foul", "smelly", "ooz*", "stitches open*"]
+  swelling:
+    covers: [leg_pain_swelling, face_hand_swelling]
+    ask: general
+    kn: ["ಕಾಲು ಊದ", "ಮುಖ ಊದ", "ಕೈ ಊದ", "ಕಾಲು ಬಾವು", "ಮುಖ ಬಾವು"]
+    latin: ["swollen", "swelling", "puffy", "kaalu baavu", "kalu bavu", "mukha baavu"]
+
+# Negation in the same clause. Kannada negation comes after the word, separate or joined
+# ("jvara illa", "ಜ್ವರವಿಲ್ಲ", "jvaravilla"): `after` is a substring check on the rest of the
+# clause. English negation comes before ("no fever", "I do not have fever"): `before` is a
+# whole-word check on the 4 words before. Clauses split at , . ; ! ? and "but".
+# Do NOT add words like "stopped" / "ನಿಂತಿದೆ": "breathing stopped" is an emergency.
+negation:
+  after: ["ಇಲ್ಲ", "ವಿಲ್ಲ", "ಯಿಲ್ಲ", "ಇಲ್ಲದೆ", "illa", "ilde", "illde",
+          # reassurance in the same clause ("breathing fine", "usiru chennagide")
+          "fine", "normal", "ಚೆನ್ನಾಗಿ", "chennagi", "chennag"]
+  before: ["no", "not", "never", "without", "don't", "dont", "didn't", "haven't", "no more"]
+  clause_breaks: ["ಆದರೆ", "aadre", "adre", "but"]
+
+# Kannada command words (whole message only, like the English ones).
+commands:
+  HELP: ["ಸಹಾಯ", "sahaya", "sahaaya"]
+  PAUSE: ["ವಿರಾಮ", "virama", "viraama"]
+  RESUME: ["ಮುಂದುವರಿಸಿ", "munduvarisi"]
+  STOP: ["ನಿಲ್ಲಿಸಿ", "nillisi"]
+  REPORT: ["ವರದಿ", "varadi"]
+  SHARE: ["ಹಂಚಿಕೊಳ್ಳಿ", "hanchikolli"]

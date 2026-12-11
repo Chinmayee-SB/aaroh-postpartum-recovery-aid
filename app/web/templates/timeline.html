@@ -27,6 +27,12 @@
     .empty { color: #57606a; font-size: 14px; background: #fff; padding: 12px; border-radius: 8px; }
     ul { background: #fff; border-radius: 8px; margin: 0; padding: 10px 10px 10px 30px; }
     li { padding: 4px 0; font-size: 14px; }
+    .lvl { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; }
+    .lvl.emergency { background: #b42318; color: #fff; }
+    .lvl.urgent { background: #f79009; color: #fff; }
+    .lvl.unclear { background: #fff4c2; }
+    .lvl.monitor { background: #eaeef2; }
+    .rules { font-size: 12px; color: #57606a; margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -36,6 +42,25 @@
     {{ mother.phone }} · status {{ mother.status.value }} · synthetic demo data ·
     <a href="/simulator?phone={{ mother.phone | urlencode }}">simulator</a>
   </div>
+
+  <h2>Safety alerts</h2>
+  {% if alerts %}
+  <table>
+    <tr><th>When (IST)</th><th>Level</th><th>Why</th><th>Rule</th><th>Told</th></tr>
+    {% for a in alerts %}
+    <tr>
+      <td>{{ a.created_at | ist }}</td>
+      <td><span class="lvl {{ a.level.value }}">{{ a.level.value }}</span></td>
+      <td>{{ a.reason }}</td>
+      <td class="sub">{{ a.rule_id }}</td>
+      <td class="sub">{{ a.notified | map(attribute="name") | join(", ") or "—" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="empty">No alerts.</div>
+  {% endif %}
+  <div class="rules">Rules based on published WHO and Indian health ministry postpartum danger signs, pending clinician review. They do not catch every emergency.</div>
 
   <h2>What she reported</h2>
   {% if observations %}

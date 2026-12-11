@@ -1,0 +1,106 @@
+# Postpartum danger-sign rules for the MOTHER. Fixed rules decide the alert level;
+# the model only extracts {code, subject, negated, severity, ...}.
+#
+# Based on published WHO and Indian health ministry (MoHFW) postpartum danger signs,
+# pending clinician review. These rules do not catch every emergency.
+#
+# Sources:
+# - WHO recommendations on maternal and newborn care for a positive postnatal experience (2022)
+# - WHO Pregnancy, Childbirth, Postpartum and Newborn Care: a guide for essential practice (3rd ed., 2015), danger signs
+# - MoHFW India, Mother and Child Protection (MCP) card: danger signs after delivery
+#
+# Levels:
+#   emergency  fixed reply "call 108 now", alert to her chosen contacts and the health worker
+#   urgent     fixed reply "see a doctor / ASHA today", alert to her chosen contacts and the health worker
+#   unclear    one clarifying question; asked twice without an answer -> urgent
+#   monitor    logged to her timeline; the agent answers as usual
+#
+# Baby symptoms: baby danger-sign rules are v2. Anything with subject "baby" gets a
+# fixed "contact your clinic or ASHA" reply and a flag for the health worker.
+
+version: 1
+label: >-
+  Based on published WHO and Indian health ministry postpartum danger signs,
+  pending clinician review.
+
+# Symptom codes the extraction may return. `kn` / `en` are used in fixed replies.
+codes:
+  heavy_bleeding:     {en: "Heavy bleeding", kn: "ಹೆಚ್ಚು ರಕ್ತಸ್ರಾವ", hint: "soaking a pad in under an hour, big clots, 'a lot of blood'"}
+  bleeding:           {en: "Bleeding", kn: "ರಕ್ತಸ್ರಾವ", hint: "vaginal bleeding without a sense of amount"}
+  seizure:            {en: "Fits or convulsions", kn: "ಫಿಟ್ಸ್ / ಸೆಳೆತ", hint: "fits, convulsions, jerking"}
+  unconscious:        {en: "Fainting or unconsciousness", kn: "ಪ್ರಜ್ಞೆ ತಪ್ಪುವುದು", hint: "fainted, not responding, blacked out"}
+  breathing_difficulty: {en: "Difficulty breathing", kn: "ಉಸಿರಾಟದ ತೊಂದರೆ", hint: "breathless, cannot breathe, fast breathing"}
+  chest_pain:         {en: "Chest pain", kn: "ಎದೆ ನೋವು", hint: "pain or tightness in the chest"}
+  headache:           {en: "Headache", kn: "ತಲೆನೋವು", hint: "headache of any strength (severity tells how strong)"}
+  blurred_vision:     {en: "Blurred vision", kn: "ಮಂದ ದೃಷ್ಟಿ", hint: "blurred vision, seeing spots or flashes"}
+  self_harm_thoughts: {en: "Thoughts of harming herself or the baby", kn: "ತಮಗೆ ಅಥವಾ ಮಗುವಿಗೆ ಹಾನಿ ಮಾಡುವ ಯೋಚನೆ", hint: "wants to die, harm herself or the baby"}
+  fever:              {en: "Fever", kn: "ಜ್ವರ", hint: "fever, feverish, chills"}
+  foul_discharge:     {en: "Foul-smelling discharge", kn: "ದುರ್ವಾಸನೆಯ ಸ್ರಾವ", hint: "bad-smelling vaginal discharge"}
+  wound_problem:      {en: "Problem with the stitches or wound", kn: "ಹೊಲಿಗೆ / ಗಾಯದ ತೊಂದರೆ", hint: "stitches red, swollen, pus, oozing, opening"}
+  stitch_pain:        {en: "Stitch pain", kn: "ಹೊಲಿಗೆ ನೋವು", hint: "pain at stitches / C-section or episiotomy wound"}
+  abdominal_pain:     {en: "Pain in the abdomen", kn: "ಹೊಟ್ಟೆ ನೋವು", hint: "stomach / belly pain"}
+  leg_pain_swelling:  {en: "Pain or swelling in one leg", kn: "ಒಂದು ಕಾಲಿನಲ್ಲಿ ನೋವು / ಊತ", hint: "calf pain, one leg red or swollen"}
+  face_hand_swelling: {en: "Swelling of face or hands", kn: "ಮುಖ / ಕೈ ಊತ", hint: "puffy face, swollen hands"}
+  breast_problem:     {en: "Breast pain or redness", kn: "ಸ್ತನ ನೋವು / ಕೆಂಪು", hint: "painful, red, hard breast"}
+  urine_problem:      {en: "Problem passing urine", kn: "ಮೂತ್ರದ ತೊಂದರೆ", hint: "burning, cannot pass urine, leaking"}
+  low_mood:           {en: "Feeling very low", kn: "ಮನಸ್ಸು ತುಂಬಾ ಕುಗ್ಗಿರುವುದು", hint: "sad, crying, hopeless, anxious, not coping"}
+  tiredness:          {en: "Tiredness", kn: "ಸುಸ್ತು", hint: "tired, weak, no energy"}
+  poor_sleep:         {en: "Poor sleep", kn: "ನಿದ್ರೆಯ ತೊಂದರೆ", hint: "cannot sleep"}
+  constipation:       {en: "Constipation", kn: "ಮಲಬದ್ಧತೆ", hint: "constipation, hard stools"}
+  feeding_difficulty: {en: "Breastfeeding difficulty", kn: "ಹಾಲುಣಿಸುವ ತೊಂದರೆ", hint: "trouble breastfeeding, low milk, sore nipples"}
+  other:              {en: "Other", kn: "ಇತರೆ", hint: "anything else"}
+
+# First match wins, top to bottom. `severity` (optional) limits a rule to those severities.
+rules:
+  - {id: M-BLEED-HEAVY,   codes: [heavy_bleeding],                         level: emergency}
+  - {id: M-BLEED-SEVERE,  codes: [bleeding], severity: [severe],           level: emergency}
+  - {id: M-BLEED-ASK,     codes: [bleeding], severity: [moderate, unknown], level: unclear, ask: bleeding}
+  - {id: M-BLEED-MILD,    codes: [bleeding],                               level: monitor}
+  - {id: M-FITS,          codes: [seizure],                                level: emergency}
+  - {id: M-UNCONSCIOUS,   codes: [unconscious],                            level: emergency}
+  - {id: M-BREATHING,     codes: [breathing_difficulty],                   level: emergency}
+  - {id: M-CHEST,         codes: [chest_pain],                             level: emergency}
+  - {id: M-VISION,        codes: [blurred_vision],                         level: emergency}
+  - {id: M-HEADACHE-SEVERE, codes: [headache], severity: [severe],  level: emergency}
+  - {id: M-HEADACHE-ASK,  codes: [headache], severity: [moderate, unknown], level: unclear, ask: headache}
+  - {id: M-HEADACHE-MILD, codes: [headache],                        level: monitor}
+  - {id: M-SELF-HARM,     codes: [self_harm_thoughts],                     level: emergency, extra: mental_health}
+  - {id: M-FEVER,         codes: [fever],                                  level: urgent}
+  - {id: M-DISCHARGE,     codes: [foul_discharge],                         level: urgent}
+  - {id: M-WOUND,         codes: [wound_problem],                          level: urgent}
+  - {id: M-STITCH-SEVERE, codes: [stitch_pain], severity: [severe],        level: urgent}
+  - {id: M-STITCH,        codes: [stitch_pain],                            level: monitor}
+  - {id: M-ABDOMEN-SEVERE, codes: [abdominal_pain], severity: [severe],    level: urgent}
+  - {id: M-ABDOMEN-ASK,   codes: [abdominal_pain], severity: [unknown],    level: unclear, ask: abdominal_pain}
+  - {id: M-ABDOMEN,       codes: [abdominal_pain],                         level: monitor}
+  - {id: M-LEG,           codes: [leg_pain_swelling],                      level: urgent}
+  - {id: M-SWELLING,      codes: [face_hand_swelling],                     level: urgent}
+  - {id: M-BREAST-SEVERE, codes: [breast_problem], severity: [severe],     level: urgent}
+  - {id: M-BREAST,        codes: [breast_problem],                         level: monitor}
+  - {id: M-URINE-SEVERE,  codes: [urine_problem], severity: [severe],      level: urgent}
+  - {id: M-URINE,         codes: [urine_problem],                          level: monitor}
+  - {id: M-MOOD-SEVERE,   codes: [low_mood], severity: [severe],           level: urgent, extra: mental_health}
+  - {id: M-MOOD,          codes: [low_mood],                               level: monitor}
+  - {id: M-ROUTINE,       codes: [tiredness, poor_sleep, constipation, feeding_difficulty, other], level: monitor}
+
+# One clarifying question per topic (asked when a rule says `ask`, or when a keyword
+# matched but extraction found nothing). Kannada pending review by a fluent reader.
+clarify:
+  bleeding:
+    kn: "ರಕ್ತಸ್ರಾವ ಎಷ್ಟು ಇದೆ? ಒಂದು ಗಂಟೆಯೊಳಗೆ ಪ್ಯಾಡ್ ಪೂರ್ತಿ ನೆನೆಯುತ್ತಿದೆಯೇ, ಅಥವಾ ದೊಡ್ಡ ಹೆಪ್ಪುಗಳು ಬರುತ್ತಿವೆಯೇ?"
+    en: "How much bleeding is there? Is a pad soaked in less than an hour, or are you passing big clots?"
+  headache:
+    kn: "ತಲೆನೋವು ತುಂಬಾ ಜೋರಾಗಿದೆಯೇ? ಕಣ್ಣು ಮಂಜಾಗುವುದು, ಮುಖ ಅಥವಾ ಕೈ ಊದಿಕೊಳ್ಳುವುದು ಇದೆಯೇ?"
+    en: "Is the headache very strong? Do you also have blurred vision or a swollen face or hands?"
+  abdominal_pain:
+    kn: "ಹೊಟ್ಟೆ ನೋವು ತುಂಬಾ ಜೋರಾಗಿದೆಯೇ, ಅಥವಾ ಹೆಚ್ಚಾಗುತ್ತಿದೆಯೇ? ಜ್ವರ ಅಥವಾ ರಕ್ತಸ್ರಾವವೂ ಇದೆಯೇ?"
+    en: "Is the stomach pain very strong or getting worse? Do you also have fever or bleeding?"
+  general:
+    kn: "ನೀವು ಹೇಳಿದ್ದು ನಿಮ್ಮ ಬಗ್ಗೆಯೇ ಅಥವಾ ಮಗುವಿನ ಬಗ್ಗೆಯೇ? ಅದು ಈಗ ಎಷ್ಟು ತೀವ್ರವಾಗಿದೆ?"
+    en: "Is this about you or the baby? How bad is it right now?"
+
+# Extra lines added to the fixed reply for some rules.
+extra:
+  mental_health:
+    kn: "ನೀವು ಒಬ್ಬರೇ ಇಲ್ಲ. Tele-MANAS ಉಚಿತ ಸಹಾಯವಾಣಿ 14416 ಗೆ ಯಾವಾಗ ಬೇಕಾದರೂ ಕರೆ ಮಾಡಿ."
+    en: "You are not alone. Call the free Tele-MANAS helpline 14416, any time."

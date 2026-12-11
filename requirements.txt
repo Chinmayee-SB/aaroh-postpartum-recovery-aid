@@ -19,5 +19,8 @@ httpx==0.29.0
 # Phase 4 — discharge photos (resize before Gemini; draw synthetic papers)
 pillow==13.0.0
 
+# Phase 5 — safety rules and keywords (YAML)
+PyYAML==6.0.4
+
 # Testing
 pytest==9.2.0

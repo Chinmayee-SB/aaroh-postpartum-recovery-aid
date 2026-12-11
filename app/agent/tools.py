@@ -23,7 +23,11 @@ from sqlmodel import Session, col, select
 from app.agent.context import days_since_delivery, time_slot, today_local
 from app.audit import audit
 from app.db import get_engine
+from app.safety.actions import act
+from app.safety.actions import flag_for_health_worker as flag_actions
+from app.safety.redflags import assess, symptom_codes
 from app.models import (
+    AlertLevel,
     Appointment,
     CarePlan,
     DoctorQuestion,
@@ -237,6 +241,7 @@ def get_timeline(config: RunnableConfig, days: int = 7) -> str:
 
 class ObservationIn(BaseModel):
     symptom: str = Field(description="Short English label, e.g. 'stitch pain'")
+    code: str = Field(default="other", description="Symptom code, same list as extraction; 'other' if none fits")
     subject: Literal["mother", "baby", "unclear"]
     negated: bool = False
     severity: Literal["mild", "moderate", "severe", "unknown"] = "unknown"
@@ -247,19 +252,15 @@ class ObservationIn(BaseModel):
 def log_observations(observations: list[ObservationIn], config: RunnableConfig) -> str:
     """Add something she reported to her timeline. Observations from her current
     message are ALREADY logged automatically; use this only for something that
-    is not in the 'already logged' list.
+    is not in the 'already logged' list. The safety rules check what you log.
 
     Args:
         observations: What she reported, one item per symptom.
     """
     mother_id, message_id = _ids(config)
+    items = [o if isinstance(o, ObservationIn) else ObservationIn.model_validate(o) for o in observations]
     with Session(get_engine()) as session:
-        _audit_tool(
-            session,
-            mother_id,
-            "log_observations",
-            {"observations": [o.model_dump() if isinstance(o, BaseModel) else o for o in observations]},
-        )
+        _audit_tool(session, mother_id, "log_observations", {"observations": [o.model_dump() for o in items]})
         existing = {
             o.symptom.lower()
             for o in session.exec(
@@ -268,26 +269,71 @@ def log_observations(observations: list[ObservationIn], config: RunnableConfig) 
                 )
             ).all()
         } if message_id is not None else set()
-        added = []
-        for item in observations:
-            o = item if isinstance(item, ObservationIn) else ObservationIn.model_validate(item)
+        added: list[tuple[ObservationIn, Observation]] = []
+        for o in items:
             if o.symptom.lower() in existing:
                 continue
-            session.add(
-                Observation(
-                    mother_id=mother_id,
-                    message_id=message_id,
-                    symptom=o.symptom,
-                    subject=Subject(o.subject),
-                    negated=o.negated,
-                    severity=o.severity,
-                    quote=o.quote,
-                    source="agent",
-                )
-            )
-            added.append(o.symptom)
+            code = o.code if o.code in symptom_codes() else "other"
+            row = Observation(mother_id=mother_id, message_id=message_id, symptom=o.symptom, code=code,
+                              subject=Subject(o.subject), negated=o.negated, severity=o.severity,
+                              quote=o.quote, source="agent")  # fmt: skip
+            session.add(row)
+            added.append((o, row))
         session.commit()
-        return _json({"logged": added, "skipped_already_logged": len(observations) - len(added)})
+        logged = [{**o.model_dump(), "code": row.code, "id": row.id} for o, row in added]
+
+    # The same fixed rules run on what the agent logs (never the model's judgement).
+    level = None
+    if logged:
+        assessment = assess(logged, "")
+        level = assessment.level
+        if level not in (None, "monitor") or assessment.baby:
+            outcome = act(assessment, mother_id=mother_id, message_id=message_id,
+                          channel=config.get("configurable", {}).get("channel", "simulator"))  # fmt: skip
+            with Session(get_engine()) as session:
+                audit(session, actor="agent", action="tool.log_observations.safety", mother_id=mother_id,
+                      detail={"message_id": message_id, "level": level, "reply": outcome.reply})  # fmt: skip
+                session.commit()
+    result: dict[str, Any] = {"logged": [o["symptom"] for o in logged],
+                              "skipped_already_logged": len(items) - len(logged)}  # fmt: skip
+    if level in ("urgent", "emergency"):
+        result["note"] = "A safety rule fired. A fixed safety message will be sent to her instead of your reply."
+    return _json(result)
+
+
+@tool
+def flag_for_health_worker(reason: str, config: RunnableConfig) -> str:
+    """Flag something for her health worker (nurse / ASHA) to follow up. Use it when
+    she asks to talk to a person, reports a problem at home (money, food, family,
+    transport to the hospital), or something worries you that is not a symptom.
+    Symptoms are checked by the safety rules automatically; do not flag them here.
+
+    Args:
+        reason: One sentence in English saying what the health worker should know.
+    """
+    mother_id, _ = _ids(config)
+    with Session(get_engine()) as session:
+        _audit_tool(session, mother_id, "flag_for_health_worker", {"reason": reason})
+        alert = flag_actions(session, mother_id=mother_id, reason=reason, level=AlertLevel.monitor,
+                             rule_id="AGENT-FLAG", actor="agent")  # fmt: skip
+        session.commit()
+        return _json({"flagged": True, "alert_id": alert.id})
+
+
+@tool
+def ask_clarification(question: str, config: RunnableConfig) -> str:
+    """Use when her message is unclear and you need ONE short question to understand
+    it (e.g. which medicine she means). Then ask exactly that question in your reply.
+    Do not use it for symptoms: the safety rules ask those questions themselves.
+
+    Args:
+        question: The one question you will ask her.
+    """
+    mother_id, _ = _ids(config)
+    with Session(get_engine()) as session:
+        _audit_tool(session, mother_id, "ask_clarification", {"question": question})
+        session.commit()
+    return _json({"ask_in_reply": question})
 
 
 @tool
@@ -358,4 +404,6 @@ TOOLS: list[BaseTool] = [
     log_observations,
     add_question_for_doctor,
     update_preferences,
+    flag_for_health_worker,
+    ask_clarification,
 ]

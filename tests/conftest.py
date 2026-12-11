@@ -43,6 +43,7 @@ class FakeChatModel(BaseChatModel):
     papers_inputs: list[Any] = Field(default_factory=list)
     agent_inputs: list[list[BaseMessage]] = Field(default_factory=list)
     extraction_calls: int = 0
+    extraction_inputs: list[Any] = Field(default_factory=list)
 
     @property
     def _llm_type(self) -> str:
@@ -63,8 +64,9 @@ class FakeChatModel(BaseChatModel):
         if schema is PapersReading:
             return RunnableLambda(self._read_papers)
 
-        def run(_: Any) -> ExtractionResult:
+        def run(messages: Any) -> ExtractionResult:
             self.extraction_calls += 1
+            self.extraction_inputs.append(messages)
             if self.fail_extraction:
                 raise RuntimeError("fake extraction outage")
             return ExtractionResult(observations=list(self.extraction))

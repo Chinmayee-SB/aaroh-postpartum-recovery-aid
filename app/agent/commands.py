@@ -15,6 +15,7 @@ from sqlmodel import Session
 from app.agent import replies
 from app.audit import audit
 from app.models import Mother, MotherStatus, utcnow
+from app.safety.redflags import keywordbook
 
 
 class Command(StrEnum):
@@ -26,7 +27,7 @@ class Command(StrEnum):
     SHARE = "SHARE"
 
 
-# Kannada command words are added in Phase 5, alongside the safety keywords.
+# Kannada command words (ಸಹಾಯ, virama, ...) live in app/safety/keywords.yaml.
 _STRIP_CHARS = " \t\r\n.!?,;:\"'"
 
 
@@ -39,11 +40,13 @@ def parse_command(text: str | None) -> Command | None:
     """
     if not text:
         return None
-    word = text.strip(_STRIP_CHARS).upper()
+    word = text.strip(_STRIP_CHARS)
     try:
-        return Command(word)
+        return Command(word.upper())
     except ValueError:
-        return None
+        pass
+    kannada = keywordbook().commands.get(word.lower())
+    return Command(kannada) if kannada else None
 
 
 def handle_command(session: Session, mother: Mother, command: Command) -> str:
