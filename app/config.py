@@ -18,6 +18,7 @@ class Settings(BaseSettings):
         env_file=BASE_DIR / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        env_ignore_empty=True,  # GEMINI_MODEL= (blank) keeps the default
     )
 
     # External services (all optional until the phase that needs them).
@@ -29,8 +30,13 @@ class Settings(BaseSettings):
     twilio_auth_token: SecretStr | None = None
     twilio_whatsapp_from: str | None = None
 
+    # Gemini model (override in .env with GEMINI_MODEL=...)
+    gemini_model: str = "gemini-3.1-flash-lite"  # honours temperature 0; see app/llm.py
+
     # Local storage
     database_url: str = f"sqlite:///{BASE_DIR / 'aaroh.db'}"
+    # LangGraph conversation memory: its own file, apart from the app DB
+    memory_db_path: Path = BASE_DIR / "aaroh_memory.db"
     uploads_dir: Path = BASE_DIR / "data" / "uploads"
 
     # Mothers are in India; all schedule times are IST.

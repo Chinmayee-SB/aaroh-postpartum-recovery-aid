@@ -50,9 +50,11 @@ def test_pause_resume_shows_on_status_badge(client: TestClient, session: Session
     assert mother.last_inbound_at is not None
 
 
-def test_other_text_gets_noted_reply(client: TestClient, session: Session) -> None:
-    client.post("/simulator/send", data={"phone": LAKSHMI_PHONE, "text": "which tablet at night?"})
-    assert _messages(session)[-1].body == replies.NOTED
+def test_commands_never_reach_gemini(client: TestClient, session: Session, fake_llm) -> None:
+    for word in ("HELP", "PAUSE", "RESUME", "STOP", "REPORT", "SHARE"):
+        client.post("/simulator/send", data={"phone": LAKSHMI_PHONE, "text": word})
+    assert fake_llm.extraction_calls == 0 and fake_llm.agent_inputs == []
+    assert all(m.kind == MessageKind.command for m in _messages(session) if m.direction == Direction.outbound)
 
 
 def test_voice_note_replies_and_deletes_audio(client: TestClient, session: Session) -> None:

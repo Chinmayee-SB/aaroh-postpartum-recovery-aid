@@ -73,11 +73,6 @@ NOT_AVAILABLE_YET = bilingual(
     "This is not available yet. It is coming soon.",
 )
 
-NOTED = bilingual(
-    "ನಿಮ್ಮ ಸಂದೇಶ ತಲುಪಿದೆ, ಧನ್ಯವಾದಗಳು. ತುರ್ತು ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
-    "Got your message, thank you. In an emergency, call 108.",
-)
-
 VOICE_NOT_YET = bilingual(
     "ನಿಮ್ಮ ಧ್ವನಿ ಸಂದೇಶ ತಲುಪಿದೆ. ಧ್ವನಿ ಸಂದೇಶಗಳನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳುವ ಸೌಲಭ್ಯ ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ. "
     "ದಯವಿಟ್ಟು ಈಗ ಟೈಪ್ ಮಾಡಿ. ತುರ್ತು ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
@@ -88,4 +83,20 @@ VOICE_NOT_YET = bilingual(
 NOT_REGISTERED = bilingual(
     "ಈ ಸಂಖ್ಯೆ ಇನ್ನೂ ನೋಂದಣಿಯಾಗಿಲ್ಲ. ನಿಮ್ಮ ಆಶಾ ಕಾರ್ಯಕರ್ತೆ ಅಥವಾ ಆಸ್ಪತ್ರೆಯನ್ನು ಸಂಪರ್ಕಿಸಿ.",
     "This number is not registered yet. Please contact your ASHA worker or hospital.",
+)
+
+AGENT_UNAVAILABLE = bilingual(
+    "ಕ್ಷಮಿಸಿ, ಈಗ ನಿಮ್ಮ ಸಂದೇಶಕ್ಕೆ ಉತ್ತರಿಸಲು ಆಗುತ್ತಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. "
+    "ತುರ್ತು ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
+    "Sorry, I can't answer your message right now. Please try again in a little while. "
+    "In an emergency, call 108.",
+)
+
+# Sent instead of an agent reply that the policy check blocked
+# (diagnosis, dose change, or "nothing to worry about" wording).
+POLICY_FALLBACK = bilingual(
+    "ಈ ಬಗ್ಗೆ ನಾನು ಸಲಹೆ ನೀಡಲು ಸಾಧ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ವೈದ್ಯರು ಅಥವಾ ಆಶಾ ಕಾರ್ಯಕರ್ತೆಯನ್ನು ಕೇಳಿ. "
+    "ತುರ್ತು ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
+    "I can't advise on this. Please ask your doctor or ASHA worker. "
+    "In an emergency, call 108.",
 )

@@ -138,7 +138,8 @@
     <header>
       <div class="who">
         <strong>{{ mother.name }}</strong>
-        <small>{{ mother.phone }} · simulator</small>
+        <small>{{ mother.phone }} · simulator ·
+          <a href="/timeline?phone={{ mother.phone | urlencode }}" target="_blank" style="color:#fff">timeline ↗</a></small>
       </div>
       <span id="status-badge" class="badge {{ mother.status.value }}">{{ mother.status.value }}</span>
     </header>

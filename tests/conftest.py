@@ -1,24 +1,85 @@
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.outputs import ChatGeneration, ChatResult
+from langchain_core.runnables import Runnable, RunnableLambda
+from pydantic import Field
 from sqlalchemy.engine import Engine
 from sqlmodel import Session
 
+from app.agent.graph import get_graph
 from app.config import get_settings
 from app.db import init_db, set_engine
 from app.models import Mother
+from app.pipelines.extract import ExtractedObservation, ExtractionResult
 from data.synthetic.seed import seed_demo
+
+
+class FakeChatModel(BaseChatModel):
+    """Stands in for Gemini. Plays back scripted agent replies and extraction results.
+
+    Any agent call beyond the script fails the test, so tests prove which paths
+    do (and do not) reach the model.
+    """
+
+    agent_responses: list[AIMessage] = Field(default_factory=list)
+    extraction: list[ExtractedObservation] = Field(default_factory=list)
+    fail_agent: bool = False
+    fail_extraction: bool = False
+    agent_inputs: list[list[BaseMessage]] = Field(default_factory=list)
+    extraction_calls: int = 0
+
+    @property
+    def _llm_type(self) -> str:
+        return "fake-gemini"
+
+    def _generate(self, messages: list[BaseMessage], stop: Any = None, run_manager: Any = None, **kwargs: Any) -> ChatResult:
+        if self.fail_agent:
+            raise RuntimeError("fake Gemini outage")
+        self.agent_inputs.append(list(messages))
+        if not self.agent_responses:
+            raise AssertionError("Unexpected agent call: no scripted response left")
+        return ChatResult(generations=[ChatGeneration(message=self.agent_responses.pop(0))])
+
+    def bind_tools(self, tools: Any, **kwargs: Any) -> "FakeChatModel":  # type: ignore[override]
+        return self
+
+    def with_structured_output(self, schema: Any, **kwargs: Any) -> Runnable:  # type: ignore[override]
+        def run(_: Any) -> ExtractionResult:
+            self.extraction_calls += 1
+            if self.fail_extraction:
+                raise RuntimeError("fake extraction outage")
+            return ExtractionResult(observations=list(self.extraction))
+
+        return RunnableLambda(run)
+
+
+@pytest.fixture(autouse=True)
+def fake_llm(monkeypatch: pytest.MonkeyPatch) -> FakeChatModel:
+    """Every test uses the fake; no test can reach real Gemini."""
+    fake = FakeChatModel()
+    factory = lambda **_: fake  # noqa: E731
+    monkeypatch.setattr("app.pipelines.extract.get_chat_model", factory)
+    monkeypatch.setattr("app.agent.graph.get_chat_model", factory)
+    return fake
 
 
 @pytest.fixture
 def engine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Engine]:
-    """A fresh SQLite file per test; uploads go to a temp folder too."""
-    monkeypatch.setattr(get_settings(), "uploads_dir", tmp_path / "uploads")
+    """Fresh app DB, memory DB and uploads folder per test."""
+    settings = get_settings()
+    monkeypatch.setattr(settings, "uploads_dir", tmp_path / "uploads")
+    monkeypatch.setattr(settings, "memory_db_path", tmp_path / "memory.db")
+    get_graph.cache_clear()
     eng = set_engine(f"sqlite:///{tmp_path / 'test.db'}")
     init_db()
     yield eng
+    get_graph.cache_clear()
     eng.dispose()
 
 

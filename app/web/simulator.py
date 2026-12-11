@@ -19,7 +19,7 @@ from app.agent.graph import handle_incoming
 from app.channels.base import IncomingMessage
 from app.config import get_settings
 from app.db import get_session
-from app.models import Message, Mother
+from app.models import DoctorQuestion, Message, Mother, Observation
 
 router = APIRouter(prefix="/simulator", tags=["simulator"])
 
@@ -124,3 +124,30 @@ async def _save_audio(audio: UploadFile) -> tuple[Path, str]:
                 raise HTTPException(413, "Audio file is too large (16 MB max).")
             out.write(chunk)
     return path, content_type or "audio/unknown"
+
+
+# ---------------------------------------------------------------- timeline
+
+timeline_router = APIRouter(tags=["timeline"])
+
+
+@timeline_router.get("/timeline", response_class=HTMLResponse)
+def timeline_page(
+    request: Request, phone: str | None = None, session: Session = Depends(get_session)
+) -> HTMLResponse:
+    mother = _mother_or_404(session, phone)
+    observations = session.exec(
+        select(Observation)
+        .where(Observation.mother_id == mother.id)
+        .order_by(col(Observation.created_at).desc(), col(Observation.id).desc())
+    ).all()
+    questions = session.exec(
+        select(DoctorQuestion)
+        .where(DoctorQuestion.mother_id == mother.id)
+        .order_by(col(DoctorQuestion.created_at).desc())
+    ).all()
+    return templates.TemplateResponse(
+        request,
+        "timeline.html",
+        {"mother": mother, "observations": observations, "questions": questions},
+    )

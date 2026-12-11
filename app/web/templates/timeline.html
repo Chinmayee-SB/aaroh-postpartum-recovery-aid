@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ mother.name }} · timeline · Aaroh</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Noto Sans Kannada", "Noto Sans", system-ui, sans-serif;
+      background: #f5f6f7;
+      color: #1f2328;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    h2 { font-size: 15px; margin: 28px 0 8px; text-transform: uppercase; letter-spacing: .05em; color: #57606a; }
+    .sub { color: #57606a; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eaeef2; font-size: 14px; vertical-align: top; }
+    th { background: #f0f2f5; font-size: 12px; color: #57606a; font-weight: 600; }
+    .neg { color: #57606a; }
+    .neg .sym::before { content: "no "; font-weight: 600; }
+    .tag { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: #eaeef2; }
+    .tag.baby { background: #ddf4ff; }
+    .tag.unclear { background: #fff8c5; }
+    .quote { color: #57606a; font-style: italic; }
+    .empty { color: #57606a; font-size: 14px; background: #fff; padding: 12px; border-radius: 8px; }
+    ul { background: #fff; border-radius: 8px; margin: 0; padding: 10px 10px 10px 30px; }
+    li { padding: 4px 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>{{ mother.name }}'s timeline</h1>
+  <div class="sub">
+    {{ mother.phone }} · status {{ mother.status.value }} · synthetic demo data ·
+    <a href="/simulator?phone={{ mother.phone | urlencode }}">simulator</a>
+  </div>
+
+  <h2>What she reported</h2>
+  {% if observations %}
+  <table>
+    <tr><th>When (IST)</th><th>Observation</th><th>About</th><th>Severity</th><th>Her words</th></tr>
+    {% for o in observations %}
+    <tr class="{{ 'neg' if o.negated }}">
+      <td>{{ o.created_at | ist }}</td>
+      <td class="sym">{{ o.symptom }}</td>
+      <td><span class="tag {{ o.subject.value }}">{{ o.subject.value }}</span></td>
+      <td>{{ o.severity or "—" }}</td>
+      <td class="quote">“{{ o.quote }}”</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="empty">Nothing reported yet.</div>
+  {% endif %}
+
+  <h2>Questions for her doctor</h2>
+  {% if questions %}
+  <ul>{% for q in questions %}<li>{{ q.question }} <span class="sub">({{ q.created_at | ist }})</span></li>{% endfor %}</ul>
+  {% else %}
+  <div class="empty">No questions noted yet.</div>
+  {% endif %}
+</main>
+</body>
+</html>

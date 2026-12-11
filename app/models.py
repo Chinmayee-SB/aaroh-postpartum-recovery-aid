@@ -245,3 +245,16 @@ class AuditLog(SQLModel, table=True):
     action: str = Field(index=True)  # e.g. "command.pause", "tool.get_care_plan"
     detail: dict[str, Any] = Field(default_factory=dict, sa_type=JSON)
     created_at: datetime = Field(default_factory=utcnow, index=True)
+
+
+class DoctorQuestion(SQLModel, table=True):
+    """A question she wants to ask her doctor; goes into the pre-visit report."""
+
+    __tablename__ = "doctor_question"
+
+    id: int | None = Field(default=None, primary_key=True)
+    mother_id: int = Field(foreign_key="mother.id", index=True)
+    question: str
+    asked_in_message_id: int | None = Field(default=None, foreign_key="message.id")
+    answered_at: datetime | None = None  # set when the doctor addresses it
+    created_at: datetime = Field(default_factory=utcnow, index=True)
