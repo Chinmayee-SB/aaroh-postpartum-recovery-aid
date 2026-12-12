@@ -27,8 +27,8 @@ app/
   pipelines/   asr.py, extract.py, discharge.py
   safety/      redflags.py, rules.yaml, keywords.yaml
   scheduling/  scheduler.py, policies.py
-  reports/     report.py, templates/
-  web/         dashboard.py, simulator.py, whatsapp_webhook.py, templates/
+  reports/     report.py, sharing.py, templates/
+  web/         dashboard.py, simulator.py, share.py, whatsapp_webhook.py, templates/
 data/synthetic/  eval/  tests/  docs/
 ```
 
@@ -77,7 +77,7 @@ cloudflared tunnel --url http://localhost:8000
 ## Conventions
 - **Type hints everywhere.** Pydantic models for every Gemini structured output. Call Gemini with temperature 0 for extraction.
 - **Wrap every external call** (Gemini, WhatsApp Graph API) in a retry with backoff and a clear error. The simulator must keep working if WhatsApp is down.
-- **Tests (pytest) are required** for safety rules, negation, command parsing, the message limit and share-link permissions.
+- **Tests (pytest) are required** for safety rules, negation, command parsing, the message limit and sharing permissions (only the parts she picked).
 - **Use small, focused commits,** one per phase at minimum.
 - **Features marked "Coming in v2"** appear in the UI as disabled and labelled. They must never be fake buttons that pretend to work:
   nurse voice-note input, family support circle, Kannada voice replies, baby danger signs, more languages, offline mode for ASHAs, ABHA integration.
@@ -93,6 +93,7 @@ Stack decisions:
 7. **Python 3.12** (Homebrew `python@3.12`), not 3.13, for library wheel support. The project venv is built with `python3.12`.
 8. **Gemini model is `gemini-3.1-flash-lite`** (set in `app/config.py`, override with `GEMINI_MODEL`). Newer Flash models (3.5-flash-lite, 3.6 to 3.8) ignore `temperature`, and since 2026-12-01 Google serves `gemini-2.5-flash` with `3.5-flash-lite`, which also ignores it; `app/llm.py` refuses any model that would drop temperature 0. `gemini-3.5-flash` honours temperature but its free tier is only 20 requests/day per model, so we use 3.1-flash-lite (free, own quota, faster). Her verified plan is put in the agent prompt so a plan question costs 2 calls (extraction + agent), not 3. Discharge paper reading (one call per discharge) falls back to `gemini-3.5-flash` if 3.1-flash-lite fails (e.g. 503 "high demand", seen on Dec 11); the plan records which model read it.
 9. **One provider each for speech and WhatsApp (Dec 12).** Speech-to-text is Gemini audio only (Bhashini approval did not arrive). WhatsApp is Meta's Cloud API only: a Twilio trial account refused free-form WhatsApp text. Meta's free test number can message up to 5 verified numbers; webhook `/webhooks/whatsapp` (verify word + `X-Hub-Signature-256`). The temporary token lasts 24 hours; use a system-user token for demo day. If Meta locks the new business account (error 131031, seen Dec 12), the demo runs in the simulator, which uses the same code. Alternatives for production are listed in `docs/PRODUCTION.md`.
+10. **Reports and sharing (Dec 12).** The report has five parts: medicines, symptoms, mood, check-up visits and questions for the doctor. REPORT sends her own copy (every part) as a PDF. SHARE asks her to pick parts by number; her pick is the confirmation, and she gets a PDF with only those parts to forward to her doctor herself. A part she did not pick is never read from the database. No doctor web links: they need a fixed public address (see `docs/PRODUCTION.md`). Every report made is audited (never its contents).
 
 Product rules:
 - **Baby symptoms:** baby danger-sign rules are v2. When extraction tags `subject: baby`, send a fixed "please contact your clinic or ASHA" reply and call `flag_for_health_worker`. There is no rules logic for babies.

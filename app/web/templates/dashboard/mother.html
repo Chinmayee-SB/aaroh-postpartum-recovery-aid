@@ -1,0 +1,52 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ mother.name }}{% endblock %}
+{% block main %}
+<p class="sub"><a href="/dashboard">← Mothers</a></p>
+<div style="display:flex; align-items:flex-start; gap:12px">
+  <div style="flex:1">
+    <h1>{{ mother.name }} <span class="pill {{ mother.status.value }}">{{ mother.status.value }}</span></h1>
+    <div class="sub">{{ mother.phone }}
+      {% if mother.delivery_date %} · delivered {{ mother.delivery_date.strftime("%d %b %Y") }}{% if mother.delivery_type %} ({{ mother.delivery_type.value.replace("_", "-") }}){% endif %}{% endif %}
+      {% if mother.delivery_hospital %} · {{ mother.delivery_hospital }}{% endif %}
+      · {{ "WhatsApp" if mother.channel == "whatsapp" else "simulator" }}</div>
+    <div class="sub">
+      {% if plan %}<a href="/dashboard/plans/{{ plan.id }}">Care plan</a> ({{ stage }}) · {% endif %}
+      <a href="/timeline?phone={{ mother.phone | urlencode }}">Timeline</a> ·
+      <a href="/simulator?phone={{ mother.phone | urlencode }}" target="_blank">Chat ↗</a></div>
+  </div>
+  <form method="post" action="/dashboard/mothers/{{ mother.id }}/report" target="_blank">
+    <button class="btn" {% if not verified %}disabled title="Needs a verified care plan"{% endif %}>📄 Full report (PDF)</button>
+  </form>
+</div>
+
+<h2>Needs attention</h2>
+{% with back="/dashboard/mothers/" ~ mother.id, names=None, alerts=open_alerts %}{% include "dashboard/_alerts.html" %}{% endwith %}
+
+{% if resolved %}
+<h2>Resolved recently</h2>
+<table class="card" style="padding:0; overflow:hidden">
+  <tr><th>Level</th><th>What happened</th><th>Raised</th><th>Resolved</th></tr>
+  {% for a in resolved %}
+  <tr><td><span class="pill lvl {{ a.level.value }}">{{ a.level.value }}</span></td><td>{{ a.reason }}</td>
+    <td>{{ a.created_at | ist }}</td><td>{{ a.resolved_at | ist if a.resolved_at }}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<h2>Reports</h2>
+<p class="sub">"Her doctor" copies hold only the parts she picked with SHARE; she forwards them herself.</p>
+<table class="card" style="padding:0; overflow:hidden">
+  <tr><th>Made</th><th>For</th><th>Shows</th><th>By</th><th></th></tr>
+  {% for r in reports %}
+  <tr>
+    <td style="white-space:nowrap">{{ r.at | ist }}</td>
+    <td>{% if r.purpose == "for her doctor" %}<span class="pill active">her doctor</span>{% else %}{{ r.purpose }}{% endif %}</td>
+    <td>{{ r.shows | join(", ") }}</td>
+    <td>{{ r.by.replace("_", " ") }}</td>
+    <td>{% if r.file %}<a href="/reports/{{ r.file }}" target="_blank" rel="noopener">Open ↗</a>{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="sub">No reports yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

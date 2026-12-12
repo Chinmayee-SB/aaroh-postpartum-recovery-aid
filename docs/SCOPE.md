@@ -20,7 +20,7 @@ We are building a WhatsApp agent that turns a new mother's discharge papers into
 |---|---|
 | Mother (main user) | Example persona: Lakshmi, 24, Tumakuru district, C-section, speaks Kannada, basic Android phone. Talks to the agent on WhatsApp |
 | Health worker (nurse or ASHA) | Verifies the plan extracted from discharge papers; sees alerts and summaries on a dashboard |
-| Doctor | Receives the pre-visit report through a share link, only if the mother agrees |
+| Doctor | Receives the pre-visit report from the mother, with only the parts she chose to share |
 | Trusted contacts | Family member or ASHA she chooses; receive safety alerts only |
 
 The product does not diagnose, change medicines, or replace clinicians or emergency services.
@@ -49,7 +49,7 @@ The journey that must work end to end:
 | Conversational agent: questions, updates, voice notes, preferences | Built |
 | Kannada speech-to-text (Gemini audio) | Built |
 | Red-flag safety rules with clarifying questions | Built |
-| One-page PDF report and expiring doctor share link | Built |
+| One-page PDF report, and a doctor's copy with only the parts she chooses | Built |
 | Health-worker dashboard | Built |
 | WhatsApp through Meta's WhatsApp Cloud API, plus a built-in chat simulator | Built |
 | Nurse voice note as a discharge input | Coming in v2 |
@@ -111,7 +111,7 @@ One Python (FastAPI) server runs everything: the WhatsApp webhook, the two LangG
 | Dashboard and simulator | FastAPI, Jinja2, HTMX | No separate frontend framework |
 | Tunnel | cloudflared quick tunnel | Public HTTPS address for the WhatsApp webhook |
 
-**Data stored:** mothers (settings, delivery details), consents (who sees which categories, emergency contacts), care plans (draft or verified, who verified), medications, appointments, messages, observations (the timeline), alerts, share links (expiring), and an audit log of every view, share and tool call.
+**Data stored:** mothers (settings, delivery details), consents (who sees which categories, emergency contacts), care plans (draft or verified, who verified), medications, appointments, messages, observations (the timeline), alerts, and an audit log of every report, share and tool call.
 
 **Safety design:**
 
@@ -164,8 +164,8 @@ Ten phases across four days, each ending in something that runs and can be shown
 
 ### Phase 7: Report, sharing and dashboard (Dec 12, afternoon)
 
-- One-page PDF report, REPORT command, expiring doctor link limited to shared categories, dashboard with red flags first and "Coming in v2" placeholders.
-- **Done when:** REPORT on the phone returns the PDF, and the doctor link shows only what she shared.
+- One-page PDF report, REPORT command, SHARE sends a doctor's copy limited to the parts she picks, dashboard with red flags first and "Coming in v2" placeholders.
+- **Done when:** REPORT on the phone returns the PDF, and the SHARE copy shows only what she picked.
 
 ### Phase 8: Synthetic data and evaluation (Dec 12, evening; recording clips can start earlier)
 
@@ -189,7 +189,7 @@ The code lives in `~/Desktop/projects/pp-hackathon` on the MacBook Air, and Clau
 
 **Testing:**
 
-- Automated tests (pytest) for the parts that must never be wrong: safety rules, negation, command parsing, the message limit, share-link permissions.
+- Automated tests (pytest) for the parts that must never be wrong: safety rules, negation, command parsing, the message limit, sharing permissions (only the parts she picked).
 - The chat simulator for every conversational check, so WhatsApp problems never block progress.
 - Real WhatsApp checks from phase 6 onward, from your phone.
 

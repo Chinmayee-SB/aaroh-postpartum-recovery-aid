@@ -25,5 +25,8 @@ PyYAML==6.0.4
 # Phase 6 — reminders (APScheduler 3.x; 4.x is a pre-release)
 APScheduler==3.11.3
 
+# Phase 7 — PDF reports (needs Homebrew pango; shapes Kannada correctly)
+weasyprint==70.0
+
 # Testing
 pytest==9.2.0

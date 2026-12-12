@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     # LangGraph conversation memory: its own file, apart from the app DB
     memory_db_path: Path = BASE_DIR / "aaroh_memory.db"
     uploads_dir: Path = BASE_DIR / "data" / "uploads"
+    reports_dir: Path = BASE_DIR / "data" / "reports"  # generated PDFs (never committed)
 
     # Channel for a mother who has never messaged ("simulator" | "whatsapp"). A mother's
     # own channel is set from where she last wrote from.

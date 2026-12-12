@@ -1,0 +1,23 @@
+{# Alerts not yet resolved, most serious first. `alerts`, `names` (optional), `back`. #}
+<table class="card alerts" style="padding:0; overflow:hidden">
+  <tr><th>Level</th>{% if names %}<th>Mother</th>{% endif %}<th>What happened</th><th>When</th><th>Status</th><th></th></tr>
+  {% for a in alerts %}
+  <tr class="lvl-{{ a.level.value }}">
+    <td><span class="pill lvl {{ a.level.value }}">{{ a.level.value }}</span></td>
+    {% if names %}<td><a href="/dashboard/mothers/{{ a.mother_id }}"><strong>{{ names.get(a.mother_id, a.mother_id) }}</strong></a></td>{% endif %}
+    <td>{{ a.reason }}{% if a.rule_id %}<div class="sub">rule {{ a.rule_id }}</div>{% endif %}</td>
+    <td style="white-space:nowrap">{{ a.created_at | ist }}</td>
+    <td>{{ a.status.value }}</td>
+    <td style="white-space:nowrap">
+      {% if a.status.value == "open" %}
+      <form method="post" action="/dashboard/alerts/{{ a.id }}/acknowledge" style="display:inline">
+        <input type="hidden" name="next_page" value="{{ back }}"><button class="btn secondary small">Acknowledge</button></form>
+      {% endif %}
+      <form method="post" action="/dashboard/alerts/{{ a.id }}/resolve" style="display:inline">
+        <input type="hidden" name="next_page" value="{{ back }}"><button class="btn secondary small">Resolve</button></form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="sub">Nothing needs attention.</td></tr>
+  {% endfor %}
+</table>

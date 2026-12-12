@@ -1,17 +1,18 @@
-"""Agent tools (Phase 2 set).
+"""Agent tools.
 
 - The mother is taken from the run config (`configurable.mother_id`), never from
   model arguments, so the model cannot read another mother's data.
 - Plan questions are answered only from a VERIFIED care plan.
 - Every call is written to audit_log.
 
-Phase 2: get_care_plan, get_medications, get_appointments, get_timeline,
-log_observations, add_question_for_doctor, update_preferences.
-Later phases add: log_medication_taken, pause_resume, generate_report,
-manage_sharing, flag_for_health_worker, ask_clarification.
+Tools: get_care_plan, get_medications, get_appointments, get_timeline,
+log_observations, add_question_for_doctor, update_preferences,
+flag_for_health_worker, ask_clarification, generate_report, manage_sharing.
+manage_sharing never shares by itself: it asks her, and code reads her answer.
 """
 
 import json
+import logging
 from datetime import time, timedelta
 from typing import Any, Literal
 
@@ -20,6 +21,7 @@ from langchain_core.tools import BaseTool, tool
 from pydantic import BaseModel, Field
 from sqlmodel import Session, col, select
 
+from app.agent import replies
 from app.agent.context import days_since_delivery, time_slot, today_local
 from app.audit import audit
 from app.db import get_engine
@@ -32,12 +34,15 @@ from app.models import (
     CarePlan,
     DoctorQuestion,
     Medication,
+    MessageKind,
     Mother,
     Observation,
     PlanStatus,
     Subject,
     utcnow,
 )
+
+log = logging.getLogger(__name__)
 
 NO_VERIFIED_PLAN = (
     "She has no verified care plan yet. Do not answer plan questions; "
@@ -396,6 +401,64 @@ def update_preferences(
         return _json({"updated": changes})
 
 
+@tool
+def generate_report(config: RunnableConfig) -> str:
+    """Make her one-page PDF summary (medicines, symptoms, mood, appointments,
+    questions for her doctor) and send it to her now. Use it when she asks for her
+    report or summary. It is her own copy; it is not shared with anyone.
+    """
+    from app.agent.commands import not_ready  # local: commands imports this module's helpers
+    from app.channels import get_channel
+    from app.channels.base import OutgoingMessage
+    from app.reports.report import CATEGORIES, write_report
+
+    mother_id, _ = _ids(config)
+    conf = config.get("configurable", {})
+    with Session(get_engine()) as session:
+        _audit_tool(session, mother_id, "generate_report", {})
+        mother = session.get(Mother, mother_id)
+        blocked = not_ready(session, mother, mother.status) if mother else "mother not found"
+        if blocked:
+            session.commit()
+            return _json({"sent": False, "tell_her": blocked})
+        try:
+            path = write_report(session, mother_id, list(CATEGORIES), actor="agent", purpose="her own copy")
+        except Exception as exc:
+            log.warning("generate_report failed: %s", type(exc).__name__)
+            session.commit()
+            return _json({"sent": False, "tell_her": replies.REPORT_FAILED})
+        session.commit()
+    get_channel(conf.get("channel", "simulator")).send(
+        OutgoingMessage(phone=conf["thread_id"], mother_id=mother_id, text=replies.REPORT_READY,
+                        kind=MessageKind.reply, document=path)  # fmt: skip
+    )
+    return _json({"sent": True, "note": "The PDF is already sent. Just say it is sent, in one short line."})
+
+
+@tool
+def manage_sharing(config: RunnableConfig) -> str:
+    """Use when she wants to share her report with her doctor. She will be asked
+    which parts to share (the question is added to your reply automatically), and
+    then gets a PDF with only those parts to forward to her doctor herself.
+    Never share anything yourself.
+    """
+    from app.agent.commands import not_ready
+    from app.reports import sharing
+
+    mother_id, _ = _ids(config)
+    with Session(get_engine()) as session:
+        _audit_tool(session, mother_id, "manage_sharing", {})
+        mother = session.get(Mother, mother_id)
+        blocked = not_ready(session, mother, mother.status) if mother else "mother not found"
+        if blocked:
+            result = {"asked": False, "tell_her": blocked}
+        else:
+            sharing.start_share(session, mother)
+            result = {"asked": True, "note": "The share question is added after your reply. Say only one short line."}
+        session.commit()
+        return _json(result)
+
+
 TOOLS: list[BaseTool] = [
     get_care_plan,
     get_medications,
@@ -406,4 +469,6 @@ TOOLS: list[BaseTool] = [
     update_preferences,
     flag_for_health_worker,
     ask_clarification,
+    generate_report,
+    manage_sharing,
 ]

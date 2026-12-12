@@ -5,6 +5,18 @@ Kannada well before the demo (see docs/HANDOFF.md to-dos).
 """
 
 
+from dataclasses import dataclass
+from pathlib import Path
+
+
+@dataclass(frozen=True)
+class Reply:
+    """A reply text, with a PDF attached when there is one (REPORT, SHARE)."""
+
+    text: str
+    document: Path | None = None
+
+
 def bilingual(kn: str, en: str) -> str:
     return f"{kn}\n\n{en}"
 
@@ -102,11 +114,6 @@ MEDIA_NOT_SUPPORTED = bilingual(
     "In an emergency, call 108.",
 )
 
-
-NOT_AVAILABLE_YET = bilingual(
-    "ಈ ಸೌಲಭ್ಯ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ. ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ.",
-    "This is not available yet. It is coming soon.",
-)
 
 VOICE_FAILED = bilingual(
     "ಕ್ಷಮಿಸಿ, ನಿಮ್ಮ ಧ್ವನಿ ಸರಿಯಾಗಿ ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಕಳುಹಿಸಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ. "
@@ -258,3 +265,43 @@ CHECKIN_NOT_GOOD = bilingual(
     "I am sorry to hear that. What is troubling you? Type it or send a voice note. "
     "In an emergency, call 108.",
 )
+
+
+# ---------------------------------------------------------------- report and sharing (Phase 7)
+
+REPORT_READY = bilingual(
+    "ನಿಮ್ಮ ಆರೋಗ್ಯ ಸಾರಾಂಶ (PDF) ಇಲ್ಲಿದೆ. ನಿಮ್ಮ ವೈದ್ಯರು ಏನು ನೋಡಬಹುದು ಎಂದು ಆರಿಸಲು SHARE ಎಂದು ಕಳುಹಿಸಿ.",
+    "Here is your health summary (PDF). To choose what your doctor can see, send SHARE.",
+)
+
+REPORT_NO_PLAN = bilingual(
+    "ನರ್ಸ್ ನಿಮ್ಮ ಡಿಸ್ಚಾರ್ಜ್ ಯೋಜನೆಯನ್ನು ಪರಿಶೀಲಿಸಿದ ನಂತರ ನಿಮ್ಮ ವರದಿ ಸಿದ್ಧವಾಗುತ್ತದೆ.",
+    "Your report will be ready after a nurse checks your discharge plan.",
+)
+
+REPORT_FAILED = bilingual(
+    "ಕ್ಷಮಿಸಿ, ಈಗ ವರದಿ ಮಾಡಲು ಆಗಲಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ REPORT ಕಳುಹಿಸಿ.",
+    "Sorry, I could not make the report just now. Please send REPORT again in a little while.",
+)
+
+
+SHARE_CHOOSE = bilingual(
+    "ನಿಮ್ಮ ವೈದ್ಯರು ಏನು ನೋಡಬಹುದು? ಸಂಖ್ಯೆಗಳನ್ನು ಕಳುಹಿಸಿ, ಉದಾ: 1 2 4\n"
+    "1 – ಔಷಧಿಗಳು\n2 – ಲಕ್ಷಣಗಳು\n3 – ಮನಸ್ಥಿತಿ\n4 – ತಪಾಸಣೆಗಳು\n5 – ವೈದ್ಯರಿಗೆ ಪ್ರಶ್ನೆಗಳು\n"
+    "ALL – ಎಲ್ಲವೂ\nNO – ಏನನ್ನೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ",
+    "What can your doctor see? Send the numbers, e.g. 1 2 4\n"
+    "1 – Medicines\n2 – Symptoms\n3 – Mood and check-ins\n4 – Check-up visits\n5 – Questions for the doctor\n"
+    "ALL – everything\nNO – share nothing",
+)
+
+
+def share_ready(names_kn: list[str], names_en: list[str]) -> str:
+    return bilingual(
+        f"ನಿಮ್ಮ ವೈದ್ಯರಿಗಾಗಿ ವರದಿ ಇಲ್ಲಿದೆ. ಇದರಲ್ಲಿ ಇವು ಮಾತ್ರ ಇವೆ: {', '.join(names_kn)}.\n"
+        "ಈ PDF ಅನ್ನು ನೀವೇ ನಿಮ್ಮ ವೈದ್ಯರಿಗೆ ಕಳುಹಿಸಿ. ನಾವು ಇದನ್ನು ಬೇರೆ ಯಾರಿಗೂ ಕಳುಹಿಸುವುದಿಲ್ಲ.",
+        f"Here is a report for your doctor. It has only: {', '.join(names_en)}.\n"
+        "Forward this PDF to your doctor yourself. We do not send it to anyone else.",
+    )
+
+
+SHARE_CANCELLED = bilingual("ಸರಿ, ಏನನ್ನೂ ಹಂಚಿಕೊಂಡಿಲ್ಲ.", "OK, nothing was shared.")

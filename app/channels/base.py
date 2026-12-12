@@ -34,6 +34,7 @@ class OutgoingMessage(BaseModel):
     mother_id: int | None = None
     kind: MessageKind = MessageKind.reply
     service_initiated: bool = False  # reminders/check-ins: count toward the daily limit
+    document: Path | None = None  # a PDF to attach (the report); `text` is its caption
 
 
 WHATSAPP_WINDOW = timedelta(hours=24)
@@ -82,6 +83,8 @@ def record_outgoing(msg: OutgoingMessage, channel: str, external_id: str | None 
             channel=channel,
             kind=msg.kind,
             body=msg.text,
+            media_type="application/pdf" if msg.document else None,
+            attachment=msg.document.name if msg.document else None,
             service_initiated=msg.service_initiated,
             external_id=external_id,
         )

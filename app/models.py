@@ -111,6 +111,7 @@ class Mother(SQLModel, table=True):
     channel: str = "simulator"  # where she last wrote from: "simulator" | "whatsapp"
     onboarding_step: str | None = None  # consent -> reminders -> checkins -> contact -> None
     checkin_pending_at: datetime | None = None  # a check-in question waiting for her answer
+    pending_action: str | None = None  # "share": waiting for her to pick what to share
 
     # Preferences (IST wall-clock). Medicine reminders are grouped into these two.
     morning_reminder_time: time = time(8, 0)
@@ -196,6 +197,7 @@ class Message(SQLModel, table=True):
     kind: MessageKind = MessageKind.inbound
     body: str = ""
     media_type: str | None = None
+    attachment: str | None = None  # file name of a generated PDF in settings.reports_dir
     service_initiated: bool = False  # counts toward the 3-a-day limit (safety excluded)
     external_id: str | None = None  # e.g. WhatsApp message id (wamid...)
     created_at: datetime = Field(default_factory=utcnow, index=True)
@@ -227,20 +229,6 @@ class Alert(SQLModel, table=True):
     status: AlertStatus = AlertStatus.open
     created_at: datetime = Field(default_factory=utcnow, index=True)
     resolved_at: datetime | None = None
-
-
-class ShareLink(SQLModel, table=True):
-    __tablename__ = "share_link"
-
-    id: int | None = Field(default=None, primary_key=True)
-    mother_id: int = Field(foreign_key="mother.id", index=True)
-    token: str = Field(unique=True, index=True)
-    categories: list[str] = Field(default_factory=list, sa_type=JSON)
-    expires_at: datetime
-    revoked_at: datetime | None = None
-    view_count: int = 0
-    last_viewed_at: datetime | None = None
-    created_at: datetime = Field(default_factory=utcnow)
 
 
 class AuditLog(SQLModel, table=True):

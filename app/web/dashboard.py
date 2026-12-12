@@ -13,8 +13,11 @@
     POST /dashboard/plans/{id}/reject       discard the plan (photos deleted)
     POST /dashboard/plans/{id}/consent      send the consent message again (pending / stopped)
     POST /dashboard/scheduler/run           demo: run reminders as if it were HH:MM today
+    GET  /dashboard/mothers/{id}            her page: alerts and the reports made for her
+    POST /dashboard/mothers/{id}/report     make her full report (audited) and open it
+    POST /dashboard/alerts/{id}/{action}    acknowledge / resolve an alert
 
-Phase 7 adds alerts, per-mother pages and the report to this dashboard.
+The home page lists open red flags first (emergency, urgent, unclear, monitor).
 """
 
 import io
@@ -39,7 +42,17 @@ from app.scheduling import scheduler
 from app.config import get_settings
 from app.audit import audit
 from app.db import get_engine, get_session
-from app.models import CarePlan, Mother, MotherStatus, PlanStatus
+from app.models import (
+    Alert,
+    AlertLevel,
+    AlertStatus,
+    AuditLog,
+    CarePlan,
+    Mother,
+    MotherStatus,
+    PlanStatus,
+    utcnow,
+)
 from app.pipelines.discharge import PlanDraft, errors_by_field
 from app.web.common import templates
 
@@ -54,6 +67,17 @@ SAMPLE_DIR = Path(__file__).resolve().parents[2] / "data" / "synthetic" / "disch
 SAMPLE_FILES = ("shwetha_summary.jpg", "shwetha_prescription.jpg")
 SAMPLE_MOTHER = ("Shwetha (synthetic)", "+910000000003")  # not a real number
 CHANNELS = {"simulator": "Chat simulator", "whatsapp": "WhatsApp"}
+LEVEL_ORDER = {AlertLevel.emergency: 0, AlertLevel.urgent: 1, AlertLevel.unclear: 2, AlertLevel.monitor: 3}
+# Shown disabled and labelled; none of these pretends to work.
+COMING_IN_V2 = (
+    "Nurse voice-note input",
+    "Family support circle",
+    "Kannada voice replies",
+    "Baby danger signs",
+    "More languages",
+    "Offline mode for ASHAs",
+    "ABHA integration",
+)
 
 
 # ---------------------------------------------------------------- helpers
@@ -235,6 +259,11 @@ def _home(request: Request, session: Session, ran: list[dict[str, Any]] | None =
           ran_at: str | None = None) -> HTMLResponse:
     """Mothers list; `ran` = results of a demo scheduler run, shown on top."""
     mothers = session.exec(select(Mother).order_by(col(Mother.created_at).desc())).all()
+    alerts = needs_attention(session)
+    names = {m.id: m.name for m in mothers}
+    worst: dict[int, int] = {}  # mother -> her most serious open alert
+    for alert in alerts:
+        worst.setdefault(alert.mother_id, LEVEL_ORDER[AlertLevel(alert.level)])
     rows = []
     for mother in mothers:
         plan = session.exec(
@@ -242,8 +271,22 @@ def _home(request: Request, session: Session, ran: list[dict[str, Any]] | None =
             .where(CarePlan.mother_id == mother.id)
             .order_by(col(CarePlan.created_at).desc(), col(CarePlan.id).desc())
         ).first()
-        rows.append({"mother": mother, "plan": plan, "stage": plan_stage(plan) if plan else None})
-    return templates.TemplateResponse(request, "dashboard/home.html", {"rows": rows, "ran": ran, "ran_at": ran_at})
+        rows.append({"mother": mother, "plan": plan, "stage": plan_stage(plan) if plan else None,
+                     "flags": sum(1 for a in alerts if a.mother_id == mother.id)})  # fmt: skip
+    rows.sort(key=lambda r: worst.get(r["mother"].id, len(LEVEL_ORDER)))  # stable: newest first otherwise
+    return templates.TemplateResponse(
+        request, "dashboard/home.html",
+        {"rows": rows, "ran": ran, "ran_at": ran_at, "alerts": alerts, "names": names, "v2": COMING_IN_V2},
+    )  # fmt: skip
+
+
+def needs_attention(session: Session, mother_id: int | None = None) -> list[Alert]:
+    """Alerts not yet resolved, most serious first, then newest."""
+    query = select(Alert).where(Alert.status != AlertStatus.resolved)
+    if mother_id is not None:
+        query = query.where(Alert.mother_id == mother_id)
+    alerts = session.exec(query.order_by(col(Alert.created_at).desc())).all()
+    return sorted(alerts, key=lambda a: LEVEL_ORDER[AlertLevel(a.level)])
 
 
 def _new_form(request: Request, error: str | None, form: dict[str, str], status: int = 200) -> HTMLResponse:
@@ -436,3 +479,84 @@ def run_scheduler(request: Request, at: str = Form(""), session: Session = Depen
         raise HTTPException(400, "Use HH:MM, e.g. 08:00") from None
     now = datetime.combine(today_local(), when, ZoneInfo(get_settings().timezone))
     return _home(request, session, scheduler.tick(now), at)
+
+
+# ---------------------------------------------------------------- mothers and alerts
+
+
+def _mother_or_404(session: Session, mother_id: int) -> Mother:
+    mother = session.get(Mother, mother_id)
+    if mother is None:
+        raise HTTPException(404, "Mother not found")
+    return mother
+
+
+def _reports_made(session: Session, mother_id: int) -> list[dict[str, Any]]:
+    """Her reports, newest first, from the audit log (which never holds their contents)."""
+    from app.reports.report import CATEGORIES
+
+    entries = session.exec(
+        select(AuditLog).where(AuditLog.mother_id == mother_id, AuditLog.action == "report.generated")
+        .order_by(col(AuditLog.id).desc()).limit(20)
+    ).all()  # fmt: skip
+    rows = []
+    for entry in entries:
+        detail = entry.detail or {}
+        file = str(detail.get("file", ""))
+        rows.append({
+            "at": entry.created_at,
+            "by": entry.actor,
+            "purpose": detail.get("purpose", ""),
+            "shows": [CATEGORIES[c][0] for c in detail.get("categories", []) if c in CATEGORIES],
+            "file": file if file and (get_settings().reports_dir / file).is_file() else None,
+        })
+    return rows
+
+
+@router.get("/mothers/{mother_id}", response_class=HTMLResponse)
+def mother_page(mother_id: int, request: Request, session: Session = Depends(get_session)) -> HTMLResponse:
+    mother = _mother_or_404(session, mother_id)
+    plan = session.exec(
+        select(CarePlan).where(CarePlan.mother_id == mother_id)
+        .order_by(col(CarePlan.created_at).desc(), col(CarePlan.id).desc())
+    ).first()  # fmt: skip
+    resolved = session.exec(
+        select(Alert).where(Alert.mother_id == mother_id, Alert.status == AlertStatus.resolved)
+        .order_by(col(Alert.created_at).desc()).limit(10)
+    ).all()  # fmt: skip
+    return templates.TemplateResponse(
+        request, "dashboard/mother.html",
+        {"mother": mother, "plan": plan, "stage": plan_stage(plan) if plan else None,
+         "open_alerts": needs_attention(session, mother_id), "resolved": resolved, "reports": _reports_made(session, mother_id),
+         "verified": plan is not None and plan.status == PlanStatus.verified},
+    )  # fmt: skip
+
+
+@router.post("/mothers/{mother_id}/report")
+def make_report(mother_id: int, session: Session = Depends(get_session)) -> RedirectResponse:
+    """Her full report for the health worker (every category). Audited."""
+    from app.reports.report import CATEGORIES, write_report
+
+    _mother_or_404(session, mother_id)
+    path = write_report(session, mother_id, list(CATEGORIES), actor="health_worker", purpose="dashboard")
+    session.commit()
+    return RedirectResponse(f"/reports/{path.name}", status_code=303)
+
+
+@router.post("/alerts/{alert_id}/{action}")
+def update_alert(
+    alert_id: int, action: str, next_page: str = Form("/dashboard"), session: Session = Depends(get_session)
+) -> RedirectResponse:
+    new_status = {"acknowledge": AlertStatus.acknowledged, "resolve": AlertStatus.resolved}.get(action)
+    alert = session.get(Alert, alert_id)
+    if new_status is None or alert is None:
+        raise HTTPException(404)
+    alert.status = new_status
+    if new_status == AlertStatus.resolved:
+        alert.resolved_at = utcnow()
+    session.add(alert)
+    audit(session, actor="health_worker", action=f"alert.{new_status.value}", mother_id=alert.mother_id,
+          detail={"alert": alert.id, "level": AlertLevel(alert.level).value})  # fmt: skip
+    session.commit()
+    back = next_page if next_page.startswith("/dashboard") else "/dashboard"  # never redirect off-site
+    return RedirectResponse(back, status_code=303)

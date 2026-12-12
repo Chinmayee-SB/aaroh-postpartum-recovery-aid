@@ -35,6 +35,14 @@
     .pill.verified, .pill.active { background: var(--brand-soft); color: var(--brand); }
     .pill.failed, .pill.rejected, .pill.stopped { background: var(--err-soft); color: var(--err); }
     .pill.reading { background: #ddf4ff; }
+    .btn.small { padding: 4px 10px; font-size: 12px; }
+    .pill.lvl.emergency { background: var(--err); color: #fff; }
+    .pill.lvl.urgent { background: var(--err-soft); color: var(--err); }
+    .pill.lvl.unclear { background: var(--warn); }
+    .pill.lvl.monitor { background: #ddf4ff; }
+    tr.lvl-emergency td:first-child { box-shadow: inset 4px 0 0 var(--err); }
+    .flags { color: var(--err); font-weight: 600; font-size: 12px; }
+    .v2list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .v2 { font-size: 11px; background: #eaeef2; color: var(--muted); border-radius: 999px; padding: 2px 8px; margin-left: 6px; }
     .alert { border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
     .alert.err { background: var(--err-soft); color: var(--err); }

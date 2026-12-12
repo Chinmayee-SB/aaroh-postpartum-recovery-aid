@@ -49,6 +49,8 @@ _ADDED_COLUMNS = [
     ("mother", "channel", "VARCHAR NOT NULL DEFAULT 'simulator'"),
     ("mother", "onboarding_step", "VARCHAR"),
     ("mother", "checkin_pending_at", "DATETIME"),
+    ("mother", "pending_action", "VARCHAR"),
+    ("message", "attachment", "VARCHAR"),
 ]
 
 

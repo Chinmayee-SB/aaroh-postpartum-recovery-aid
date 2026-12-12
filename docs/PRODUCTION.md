@@ -51,6 +51,16 @@ did not use it. Any provider fits behind the same `Channel` interface
 - **Paid Gemini tier** (or another model with health-data terms): free-tier data
   may be used by Google, which is why the demo uses synthetic data only.
 
+## Sharing with her doctor
+
+The demo sends her a PDF with only the parts she picked, and she forwards it
+herself. Once the service has a fixed HTTPS address, a doctor link could do more:
+
+- **Expiring link** with a random token, showing only her chosen parts, that
+  stops working after a few days.
+- **She can stop it at any time**, which a forwarded PDF cannot do.
+- **Every view counted and audited**, so she can see when her doctor opened it.
+
 ## Clinical and safety
 
 - Clinician review of the safety rules (`app/safety/rules.yaml`) and the Kannada

@@ -43,7 +43,7 @@ from sqlmodel import Session, select
 from app.agent import replies
 from app.agent.commands import handle_command, parse_command
 from app.agent.memory import get_checkpointer
-from app.agent.onboarding import handle_answer, question_for
+from app.agent.onboarding import handle_answer, pending_question
 from app.agent.policy import check_reply
 from app.agent.prompts import build_system_prompt
 from app.agent.tools import TOOLS, verified_plan_json
@@ -79,6 +79,7 @@ class ConversationState(TypedDict, total=False):
     agent_steps: int
     reply: str | None
     reply_kind: str
+    reply_document: str | None  # a PDF to attach (REPORT, SHARE)
 
 
 # ---------------------------------------------------------------- nodes
@@ -129,20 +130,28 @@ def commands(state: ConversationState, config: RunnableConfig) -> dict[str, Any]
     with Session(get_engine()) as session:
         mother = session.get(Mother, state["mother_id"])
         assert mother is not None
-        reply = handle_command(session, mother, command)
+        result = handle_command(session, mother, command)
         session.commit()
-    return {"reply": reply, "reply_kind": MessageKind.command.value}
+    return {
+        "reply": result.text,
+        "reply_kind": MessageKind.command.value,
+        "reply_document": str(result.document) if result.document else None,
+    }
 
 
 def answers(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
     with Session(get_engine()) as session:
         mother = session.get(Mother, state["mother_id"])
         assert mother is not None
-        reply = handle_answer(session, mother, state.get("text"))
+        answer = handle_answer(session, mother, state.get("text"))
         session.commit()
-    if reply is None:
+    if answer is None:
         return {}
-    return {"reply": reply, "reply_kind": MessageKind.reply.value}
+    return {
+        "reply": answer.text,
+        "reply_kind": MessageKind.reply.value,
+        "reply_document": str(answer.document) if answer.document else None,
+    }
 
 
 def extract(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
@@ -259,11 +268,11 @@ def policy(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
 
 
 def _with_pending_question(state: ConversationState, text: str) -> str:
-    """Mid-onboarding she asked something else: after the answer, repeat the setup
-    question (added by code, so it is never lost or reworded)."""
+    """She was asked something (setup step, SHARE choice) and wrote about something
+    else: after the answer, repeat the question (added by code, never reworded)."""
     with Session(get_engine()) as session:
         mother = session.get(Mother, state["mother_id"])
-        question = question_for(mother.onboarding_step) if mother else None
+        question = pending_question(session, mother) if mother else None
     return f"{text}\n\n{question}" if question else text
 
 
@@ -291,12 +300,14 @@ def _agent_safety_reply(state: ConversationState) -> str | None:
 def send(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
     conf = config["configurable"]
     reply = state.get("reply") or replies.AGENT_UNAVAILABLE
+    document = state.get("reply_document")
     get_channel(conf["channel"]).send(
         OutgoingMessage(
             phone=conf["thread_id"],
             mother_id=state["mother_id"],
             text=reply,
             kind=MessageKind(state.get("reply_kind", MessageKind.reply.value)),
+            document=Path(document) if document else None,
         )
     )
     # Keep memory complete: replies that did not come from the agent are added here.
@@ -412,6 +423,7 @@ def handle_incoming(msg: IncomingMessage) -> None:
             "agent_steps": 0,
             "reply": None,
             "reply_kind": MessageKind.reply.value,
+            "reply_document": None,
         }
         config: RunnableConfig = {
             "configurable": {

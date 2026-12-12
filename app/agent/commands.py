@@ -4,18 +4,25 @@ Status rules:
 - PAUSE:  active -> paused
 - RESUME: paused -> active only. It does not undo STOP.
 - STOP:   any -> stopped. Only a fresh consent (Phase 6 onboarding) restarts.
-- REPORT, SHARE: "not available yet" until Phase 7.
+- REPORT: her one-page PDF (every category: it is her own copy).
+- SHARE:  asks which parts her doctor may see, then sends a PDF with only those
+          (app/reports/sharing.py).
 Every command is written to audit_log.
 """
 
+import logging
 from enum import StrEnum
+from pathlib import Path
 
-from sqlmodel import Session
+from sqlmodel import Session, col, select
 
 from app.agent import replies
 from app.audit import audit
-from app.models import Mother, MotherStatus, utcnow
+from app.models import CarePlan, Mother, MotherStatus, PlanStatus, utcnow
+from app.reports import sharing
 from app.safety.redflags import keywordbook
+
+log = logging.getLogger(__name__)
 
 
 class Command(StrEnum):
@@ -49,13 +56,42 @@ def parse_command(text: str | None) -> Command | None:
     return Command(kannada) if kannada else None
 
 
-def handle_command(session: Session, mother: Mother, command: Command) -> str:
-    """Apply the command to her state, audit it, and return the reply text.
+def _has_verified_plan(session: Session, mother_id: int) -> bool:
+    return session.exec(
+        select(col(CarePlan.id)).where(CarePlan.mother_id == mother_id, CarePlan.status == PlanStatus.verified)
+    ).first() is not None
+
+
+def not_ready(session: Session, mother: Mother, status: MotherStatus) -> str | None:
+    """Why REPORT / SHARE cannot run yet, or None."""
+    if status == MotherStatus.stopped:
+        return replies.IS_STOPPED
+    if status == MotherStatus.pending:
+        return replies.NOT_STARTED
+    if not _has_verified_plan(session, mother.id or 0):
+        return replies.REPORT_NO_PLAN
+    return None
+
+
+def _report(session: Session, mother_id: int) -> replies.Reply:
+    from app.reports.report import CATEGORIES, write_report  # local: loads WeasyPrint
+
+    try:
+        path = write_report(session, mother_id, list(CATEGORIES), actor="mother", purpose="her own copy")
+    except Exception:
+        log.exception("REPORT: could not build the PDF")
+        return replies.Reply(replies.REPORT_FAILED)
+    return replies.Reply(replies.REPORT_READY, path)
+
+
+def handle_command(session: Session, mother: Mother, command: Command) -> replies.Reply:
+    """Apply the command to her state, audit it, and return the reply (and any PDF).
 
     Adds changes to the session; the caller commits.
     """
     before = MotherStatus(mother.status)
     reply: str
+    document: Path | None = None
 
     match command:
         case Command.HELP:
@@ -83,10 +119,17 @@ def handle_command(session: Session, mother: Mother, command: Command) -> str:
         case Command.STOP:
             mother.status = MotherStatus.stopped
             mother.onboarding_step = None  # only a fresh consent restarts
-            mother.checkin_pending_at = None
+            mother.checkin_pending_at = mother.pending_action = None
             reply = replies.STOPPED
-        case Command.REPORT | Command.SHARE:
-            reply = replies.NOT_AVAILABLE_YET
+        case Command.REPORT:
+            blocked = not_ready(session, mother, before)
+            if blocked:
+                reply = blocked
+            else:
+                made = _report(session, mother.id or 0)
+                reply, document = made.text, made.document
+        case Command.SHARE:
+            reply = not_ready(session, mother, before) or sharing.start_share(session, mother)
 
     if mother.status != before:
         mother.updated_at = utcnow()
@@ -99,4 +142,4 @@ def handle_command(session: Session, mother: Mother, command: Command) -> str:
         mother_id=mother.id,
         detail={"status_before": before.value, "status_after": MotherStatus(mother.status).value},
     )
-    return reply
+    return replies.Reply(reply, document)

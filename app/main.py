@@ -12,6 +12,7 @@ from app.config import get_settings
 from app.db import get_engine, init_db
 from app.scheduling import scheduler
 from app.web.dashboard import router as dashboard_router
+from app.web.reports import router as reports_router
 from app.web.simulator import router as simulator_router
 from app.web.simulator import timeline_router
 from app.web.whatsapp_webhook import router as whatsapp_router
@@ -44,6 +45,7 @@ app.include_router(dashboard_router)
 app.include_router(simulator_router)
 app.include_router(whatsapp_router)
 app.include_router(timeline_router)
+app.include_router(reports_router)
 
 
 @app.get("/", include_in_schema=False)

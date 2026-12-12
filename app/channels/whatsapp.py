@@ -28,6 +28,8 @@ from app.retry import with_retry
 log = logging.getLogger(__name__)
 
 MAX_BODY = 4096  # WhatsApp text limit
+MAX_CAPTION = 1024  # WhatsApp document caption limit
+REPORT_FILENAME = "Aaroh-report.pdf"
 MAX_MEDIA_BYTES = 16 * 1024 * 1024
 _AUDIO_SUFFIX = {"audio/ogg": ".ogg", "audio/mpeg": ".mp3", "audio/mp4": ".m4a", "audio/amr": ".amr",
                  "audio/aac": ".aac", "audio/webm": ".webm"}  # fmt: skip
@@ -115,13 +117,35 @@ class WhatsAppChannel(Channel):
 
         return with_retry(call, what="WhatsApp send", retry_on=(_Retryable,))
 
+    def _upload(self, path: Path) -> str:
+        """Upload a PDF to WhatsApp's media store; returns its media id."""
+        number_id = (get_settings().meta_wa_phone_number_id or "").strip()
+        if not number_id:
+            raise WhatsAppNotConfigured("META_WA_PHONE_NUMBER_ID is missing in .env")
+
+        def call() -> str:
+            try:
+                r = httpx.post(_graph(f"{number_id}/media"), headers=_headers(), timeout=30,
+                               data={"messaging_product": "whatsapp", "type": "application/pdf"},
+                               files={"file": (path.name, path.read_bytes(), "application/pdf")})  # fmt: skip
+            except httpx.TransportError as exc:
+                raise _Retryable(type(exc).__name__) from exc
+            return str(_check(r, "WhatsApp media upload")["id"])
+
+        return with_retry(call, what="WhatsApp media upload", retry_on=(_Retryable,))
+
     def send(self, msg: OutgoingMessage) -> None:
         if not in_whatsapp_window(msg.phone):
             raise OutsideWindowError(f"No message from {msg.phone[:-4]}XXXX in the last 24 hours")
         to = msg.phone.removeprefix("+")
-        ids = [self._post({"messaging_product": "whatsapp", "recipient_type": "individual", "to": to,
-                           "type": "text", "text": {"body": part, "preview_url": False}})
-               for part in split_body(msg.text)]  # fmt: skip
+        base = {"messaging_product": "whatsapp", "recipient_type": "individual", "to": to}
+        if msg.document is not None:  # the report: one document with the text as its caption
+            media_id = self._upload(msg.document)
+            ids = [self._post({**base, "type": "document", "document": {
+                "id": media_id, "filename": REPORT_FILENAME, "caption": msg.text[:MAX_CAPTION]}})]  # fmt: skip
+        else:
+            ids = [self._post({**base, "type": "text", "text": {"body": part, "preview_url": False}})
+                   for part in split_body(msg.text)]  # fmt: skip
         record_outgoing(msg, channel=self.name, external_id=",".join(ids))
         log.info("whatsapp: sent %s (%d part(s))", msg.kind.value, len(ids))
 

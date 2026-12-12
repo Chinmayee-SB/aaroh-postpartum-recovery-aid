@@ -129,6 +129,7 @@ def no_real_whatsapp(monkeypatch: pytest.MonkeyPatch) -> None:
         raise AssertionError("A test tried to call the real WhatsApp API")
 
     monkeypatch.setattr(WhatsAppChannel, "_post", blocked)
+    monkeypatch.setattr(WhatsAppChannel, "_upload", blocked)
     monkeypatch.setattr("app.web.whatsapp_webhook.download_media", blocked)
 
 
@@ -149,8 +150,14 @@ def whatsapp(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
         sent.append(payload)
         return f"wamid.fake{len(sent)}"
 
+    def upload(self: WhatsAppChannel, path: Path) -> str:
+        assert path.exists() and path.suffix == ".pdf"
+        sent.append({"uploaded": path.name})
+        return "media-fake"
+
     settings = get_settings()
     monkeypatch.setattr(WhatsAppChannel, "_post", post)
+    monkeypatch.setattr(WhatsAppChannel, "_upload", upload)
     monkeypatch.setattr(settings, "meta_app_secret", SecretStr(WA_APP_SECRET))
     monkeypatch.setattr(settings, "meta_wa_verify_token", SecretStr(WA_VERIFY_WORD))
     return sent
@@ -168,6 +175,7 @@ def engine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Engine]:
     settings = get_settings()
     monkeypatch.setattr(settings, "uploads_dir", tmp_path / "uploads")
     monkeypatch.setattr(settings, "memory_db_path", tmp_path / "memory.db")
+    monkeypatch.setattr(settings, "reports_dir", tmp_path / "reports")
     monkeypatch.setattr(settings, "scheduler_enabled", False)  # tests call scheduler.tick() directly
     _clear_graph_caches()
     eng = set_engine(f"sqlite:///{tmp_path / 'test.db'}")

@@ -14,6 +14,9 @@ __pycache__/
 # Uploaded media (voice notes, discharge photos) — never committed
 data/uploads/
 
+# Generated reports (health data) — never committed
+data/reports/
+
 # OS / editor
 .DS_Store
 .vscode/

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{ r.name }} · Aaroh report</title>
+<style>
+  @page { size: A4; margin: 12mm 13mm; }
+  body { font-family: "Noto Sans Kannada", "Noto Sans", "Helvetica Neue", Arial, sans-serif; font-size: 9.5pt;
+         color: #1f2328; line-height: 1.35; margin: 0; }
+  .page { max-width: 760px; margin: 0 auto; }
+  header { border-bottom: 2px solid #0f766e; padding-bottom: 6px; margin-bottom: 8px; display: flex;
+           justify-content: space-between; align-items: flex-end; gap: 12px; }
+  h1 { font-size: 15pt; margin: 0; color: #0f766e; }
+  .facts { font-size: 9pt; color: #444; }
+  .brand { text-align: right; font-size: 8.5pt; color: #57606a; }
+  h2 { font-size: 10.5pt; margin: 10px 0 4px; color: #0f766e; border-bottom: 1px solid #d0d7de; padding-bottom: 2px; }
+  h2 .kn { font-weight: 400; color: #57606a; font-size: 9pt; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 2.5px 5px; border-bottom: 1px solid #eaeef2; vertical-align: top; }
+  th { font-size: 8pt; color: #57606a; font-weight: 600; }
+  .muted { color: #57606a; }
+  .quote { color: #57606a; font-style: italic; }
+  .lvl { font-size: 7.5pt; font-weight: 700; padding: 0 5px; border-radius: 8px; text-transform: uppercase; }
+  .lvl.emergency { background: #b42318; color: #fff; }
+  .lvl.urgent { background: #f79009; color: #fff; }
+  .lvl.unclear { background: #fff4c2; }
+  .lvl.monitor { background: #eaeef2; }
+  .empty { color: #57606a; font-style: italic; }
+  footer { margin-top: 12px; border-top: 1px solid #d0d7de; padding-top: 5px; font-size: 7.5pt; color: #57606a; }
+  .chosen { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 6px; padding: 4px 8px; margin: 0 0 8px; font-size: 8.5pt; }
+  @media screen { body { padding: 12px; font-size: 14px; background: #f5f6f7; } .page { background: #fff; padding: 18px 22px; border-radius: 10px; } }
+</style>
+</head>
+<body>
+<div class="page">
+{% if for_doctor %}
+  <div class="chosen">{{ r.name }} chose to share only these parts with her doctor:
+    {% for key, en, kn in r.categories %}{{ en }}{{ ", " if not loop.last }}{% endfor %}.
+    Other parts of her record are left out.</div>
+{% endif %}
+
+<header>
+  <div>
+    <h1>{{ r.name }}</h1>
+    <div class="facts">
+      {% if r.age %}{{ r.age }} years · {% endif %}
+      Delivered {{ r.delivery_date or "date not recorded" }}{% if r.delivery_type %} ({{ r.delivery_type }}){% endif %}
+      {% if r.day is not none %}· day {{ r.day }} after delivery{% endif %}
+      {% if r.hospital %}<br>{{ r.hospital }}{% endif %}
+    </div>
+  </div>
+  <div class="brand"><strong>Aaroh</strong> postpartum summary<br>{{ r.generated }}<br>Last {{ r.window_days }} days</div>
+</header>
+
+{% for key, en, kn in r.categories %}
+  <h2>{{ en }} <span class="kn">· {{ kn }}</span></h2>
+
+  {% if key == "medications" %}
+    {% if r.medications %}
+    <table>
+      <tr><th>Medicine</th><th>Dose</th><th>Times</th><th>Until</th><th>Notes</th></tr>
+      {% for m in r.medications %}
+      <tr{% if not m.running %} class="muted"{% endif %}><td>{{ m.name }}</td><td>{{ m.dose }}</td><td>{{ m.times }}</td>
+        <td>{{ m.until }}{% if not m.running %} (not running today){% endif %}</td><td>{{ m.instructions or "" }}</td></tr>
+      {% endfor %}
+    </table>
+    <div class="muted">From her verified discharge plan{% if r.verified_by %}, checked by {{ r.verified_by }}{% endif %}.</div>
+    {% else %}<div class="empty">No verified medicines.</div>{% endif %}
+
+  {% elif key == "symptoms" %}
+    {% set s = r.symptoms %}
+    {% if s.alerts %}
+    <table>
+      <tr><th>Safety alert</th><th>When</th><th>Status</th></tr>
+      {% for a in s.alerts %}<tr><td><span class="lvl {{ a.level }}">{{ a.level }}</span> {{ a.reason }}</td><td>{{ a.when }}</td><td>{{ a.status }}</td></tr>{% endfor %}
+    </table>
+    {% endif %}
+    {% if s.reported %}
+    <table>
+      <tr><th>She reported</th><th>Times</th><th>First – last</th><th>Severity</th><th>Her words (latest)</th></tr>
+      {% for x in s.reported %}<tr><td>{{ x.name }}</td><td>{{ x.times }}</td><td>{{ x.first }}{% if x.last != x.first %} – {{ x.last }}{% endif %}</td>
+        <td>{{ x.severity or "" }}</td><td class="quote">{{ x.quote or "" }}</td></tr>{% endfor %}
+    </table>
+    {% else %}<div class="empty">No symptoms reported.</div>{% endif %}
+    {% if s.absent %}<div class="muted">She said she did not have: {% for x in s.absent %}{{ x.name | lower }} ({{ x.when }}){% if not loop.last %}, {% endif %}{% endfor %}.</div>{% endif %}
+
+  {% elif key == "mood" %}
+    {% set m = r.mood %}
+    {% if m.alerts %}
+    <table>
+      <tr><th>Safety alert</th><th>When</th><th>Status</th></tr>
+      {% for a in m.alerts %}<tr><td><span class="lvl {{ a.level }}">{{ a.level }}</span> {{ a.reason }}</td><td>{{ a.when }}</td><td>{{ a.status }}</td></tr>{% endfor %}
+    </table>
+    {% endif %}
+    <div>Check-ins: <strong>{{ m.good }}</strong> "good", <strong>{{ m.not_good }}</strong> "not so good"
+      {% if m.recent %}<span class="muted">(latest: {% for a in m.recent %}{{ a.when }} {{ "good" if a.answer == "good" else "not good" }}{% if not loop.last %}; {% endif %}{% endfor %})</span>{% endif %}</div>
+    {% if m.notes %}
+    <table>
+      <tr><th>She mentioned</th><th>When</th><th>Her words</th></tr>
+      {% for n in m.notes %}<tr><td>{{ n.name }}</td><td>{{ n.when }}</td><td class="quote">{{ n.quote or "" }}</td></tr>{% endfor %}
+    </table>
+    {% endif %}
+
+  {% elif key == "appointments" %}
+    {% if r.appointments %}
+    <table>
+      <tr><th>Visit</th><th>Date</th><th>Time</th><th>Where</th><th>Status</th></tr>
+      {% for a in r.appointments %}<tr{% if not a.upcoming %} class="muted"{% endif %}><td>{{ a.title }}</td><td>{{ a.date }}</td><td>{{ a.time }}</td><td>{{ a.location }}</td><td>{{ a.status }}</td></tr>{% endfor %}
+    </table>
+    {% else %}<div class="empty">No visits in her plan.</div>{% endif %}
+
+  {% elif key == "questions" %}
+    {% if r.questions %}
+    <ol>{% for q in r.questions %}<li>{{ q.question }} <span class="muted">({{ q.when }})</span></li>{% endfor %}</ol>
+    {% else %}<div class="empty">No open questions.</div>{% endif %}
+  {% endif %}
+{% else %}
+  <p class="empty">Nothing was shared.</p>
+{% endfor %}
+
+<footer>
+  Prepared by Aaroh from her own messages and her verified discharge plan. This is not a diagnosis.
+  Alert levels come from fixed rules: {{ r.rules_label }} They do not catch every emergency.
+  Shown: {% for key, en, kn in r.categories %}{{ en | lower }}{% if not loop.last %}, {% endif %}{% else %}nothing{% endfor %}.
+</footer>
+</div>
+</body>
+</html>

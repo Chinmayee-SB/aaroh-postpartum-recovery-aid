@@ -63,6 +63,15 @@ def question_for(step: str | None) -> str | None:
             "contact": replies.ASK_CONTACT}.get(step or "")  # fmt: skip
 
 
+def pending_question(session: Session, mother: Mother) -> str | None:
+    """What we are still waiting for her to answer (setup step, or a SHARE choice)."""
+    if mother.onboarding_step:
+        return question_for(mother.onboarding_step)
+    if mother.pending_action == "share":
+        return replies.SHARE_CHOOSE
+    return None
+
+
 def start_onboarding(session: Session, mother: Mother) -> None:
     """Called when the consent message is sent. Caller commits."""
     mother.onboarding_step = "consent"
@@ -157,14 +166,20 @@ def summary_for(session: Session, mother: Mother) -> str:
     )  # fmt: skip
 
 
-def handle_answer(session: Session, mother: Mother, text: str | None) -> str | None:
-    """If `text` answers the onboarding step or a pending check-in, apply it and
-    return the reply. Otherwise None. Caller commits."""
+def handle_answer(session: Session, mother: Mother, text: str | None) -> replies.Reply | None:
+    """If `text` answers the onboarding step, her SHARE choice or a pending check-in,
+    apply it and return the reply. Otherwise None. Caller commits."""
     if mother.onboarding_step:
-        return _onboarding(session, mother, text)
-    if mother.checkin_pending_at is not None:
-        return _checkin(session, mother, text)
-    return None
+        reply = _onboarding(session, mother, text)
+    elif mother.pending_action == "share":
+        from app.reports.sharing import handle_share_answer  # local: avoids an import cycle
+
+        return handle_share_answer(session, mother, text)
+    elif mother.checkin_pending_at is not None:
+        reply = _checkin(session, mother, text)
+    else:
+        return None
+    return replies.Reply(reply) if reply is not None else None
 
 
 def _onboarding(session: Session, mother: Mother, text: str | None) -> str | None:

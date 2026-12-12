@@ -18,13 +18,18 @@
 </div>
 {% endif %}
 
+<h2>Needs attention</h2>
+{% with back="/dashboard" %}{% include "dashboard/_alerts.html" %}{% endwith %}
+<p class="sub">Alert levels are set by fixed rules based on published WHO and Indian health ministry postpartum danger signs, pending clinician review. They do not catch every emergency.</p>
+
 <h2>All mothers</h2>
 <table class="card" style="padding:0; overflow:hidden">
   <tr><th>Name</th><th>Phone</th><th>Messages</th><th>Care plan</th><th>Delivery</th><th></th></tr>
   {% for row in rows %}
   {% set m = row.mother %}
   <tr>
-    <td><strong>{{ m.name }}</strong></td>
+    <td><a href="/dashboard/mothers/{{ m.id }}"><strong>{{ m.name }}</strong></a>
+      {% if row.flags %}<div class="flags">⚑ {{ row.flags }} open alert{{ "s" if row.flags > 1 }}</div>{% endif %}</td>
     <td>{{ m.phone }}</td>
     <td><span class="pill {{ m.status.value }}">{{ m.status.value }}</span>
       {% if m.onboarding_step %}<div class="sub">setup: {{ steps.get(m.onboarding_step, m.onboarding_step) }}</div>{% endif %}
@@ -54,5 +59,11 @@
     <button class="btn secondary" type="submit">Run as if it were this time</button>
   </form>
 </div>
-<p class="sub">Alerts, red flags first, per-mother pages and reports arrive in Phase 7.</p>
+<div class="card" style="margin-top:16px">
+  <strong>Coming in v2</strong>
+  <div class="v2list">{% for item in v2 %}
+    <button class="btn secondary small" type="button" disabled aria-disabled="true" title="Coming in v2">{{ item }}</button>{% endfor %}
+  </div>
+  <p class="sub" style="margin-bottom:0">Not built yet. These are shown so the plan is clear; none of them works today.</p>
+</div>
 {% endblock %}

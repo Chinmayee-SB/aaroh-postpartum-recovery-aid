@@ -48,7 +48,7 @@ def _apply(session: Session, mother: Mother, command: Command) -> str:
     reply = handle_command(session, mother, command)
     session.commit()
     session.refresh(mother)
-    return reply
+    return reply.text
 
 
 def test_pause_then_resume(session: Session, lakshmi: Mother) -> None:
@@ -92,18 +92,20 @@ def test_stop_is_not_undone_by_resume_or_pause(
 
 
 @pytest.mark.parametrize("command", [Command.REPORT, Command.SHARE])
-def test_report_and_share_not_available_yet(
-    session: Session, lakshmi: Mother, command: Command
-) -> None:
-    assert _apply(session, lakshmi, command) == replies.NOT_AVAILABLE_YET
-    assert lakshmi.status == MotherStatus.active
+def test_report_and_share_refused_after_stop(session: Session, lakshmi: Mother, command: Command) -> None:
+    _apply(session, lakshmi, Command.STOP)
+    result = handle_command(session, lakshmi, command)
+    assert (result.text, result.document) == (replies.IS_STOPPED, None)
+    assert lakshmi.pending_action is None
 
 
 def test_every_command_is_audited(session: Session, lakshmi: Mother) -> None:
     for command in Command:
         _apply(session, lakshmi, command)
 
-    rows = session.exec(select(AuditLog).order_by(col(AuditLog.id))).all()
+    rows = session.exec(
+        select(AuditLog).where(col(AuditLog.action).startswith("command.")).order_by(col(AuditLog.id))
+    ).all()
     assert [r.action for r in rows] == [f"command.{c.value.lower()}" for c in Command]
     assert all(r.actor == "mother" and r.mother_id == lakshmi.id for r in rows)
 
