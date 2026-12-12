@@ -1,4 +1,4 @@
-"""Retry with exponential backoff for external calls (Bhashini, Twilio).
+"""Retry with exponential backoff for external calls (WhatsApp Graph API).
 
 Gemini calls retry inside the langchain client (`max_retries` in app/llm.py).
 """

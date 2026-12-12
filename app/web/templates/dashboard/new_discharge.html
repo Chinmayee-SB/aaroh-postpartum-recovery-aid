@@ -10,6 +10,9 @@
   <form class="card" method="post" action="/dashboard/discharge" enctype="multipart/form-data">
     <p><label>Mother's name<br><input type="text" name="name" value="{{ form.name or '' }}" required autocomplete="off"></label></p>
     <p><label>Mobile number (WhatsApp)<br><input type="tel" name="phone" value="{{ form.phone or '' }}" placeholder="98450 12345" required autocomplete="off"></label></p>
+    <p><label>Send her messages on<br><select name="channel">
+      {% for key, label in channels.items() %}<option value="{{ key }}" {% if form.channel == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></label><br><span class="sub">WhatsApp: she must first send any message (e.g. "hi") to the Aaroh WhatsApp number, or the consent message cannot be delivered.</span></p>
     <p><label>Photos of the discharge papers (1 to 4)<br>
       <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" capture="environment" multiple required></label></p>
     <p>
@@ -24,6 +27,12 @@
     <p class="sub">Shwetha (synthetic), normal delivery with episiotomy, gestational hypertension. Two photos: a printed summary and a handwritten-style prescription.</p>
     <p><img src="/dashboard/sample/shwetha_summary.jpg" alt="Synthetic discharge summary" style="width:48%"> <img src="/dashboard/sample/shwetha_prescription.jpg" alt="Synthetic prescription" style="width:48%"></p>
     <form method="post" action="/dashboard/discharge/sample">
+      <p class="sub">Optional: register the sample for another name and number, e.g. your own phone on WhatsApp.</p>
+      <p><label>Name<br><input type="text" name="name" value="{{ form.sample_name or '' }}" placeholder="{{ sample[0] }}" autocomplete="off"></label></p>
+      <p><label>Mobile number<br><input type="tel" name="phone" value="{{ form.sample_phone or '' }}" placeholder="{{ sample[1] }}" autocomplete="off"></label></p>
+      <p><label>Send her messages on<br><select name="channel">
+        {% for key, label in channels.items() %}<option value="{{ key }}" {% if form.sample_channel == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label></p>
       <button class="btn secondary" type="submit">Use these sample papers</button>
     </form>
   </div>

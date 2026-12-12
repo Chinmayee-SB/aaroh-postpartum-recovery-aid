@@ -82,6 +82,8 @@ def handle_command(session: Session, mother: Mother, command: Command) -> str:
                 reply = replies.IS_STOPPED
         case Command.STOP:
             mother.status = MotherStatus.stopped
+            mother.onboarding_step = None  # only a fresh consent restarts
+            mother.checkin_pending_at = None
             reply = replies.STOPPED
         case Command.REPORT | Command.SHARE:
             reply = replies.NOT_AVAILABLE_YET

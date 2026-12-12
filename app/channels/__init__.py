@@ -7,5 +7,8 @@ def get_channel(name: str) -> Channel:
         from app.channels.simulator_adapter import SimulatorChannel
 
         return SimulatorChannel()
-    # "whatsapp" (Twilio) arrives in Phase 6.
+    if name == "whatsapp":
+        from app.channels.whatsapp import get_whatsapp_channel
+
+        return get_whatsapp_channel()
     raise ValueError(f"Unknown channel: {name!r}")

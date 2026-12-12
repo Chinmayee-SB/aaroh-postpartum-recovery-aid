@@ -1,7 +1,7 @@
-"""Built-in chat simulator: a WhatsApp-style page that uses the same core as Twilio.
+"""Built-in chat simulator: a WhatsApp-style page that uses the same core as WhatsApp.
 
 POST /simulator/send acknowledges at once and runs `handle_incoming` as a
-background task (the same pattern as the Twilio webhook). The thread partial is
+background task (the same pattern as the WhatsApp webhook). The thread partial is
 polled by HTMX, so replies appear when `SimulatorChannel.send()` saves them.
 """
 

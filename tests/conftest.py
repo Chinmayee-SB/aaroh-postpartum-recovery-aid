@@ -96,16 +96,12 @@ def fake_llm(monkeypatch: pytest.MonkeyPatch) -> FakeChatModel:
 
 @dataclass
 class FakeASR:
-    """Stands in for Bhashini / Gemini speech-to-text."""
+    """Stands in for Gemini speech-to-text."""
 
     name: str = "fake"
     text: str = "ನಿನ್ನೆ ರಾತ್ರಿಯಿಂದ ಹೊಲಿಗೆ ತುಂಬಾ ನೋವಾಗುತ್ತಿದೆ, ಜ್ವರ ಇಲ್ಲ"
     error: Exception | None = None
-    is_available: bool = True
     calls: list[Path] = field(default_factory=list)
-
-    def available(self) -> bool:
-        return self.is_available
 
     def transcribe(self, wav: Path, language: str) -> str:
         self.calls.append(wav)
@@ -117,10 +113,47 @@ class FakeASR:
 
 @pytest.fixture(autouse=True)
 def fake_asr(monkeypatch: pytest.MonkeyPatch) -> FakeASR:
-    """Every test uses the fake; no test can reach Bhashini or Gemini audio."""
+    """Every test uses the fake; no test can reach Gemini audio."""
     fake = FakeASR()
-    monkeypatch.setattr("app.pipelines.asr.default_providers", lambda: [fake])
+    monkeypatch.setattr("app.pipelines.asr.default_provider", lambda: fake)
     return fake
+
+
+@pytest.fixture(autouse=True)
+def no_real_whatsapp(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No test may reach WhatsApp (Meta's Graph API). Tests that send patch
+    `WhatsAppChannel._post` again with a fake (the `whatsapp` fixture)."""
+    from app.channels.whatsapp import WhatsAppChannel
+
+    def blocked(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("A test tried to call the real WhatsApp API")
+
+    monkeypatch.setattr(WhatsAppChannel, "_post", blocked)
+    monkeypatch.setattr("app.web.whatsapp_webhook.download_media", blocked)
+
+
+WA_APP_SECRET = "test-app-secret"
+WA_VERIFY_WORD = "test-verify-word"
+
+
+@pytest.fixture
+def whatsapp(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
+    """Fake WhatsApp sends (Graph API payloads collected here) and test webhook secrets."""
+    from pydantic import SecretStr
+
+    from app.channels.whatsapp import WhatsAppChannel
+
+    sent: list[dict[str, Any]] = []
+
+    def post(self: WhatsAppChannel, payload: dict[str, Any]) -> str:
+        sent.append(payload)
+        return f"wamid.fake{len(sent)}"
+
+    settings = get_settings()
+    monkeypatch.setattr(WhatsAppChannel, "_post", post)
+    monkeypatch.setattr(settings, "meta_app_secret", SecretStr(WA_APP_SECRET))
+    monkeypatch.setattr(settings, "meta_wa_verify_token", SecretStr(WA_VERIFY_WORD))
+    return sent
 
 
 def _clear_graph_caches() -> None:
@@ -135,6 +168,7 @@ def engine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Engine]:
     settings = get_settings()
     monkeypatch.setattr(settings, "uploads_dir", tmp_path / "uploads")
     monkeypatch.setattr(settings, "memory_db_path", tmp_path / "memory.db")
+    monkeypatch.setattr(settings, "scheduler_enabled", False)  # tests call scheduler.tick() directly
     _clear_graph_caches()
     eng = set_engine(f"sqlite:///{tmp_path / 'test.db'}")
     init_db()

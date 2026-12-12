@@ -47,11 +47,11 @@ The journey that must work end to end:
 | Consent, sharing controls, commands (PAUSE, RESUME, STOP, REPORT, SHARE, HELP) | Built |
 | Reminders and optional check-ins, at most 3 messages a day | Built |
 | Conversational agent: questions, updates, voice notes, preferences | Built |
-| Kannada speech-to-text (Bhashini, Gemini as backup) | Built |
+| Kannada speech-to-text (Gemini audio) | Built |
 | Red-flag safety rules with clarifying questions | Built |
 | One-page PDF report and expiring doctor share link | Built |
 | Health-worker dashboard | Built |
-| WhatsApp through Twilio Sandbox, plus a built-in chat simulator | Built |
+| WhatsApp through Meta's WhatsApp Cloud API, plus a built-in chat simulator | Built |
 | Nurse voice note as a discharge input | Coming in v2 |
 | Family "offer help" support circle | Coming in v2 |
 | Kannada voice replies (text-to-speech) | Coming in v2 |
@@ -80,7 +80,7 @@ We use one tool-calling agent inside a fixed LangGraph workflow, with Gemini as 
 
 **Conversation graph** (runs on every message she sends):
 
-1. **Normalise:** voice note to text (Bhashini, Gemini as backup); button taps to fixed values.
+1. **Normalise:** voice note to text (Gemini audio); button taps to fixed values.
 2. **Commands:** PAUSE, RESUME, STOP, REPORT, SHARE and HELP are handled by code and end the turn.
 3. **Extract:** Gemini turns the text into structured observations (symptom, mother or baby, negated, severity, confidence).
 4. **Safety rules:** fixed rules plus a keyword backup decide the level. Emergency or urgent sends the fixed safety reply and alerts, then ends. Unclear asks one clarifying question.
@@ -95,21 +95,21 @@ Commands and safety replies end the turn without the agent; only routine message
 
 ## Architecture and tech stack
 
-One Python (FastAPI) server runs everything: the WhatsApp webhook, the two LangGraph graphs, the scheduler, and the web pages for the dashboard and chat simulator. It runs on the laptop, reachable from Twilio through a cloudflared tunnel.
+One Python (FastAPI) server runs everything: the WhatsApp webhook, the two LangGraph graphs, the scheduler, and the web pages for the dashboard and chat simulator. It runs on the laptop, reachable from Meta's WhatsApp webhook through a cloudflared tunnel.
 
 | Part | Technology | Notes |
 |---|---|---|
 | Server | Python 3.11+, FastAPI, Uvicorn | One process |
 | Agent workflow | LangGraph, langchain-google-genai | Conversation graph and discharge graph |
 | Model | Gemini Flash (free tier, Google AI Studio key) | Reads photos, extracts observations, runs the agent. Free-tier data may be used by Google, so demo data is synthetic only |
-| Kannada speech-to-text | Bhashini (Government of India), Gemini audio as backup | Both behind one interface; compared in evaluation |
-| WhatsApp | Twilio WhatsApp Sandbox | Plus a built-in chat simulator that uses the same code |
+| Kannada speech-to-text | Gemini audio transcription | Behind a small interface, so another engine can be swapped in |
+| WhatsApp | Meta WhatsApp Cloud API (free test number) | Plus a built-in chat simulator that uses the same code |
 | Audio | ffmpeg | WhatsApp voice notes (OGG) to WAV |
 | Database | SQLite through SQLModel | Plus LangGraph's SQLite checkpointer for conversation memory |
 | Scheduling | APScheduler | Reminders, check-ins, pre-visit reports |
 | Reports | Jinja2 templates to PDF (WeasyPrint) | One-page summary |
 | Dashboard and simulator | FastAPI, Jinja2, HTMX | No separate frontend framework |
-| Tunnel | cloudflared quick tunnel | Public HTTPS address for the Twilio webhook |
+| Tunnel | cloudflared quick tunnel | Public HTTPS address for the WhatsApp webhook |
 
 **Data stored:** mothers (settings, delivery details), consents (who sees which categories, emergency contacts), care plans (draft or verified, who verified), medications, appointments, messages, observations (the timeline), alerts, share links (expiring), and an audit log of every view, share and tool call.
 
@@ -129,7 +129,7 @@ Ten phases across four days, each ending in something that runs and can be shown
 
 ### Phase 0: Accounts and setup (Dec 10, morning, done by you)
 
-- Gemini API key, Bhashini registration, Twilio account with WhatsApp Sandbox joined from your phone, GitHub repo, ffmpeg, cloudflared, Python 3.11+.
+- Gemini API key, a Meta developer app with the WhatsApp test number, GitHub repo, ffmpeg, cloudflared, Python 3.11+.
 - **Done when:** keys sit in .env, and `ffmpeg -version` and `cloudflared --version` both work.
 
 ### Phase 1: Skeleton and chat simulator (Dec 10)
@@ -144,7 +144,7 @@ Ten phases across four days, each ending in something that runs and can be shown
 
 ### Phase 3: Kannada voice (Dec 11, morning)
 
-- ffmpeg conversion, Bhashini speech-to-text with Gemini audio as backup behind one interface.
+- ffmpeg conversion and Gemini speech-to-text behind one interface.
 - **Done when:** a recorded Kannada voice clip in the simulator ends up as a correct timeline entry.
 
 ### Phase 4: Discharge graph and verification (Dec 11)
@@ -159,7 +159,7 @@ Ten phases across four days, each ending in something that runs and can be shown
 
 ### Phase 6: WhatsApp, onboarding and scheduler (Dec 12, morning)
 
-- Twilio adapter with signature check, media download, cloudflared tunnel; consent and preference onboarding; reminders and check-ins with the 3-a-day limit.
+- WhatsApp (Meta Cloud API) adapter with signature check, media download, cloudflared tunnel; consent and preference onboarding; reminders and check-ins with the 3-a-day limit.
 - **Done when:** the full onboarding and a voice note work on your real phone.
 
 ### Phase 7: Report, sharing and dashboard (Dec 12, afternoon)
@@ -169,7 +169,7 @@ Ten phases across four days, each ending in something that runs and can be shown
 
 ### Phase 8: Synthetic data and evaluation (Dec 12, evening; recording clips can start earlier)
 
-- 20 synthetic discharge summaries; 30 scripted Kannada clips (15 with danger signs, 15 safe, including negations and baby cases); scripts measuring field accuracy, word error rate (Bhashini versus Gemini), and missed danger signs.
+- 20 synthetic discharge summaries; 30 scripted Kannada clips (15 with danger signs, 15 safe, including negations and baby cases); scripts measuring field accuracy, word error rate (Gemini), and missed danger signs.
 - **Done when:** eval/results.md holds real numbers and stated limits.
 
 ### Phase 9: Polish and submit (Dec 13)
@@ -183,7 +183,7 @@ The code lives in `~/Desktop/projects/pp-hackathon` on the MacBook Air, and Clau
 
 **Working setup:** Claude Code runs locally on the Mac, inside the project folder, so it can read, write and run code there directly. No remote connection or cloud copy is needed. The GitHub repo is the backup and the submission link, and it receives a push at the end of each phase.
 
-**Keys:** you type them into a local .env file yourself; they never go in chat. Claude provides a .env.example listing the names: `GEMINI_API_KEY`, `BHASHINI_USER_ID`, `BHASHINI_API_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`. The .gitignore excludes .env.
+**Keys:** you type them into a local .env file yourself; they never go in chat. Claude provides a .env.example listing the names: `GEMINI_API_KEY`, `META_WA_TOKEN`, `META_WA_PHONE_NUMBER_ID`, `META_APP_SECRET`, `META_WA_VERIFY_TOKEN`. The .gitignore excludes .env.
 
 **Environment:** a Python virtual environment in the project folder, with pinned versions in requirements.txt.
 
@@ -199,13 +199,13 @@ The code lives in `~/Desktop/projects/pp-hackathon` on the MacBook Air, and Clau
 
 ## Risks and cut list
 
-The biggest risks are external services (Bhashini approval, WhatsApp rules) and time; each has a fallback that keeps the full journey demoable.
+The biggest risks are external services (WhatsApp account rules) and time; each has a fallback that keeps the full journey demoable.
 
 | Risk | Fallback |
 |---|---|
-| Bhashini key arrives late | Gemini audio transcription behind the same interface |
 | Kannada speech-to-text is inaccurate | Scripted demo clips, an honest word error rate, clarifying questions |
-| Twilio sandbox connection expires after about 72 hours | Send `join <code>` again before recording |
+| Meta locks the new WhatsApp business account | The simulator runs the same code; request a review in WhatsApp Manager |
+| Meta's temporary access token expires after 24 hours | Create a permanent system-user token before recording |
 | WhatsApp 24-hour rule blocks scheduled messages | Demo inside the window; the simulator shows scheduled messages |
 | Gemini free-tier rate limits | Cache results, small synthetic datasets, retry with backoff |
 | LangGraph slows development | Steps are plain functions; call them in a simple loop instead |

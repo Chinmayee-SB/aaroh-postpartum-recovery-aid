@@ -6,7 +6,7 @@ app/safety/ do that (Phase 5). Code, not the agent, saves these to her timeline.
 """
 
 import logging
-from typing import Any, Literal
+from typing import Literal
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage

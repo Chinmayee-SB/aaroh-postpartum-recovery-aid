@@ -1,8 +1,12 @@
 """Conversation graph (LangGraph). Runs on every message she sends.
 
-    normalise -> commands -> extract -> safety -> agent <-> tools -> policy -> send
-                    |                      |
-                    +---- (command) -------+--> send      (normalise can also go to send)
+    normalise -> commands -> answers -> extract -> safety -> agent <-> tools -> policy -> send
+                    |           |                    |
+                    +-(command)-+-(setup/check-in)---+--> send   (normalise can also go to send)
+
+- answers: her reply to an onboarding question ("YES", "2", "Ravi 98450 12345") or
+  to a check-in ("1" / "good"), read by code (app/agent/onboarding.py). Anything
+  else goes on to extraction and safety, so a danger sign is never swallowed.
 
 - safety: fixed rules (app/safety) decide the level. EMERGENCY / URGENT / baby /
   UNCLEAR send a fixed reply and end the turn; the model never sets the level.
@@ -39,6 +43,7 @@ from sqlmodel import Session, select
 from app.agent import replies
 from app.agent.commands import handle_command, parse_command
 from app.agent.memory import get_checkpointer
+from app.agent.onboarding import handle_answer, question_for
 from app.agent.policy import check_reply
 from app.agent.prompts import build_system_prompt
 from app.agent.tools import TOOLS, verified_plan_json
@@ -127,6 +132,17 @@ def commands(state: ConversationState, config: RunnableConfig) -> dict[str, Any]
         reply = handle_command(session, mother, command)
         session.commit()
     return {"reply": reply, "reply_kind": MessageKind.command.value}
+
+
+def answers(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
+    with Session(get_engine()) as session:
+        mother = session.get(Mother, state["mother_id"])
+        assert mother is not None
+        reply = handle_answer(session, mother, state.get("text"))
+        session.commit()
+    if reply is None:
+        return {}
+    return {"reply": reply, "reply_kind": MessageKind.reply.value}
 
 
 def extract(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
@@ -219,7 +235,11 @@ def policy(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
     text = message_text(last)
     broken = check_reply(text) if text else ["empty_reply"]
     if not broken:
-        return {"reply": text, "reply_kind": MessageKind.reply.value}
+        reply = _with_pending_question(state, text)
+        update: dict[str, Any] = {"reply": reply, "reply_kind": MessageKind.reply.value}
+        if reply != text:  # keep memory equal to what she received
+            update["messages"] = [AIMessage(content=reply, id=last.id)]
+        return update
 
     with Session(get_engine()) as session:
         audit(
@@ -236,6 +256,15 @@ def policy(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
         "reply": replies.POLICY_FALLBACK,
         "reply_kind": MessageKind.reply.value,
     }
+
+
+def _with_pending_question(state: ConversationState, text: str) -> str:
+    """Mid-onboarding she asked something else: after the answer, repeat the setup
+    question (added by code, so it is never lost or reworded)."""
+    with Session(get_engine()) as session:
+        mother = session.get(Mother, state["mother_id"])
+        question = question_for(mother.onboarding_step) if mother else None
+    return f"{text}\n\n{question}" if question else text
 
 
 def _agent_safety_reply(state: ConversationState) -> str | None:
@@ -284,7 +313,11 @@ def _after_normalise(state: ConversationState) -> Literal["send", "commands"]:
     return "send" if state.get("reply") else "commands"
 
 
-def _after_commands(state: ConversationState) -> Literal["send", "extract"]:
+def _after_commands(state: ConversationState) -> Literal["send", "answers"]:
+    return "send" if state.get("reply") else "answers"
+
+
+def _after_answers(state: ConversationState) -> Literal["send", "extract"]:
     return "send" if state.get("reply") else "extract"
 
 
@@ -305,6 +338,7 @@ def build_graph(checkpointer: Any = None) -> CompiledStateGraph:
     g = StateGraph(ConversationState)
     g.add_node("normalise", normalise)
     g.add_node("commands", commands)
+    g.add_node("answers", answers)
     g.add_node("extract", extract)
     g.add_node("safety", safety)
     g.add_node("agent", agent)
@@ -315,6 +349,7 @@ def build_graph(checkpointer: Any = None) -> CompiledStateGraph:
     g.add_edge(START, "normalise")
     g.add_conditional_edges("normalise", _after_normalise)
     g.add_conditional_edges("commands", _after_commands)
+    g.add_conditional_edges("answers", _after_answers)
     g.add_edge("extract", "safety")
     g.add_conditional_edges("safety", _after_safety)
     g.add_conditional_edges("agent", _after_agent)
@@ -353,12 +388,13 @@ def handle_incoming(msg: IncomingMessage) -> None:
             session.add(inbound)
             if mother:
                 mother.last_inbound_at = msg.received_at
+                mother.channel = msg.channel  # proactive messages go where she last wrote from
                 session.add(mother)
             session.commit()
             mother_id, message_id = (mother.id if mother else None), inbound.id
 
         if mother_id is None:
-            # Onboarding for new numbers arrives in Phase 6.
+            # Numbers are registered by a health worker from discharge papers.
             channel.send(
                 OutgoingMessage(phone=msg.phone, text=replies.NOT_REGISTERED, kind=MessageKind.system)
             )

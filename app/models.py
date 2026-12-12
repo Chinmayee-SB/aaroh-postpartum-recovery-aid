@@ -15,6 +15,7 @@ from datetime import UTC, date, datetime, time
 from enum import StrEnum
 from typing import Any
 
+from sqlalchemy import UniqueConstraint
 from sqlmodel import JSON, Field, SQLModel
 
 
@@ -107,6 +108,9 @@ class Mother(SQLModel, table=True):
     baby_birth_weight_g: int | None = None
 
     status: MotherStatus = MotherStatus.active
+    channel: str = "simulator"  # where she last wrote from: "simulator" | "whatsapp"
+    onboarding_step: str | None = None  # consent -> reminders -> checkins -> contact -> None
+    checkin_pending_at: datetime | None = None  # a check-in question waiting for her answer
 
     # Preferences (IST wall-clock). Medicine reminders are grouped into these two.
     morning_reminder_time: time = time(8, 0)
@@ -193,7 +197,7 @@ class Message(SQLModel, table=True):
     body: str = ""
     media_type: str | None = None
     service_initiated: bool = False  # counts toward the 3-a-day limit (safety excluded)
-    external_id: str | None = None  # e.g. Twilio message SID
+    external_id: str | None = None  # e.g. WhatsApp message id (wamid...)
     created_at: datetime = Field(default_factory=utcnow, index=True)
 
 
@@ -261,3 +265,19 @@ class DoctorQuestion(SQLModel, table=True):
     asked_in_message_id: int | None = Field(default=None, foreign_key="message.id")
     answered_at: datetime | None = None  # set when the doctor addresses it
     created_at: datetime = Field(default_factory=utcnow, index=True)
+
+
+class ScheduledSend(SQLModel, table=True):
+    """One row per scheduled message slot, so a reminder is never sent twice
+    (restarts, overlapping ticks) and held messages are visible."""
+
+    __tablename__ = "scheduled_send"
+    __table_args__ = (UniqueConstraint("mother_id", "key"),)
+
+    id: int | None = Field(default=None, primary_key=True)
+    mother_id: int = Field(foreign_key="mother.id", index=True)
+    key: str  # e.g. "med-morning-2026-12-12", "appt-3-day-before", "checkin-2026-12-12"
+    kind: str  # MessageKind value
+    status: str  # "sent" | "held_daily_limit" | "held_24h_window" | "failed"
+    detail: str | None = None
+    created_at: datetime = Field(default_factory=utcnow)

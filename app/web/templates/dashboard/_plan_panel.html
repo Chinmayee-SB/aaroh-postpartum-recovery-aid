@@ -52,9 +52,26 @@
   <a class="btn secondary" href="/dashboard/discharge/new">Upload new papers</a>
 
 {% elif stage == "verified" %}
-  <div class="alert ok"><strong>Verified</strong> by {{ plan.verified_by }} on {{ plan.verified_at | ist }} IST.
-    The consent message was sent to {{ mother.phone }}.</div>
+  <div class="alert ok"><strong>Verified</strong> by {{ plan.verified_by }} on {{ plan.verified_at | ist }} IST.</div>
+  {% set via = channels.get(consent.channel, consent.channel) if consent else "" %}
+  {% if consent and consent.result == "sent" %}
+    <p>Consent message sent to {{ mother.phone }} on {{ via }}.
+      {% if mother.onboarding_step %}<span class="sub">She is setting up (step: {{ mother.onboarding_step }}).</span>
+      {% elif mother.status.value == "active" %}<span class="sub">She agreed; reminders are on.</span>
+      {% elif mother.status.value == "stopped" %}<span class="sub">She said NO or sent STOP: no messages.</span>{% endif %}</p>
+  {% elif consent and consent.result == "outside_window" %}
+    <div class="alert err"><strong>Consent message not sent.</strong> On WhatsApp we can only start a conversation
+      after she has messaged us in the last 24 hours. Ask her to send "hi" to the Aaroh WhatsApp number, then press Re-send consent.</div>
+  {% elif consent %}
+    <div class="alert err"><strong>Consent message not sent</strong> ({{ via }} failed). Check the server log, then press Re-send consent.</div>
+  {% endif %}
+  {% if mother.status.value in ("pending", "stopped") and not mother.onboarding_step %}
+    <p><button class="btn secondary" hx-post="/dashboard/plans/{{ plan.id }}/consent"
+      {% if mother.status.value == "stopped" %}hx-confirm="She stopped messages. Only send this if she asked to restart."{% endif %}>Re-send consent</button></p>
+  {% endif %}
   {% set d = draft %}
+  {% if not d %}<p class="sub">This plan was added directly (demo seed), not read from papers.
+    <a href="/timeline?phone={{ mother.phone | urlencode }}">See it on her timeline</a>.</p>{% else %}
   <h2>Delivery</h2>
   <p>{{ d.delivery.date }} · {{ d.delivery.type_text or d.delivery.type }} · discharged {{ d.delivery.discharge_date }}<br>
      <span class="sub">{{ d.delivery.hospital or "" }}{% if d.delivery.baby %} · {{ d.delivery.baby }}{% endif %}</span></p>
@@ -71,6 +88,7 @@
     <tr><th>Visit</th><th>Date</th><th>Time</th><th>Where</th></tr>
     {% for a in d.appointments %}<tr><td>{{ a.title }}</td><td>{{ a.date }}</td><td>{{ a.time or "" }}</td><td>{{ a.location or "" }}</td></tr>{% endfor %}
   </table>
+  {% endif %}
   <div class="actions">
     <a class="btn" href="/simulator?phone={{ mother.phone | urlencode }}" target="_blank">Open her chat ↗</a>
     <a class="btn secondary" href="/dashboard">Back to mothers</a>

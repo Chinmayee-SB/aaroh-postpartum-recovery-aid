@@ -120,7 +120,7 @@ def act(
         audit(session, actor="system", action="safety.assessed", mother_id=mother_id,
               detail={**assessment.to_dict(), "message_id": message_id, "alert_ids": outcome.alert_ids})  # fmt: skip
         session.commit()  # alerts are saved before anything is sent
-        mother_name, phone = mother.name, mother.phone
+        mother_name = mother.name
 
     labels_kn = [label(f.code, "kn") for f in top]
     labels_en = [label(f.code) for f in top]

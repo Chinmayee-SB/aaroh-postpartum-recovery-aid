@@ -44,7 +44,12 @@ def set_engine(url: str) -> Engine:
 
 # Columns added after a table was first created: (table, column, SQL type).
 # create_all() never alters existing tables, so these are added here.
-_ADDED_COLUMNS = [("observation", "code", "VARCHAR")]
+_ADDED_COLUMNS = [
+    ("observation", "code", "VARCHAR"),
+    ("mother", "channel", "VARCHAR NOT NULL DEFAULT 'simulator'"),
+    ("mother", "onboarding_step", "VARCHAR"),
+    ("mother", "checkin_pending_at", "DATETIME"),
+]
 
 
 def init_db() -> None:

@@ -95,6 +95,14 @@ def consent_request(name: str, hospital: str | None) -> str:
     )
 
 
+MEDIA_NOT_SUPPORTED = bilingual(
+    "ಕ್ಷಮಿಸಿ, ನಾನು ಸಂದೇಶಗಳು ಮತ್ತು ಧ್ವನಿ ಸಂದೇಶಗಳನ್ನು ಮಾತ್ರ ಓದಬಲ್ಲೆ. ದಯವಿಟ್ಟು ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಧ್ವನಿ ಸಂದೇಶ ಕಳುಹಿಸಿ. "
+    "ತುರ್ತು ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
+    "Sorry, I can only read text and voice notes. Please type or send a voice note. "
+    "In an emergency, call 108.",
+)
+
+
 NOT_AVAILABLE_YET = bilingual(
     "ಈ ಸೌಲಭ್ಯ ಇನ್ನೂ ಲಭ್ಯವಿಲ್ಲ. ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ.",
     "This is not available yet. It is coming soon.",
@@ -197,3 +205,56 @@ def contact_alert(mother_name: str, labels_kn: list[str], labels_en: list[str], 
         f"Aaroh safety alert: {mother_name} reported {_join(labels_en)} at {when}. "
         f"She was told to {told_en}. Please check on her now.",
     )
+
+
+# ---------------------------------------------------------------- onboarding (Phase 6)
+
+ASK_REMINDER_TIMES = bilingual(
+    "ಧನ್ಯವಾದ! ಔಷಧಿ ಜ್ಞಾಪನೆಗಳು ಯಾವಾಗ ಬೇಕು?\n1 – ಬೆಳಿಗ್ಗೆ 7 ಮತ್ತು ಸಂಜೆ 7\n2 – ಬೆಳಿಗ್ಗೆ 8 ಮತ್ತು ರಾತ್ರಿ 8\n3 – ಬೆಳಿಗ್ಗೆ 9 ಮತ್ತು ರಾತ್ರಿ 9\n"
+    "1, 2 ಅಥವಾ 3 ಎಂದು ಉತ್ತರಿಸಿ.",
+    "Thank you! When should I send medicine reminders?\n1 – 7 AM and 7 PM\n2 – 8 AM and 8 PM\n3 – 9 AM and 9 PM\n"
+    "Reply 1, 2 or 3.",
+)
+
+ASK_CHECKINS = bilingual(
+    "ಸರಿ. ದಿನಕ್ಕೊಮ್ಮೆ \"ನೀವು ಹೇಗಿದ್ದೀರಿ?\" ಎಂದು ಕೇಳಲೇ? ಇದು ಐಚ್ಛಿಕ.\n1 – ಹೌದು, ಸಂಜೆ 6 ಕ್ಕೆ\n2 – ಹೌದು, ಬೆಳಿಗ್ಗೆ 10 ಕ್ಕೆ\n3 – ಬೇಡ",
+    "OK. Shall I ask \"how are you feeling?\" once a day? This is optional.\n1 – Yes, at 6 PM\n2 – Yes, at 10 AM\n3 – No, thanks",
+)
+
+ASK_CONTACT = bilingual(
+    "ನೀವು ಅಪಾಯದ ಲಕ್ಷಣ ತಿಳಿಸಿದರೆ ನಾವು ಯಾರಿಗೆ ತಿಳಿಸಬೇಕು? ಅವರ ಹೆಸರು ಮತ್ತು ಫೋನ್ ಸಂಖ್ಯೆ ಕಳುಹಿಸಿ "
+    "(ಉದಾ: Ravi 98450 12345), ಅಥವಾ ಯಾರಿಗೂ ಬೇಡವಾದರೆ SKIP.",
+    "If you report a danger sign, who should we tell? Send their name and phone number "
+    "(e.g. Ravi 98450 12345), or SKIP if you do not want anyone told.",
+)
+
+ASK_CONSENT_AGAIN = bilingual(
+    "ಸಂದೇಶಗಳನ್ನು ಪ್ರಾರಂಭಿಸಲು YES ಎಂದು, ಬೇಡವಾದರೆ NO ಎಂದು ಉತ್ತರಿಸಿ.",
+    "To start messages, reply YES. If you do not want them, reply NO.",
+)
+
+CONSENT_DECLINED = bilingual(
+    "ಸರಿ, ನಾವು ಯಾವುದೇ ಸಂದೇಶ ಕಳುಹಿಸುವುದಿಲ್ಲ. ಮನಸ್ಸು ಬದಲಾದರೆ ನಿಮ್ಮ ಆಶಾ ಕಾರ್ಯಕರ್ತೆ ಅಥವಾ ಆಸ್ಪತ್ರೆಗೆ ತಿಳಿಸಿ. "
+    "ತುರ್ತು ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
+    "OK, we will not send you any messages. If you change your mind, tell your ASHA worker or hospital. "
+    "In an emergency, call 108.",
+)
+
+CHECKIN_QUESTION = bilingual(
+    "ನಮಸ್ಕಾರ {name}, ಇಂದು ನೀವು ಹೇಗಿದ್ದೀರಿ?\n1 – ಚೆನ್ನಾಗಿದ್ದೇನೆ\n2 – ಅಷ್ಟು ಚೆನ್ನಾಗಿಲ್ಲ\nಅಥವಾ ನಿಮ್ಮ ಮಾತಿನಲ್ಲಿ / ಧ್ವನಿ ಸಂದೇಶದಲ್ಲಿ ತಿಳಿಸಿ.",
+    "Hello {name}, how are you feeling today?\n1 – Good\n2 – Not so good\nOr tell me in your own words or a voice note.",
+)
+
+CHECKIN_GOOD = bilingual("ಕೇಳಿ ಸಂತೋಷವಾಯಿತು! ಚೆನ್ನಾಗಿ ವಿಶ್ರಾಂತಿ ಪಡೆಯಿರಿ.", "Glad to hear it! Rest well.")
+
+CHECKIN_GOOD_LESS_OFTEN = bilingual(
+    "ಕೇಳಿ ಸಂತೋಷವಾಯಿತು! ನೀವು ಸತತವಾಗಿ ಚೆನ್ನಾಗಿದ್ದೀರಿ, ಹಾಗಾಗಿ ಇನ್ನು ಎರಡು ದಿನಕ್ಕೊಮ್ಮೆ ಕೇಳುತ್ತೇನೆ.",
+    "Glad to hear it! You have been well for a while, so I will now ask every 2 days.",
+)
+
+CHECKIN_NOT_GOOD = bilingual(
+    "ಕೇಳಿ ಬೇಸರವಾಯಿತು. ಏನು ತೊಂದರೆಯಾಗುತ್ತಿದೆ? ಬರೆಯಿರಿ ಅಥವಾ ಧ್ವನಿ ಸಂದೇಶ ಕಳುಹಿಸಿ. "
+    "ತುರ್ತು ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
+    "I am sorry to hear that. What is troubling you? Type it or send a voice note. "
+    "In an emergency, call 108.",
+)

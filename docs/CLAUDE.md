@@ -12,22 +12,23 @@
 - Python 3.11+, FastAPI, Uvicorn. One server process.
 - LangGraph, with `langchain-google-genai` (Gemini Flash, free tier). The SQLite checkpointer holds conversation memory, with the mother's phone number as the thread ID.
 - SQLite through SQLModel for app data.
-- Kannada speech-to-text: Bhashini, with Gemini audio transcription as backup, behind one interface in `app/pipelines/asr.py`.
-- WhatsApp: Twilio WhatsApp Sandbox. A built-in chat simulator page uses the same channel interface.
+- Kannada speech-to-text: Gemini audio transcription in `app/pipelines/asr.py`.
+- WhatsApp: Meta's WhatsApp Cloud API (free test number). A built-in chat simulator page uses the same channel interface.
 - APScheduler for reminders and check-ins; Jinja2 + WeasyPrint for PDF reports; Jinja2 + HTMX for the dashboard and simulator.
-- ffmpeg converts WhatsApp voice notes (OGG/Opus) to WAV. cloudflared tunnels the local server for the Twilio webhook.
+- ffmpeg converts WhatsApp voice notes (OGG/Opus) to WAV. cloudflared tunnels the local server for the WhatsApp webhook.
+- Production alternatives (Bhashini, a WhatsApp business provider, and more): `docs/PRODUCTION.md`.
 
 ## Layout
 ```
 app/
   main.py, config.py, db.py, models.py
-  channels/    base.py, twilio_adapter.py, simulator_adapter.py
-  agent/       graph.py (conversation graph), discharge_graph.py, tools.py, prompts.py, context.py
+  channels/    base.py, whatsapp.py, simulator_adapter.py
+  agent/       graph.py (conversation graph), discharge_graph.py, onboarding.py, tools.py, prompts.py, context.py
   pipelines/   asr.py, extract.py, discharge.py
   safety/      redflags.py, rules.yaml, keywords.yaml
   scheduling/  scheduler.py, policies.py
   reports/     report.py, templates/
-  web/         templates/ (dashboard, verification, simulator)
+  web/         dashboard.py, simulator.py, whatsapp_webhook.py, templates/
 data/synthetic/  eval/  tests/  docs/
 ```
 
@@ -41,12 +42,13 @@ cloudflared tunnel --url http://localhost:8000
 ```
 
 ## Architecture rules
-- **Conversation graph, in this order:** normalise (voice to text) → commands → extract observations → safety rules → agent (Gemini + tools, may loop) → policy check → send.
+- **Conversation graph, in this order:** normalise (voice to text) → commands → answers (onboarding and check-in replies) → extract observations → safety rules → agent (Gemini + tools, may loop) → policy check → send.
   - Commands (`HELP`, `PAUSE`, `RESUME`, `STOP`, `REPORT`, `SHARE`) are handled in code and end the turn.
+  - Onboarding and check-in answers ("YES", "2", "Ravi 98450 12345") are read by code and end the turn; anything else goes on to safety.
   - An emergency or urgent result sends a fixed safety reply plus alerts, then ends the turn.
   - An unclear result asks one clarifying question.
 - **Discharge graph:** read the photos with Gemini → `interrupt()` until a health worker approves the plan on the dashboard → create medicines and appointments → send the consent message.
-- **Channel-agnostic core:** the core logic only sees `IncomingMessage` and `OutgoingMessage`. Twilio and the simulator are adapters.
+- **Channel-agnostic core:** the core logic only sees `IncomingMessage` and `OutgoingMessage`. WhatsApp and the simulator are adapters.
 - **Keep graph nodes as plain Python functions** so they can be called without LangGraph if needed.
 - **Agent tools:** `get_care_plan`, `get_medications`, `get_appointments`, `get_timeline`, `log_observations`, `log_medication_taken`, `add_question_for_doctor`, `update_preferences`, `pause_resume`, `generate_report`, `manage_sharing`, `flag_for_health_worker`, `ask_clarification`.
   - Every tool call is written to `audit_log`.
@@ -64,17 +66,17 @@ cloudflared tunnel --url http://localhost:8000
 ## Messaging policy
 - **Limit:** at most 3 service-started messages per day, safety messages excluded. Medicine reminders are grouped into morning and evening messages.
 - **Check-ins are optional.** She sets the time and the frequency. After 5 "good" replies in a row, they drop to every 2 days. A "not good" reply brings them back to daily.
-- **WhatsApp 24-hour rule:** free-form messages are allowed only within 24 hours of her last message. Outside that window, use the sandbox templates.
+- **WhatsApp 24-hour rule:** free-form messages are allowed only within 24 hours of her last message. Outside that window we have no approved template, so scheduled messages are held (recorded as `held_24h_window`).
 
 ## Data and secrets
 - **Synthetic data only.** No real patient records or voice recordings.
 - **API keys live only in `.env`** (in `.gitignore`). Never print, log or commit them. Variable names:
-  `GEMINI_API_KEY`, `BHASHINI_USER_ID`, `BHASHINI_API_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`.
+  `GEMINI_API_KEY`, `META_WA_TOKEN`, `META_WA_PHONE_NUMBER_ID`, `META_APP_SECRET` (webhook signatures), `META_WA_VERIFY_TOKEN` (webhook setup word).
 - Delete audio after transcription. Keep discharge photos only until the plan is verified.
 
 ## Conventions
 - **Type hints everywhere.** Pydantic models for every Gemini structured output. Call Gemini with temperature 0 for extraction.
-- **Wrap every external call** (Gemini, Bhashini, Twilio) in a retry with backoff and a clear error. The simulator must keep working if WhatsApp is down.
+- **Wrap every external call** (Gemini, WhatsApp Graph API) in a retry with backoff and a clear error. The simulator must keep working if WhatsApp is down.
 - **Tests (pytest) are required** for safety rules, negation, command parsing, the message limit and share-link permissions.
 - **Use small, focused commits,** one per phase at minimum.
 - **Features marked "Coming in v2"** appear in the UI as disabled and labelled. They must never be fake buttons that pretend to work:
@@ -82,14 +84,15 @@ cloudflared tunnel --url http://localhost:8000
 
 ## Decisions (agreed Dec 10, 2026)
 Stack decisions:
-1. **Twilio webhook replies immediately.** Twilio waits only 15 seconds. The webhook returns an empty response at once, does the work in the background, and sends the reply through Twilio's messaging API. This pattern lives in the channel layer from Phase 1: `Channel.send()` is always out-of-band, never the HTTP response.
+1. **The WhatsApp webhook replies immediately.** Meta expects a quick 200. The webhook answers at once, does the work in the background, and sends the reply through the Graph API. This pattern lives in the channel layer from Phase 1: `Channel.send()` is always out-of-band, never the HTTP response.
 2. **Gemini free-tier budget.** A routine message costs 2 to 4 Gemini calls (extraction plus agent tool steps). Check the current Flash limits in AI Studio, cache evaluation results, and avoid spending quota on reruns.
 3. **PDFs use WeasyPrint** for correct Kannada shaping. It needs Homebrew `pango` and the Noto Sans Kannada font (both installed). Do not switch to a PDF library that cannot shape Kannada.
 4. **LangGraph memory** uses `langgraph-checkpoint-sqlite` (a separate package), in its own database file, apart from the app database. SQLite write-ahead (WAL) mode is on for both.
 5. **APScheduler pinned to 3.x** (4.x is a pre-release with a different API). Run uvicorn as a single process so jobs never run twice.
-6. **The cloudflared quick-tunnel URL changes on every restart.** Paste the new URL into the Twilio Sandbox webhook setting each time.
+6. **The cloudflared quick-tunnel URL changes on every restart.** Paste `<new URL>/webhooks/whatsapp` into the Meta app's WhatsApp webhook Callback URL each time.
 7. **Python 3.12** (Homebrew `python@3.12`), not 3.13, for library wheel support. The project venv is built with `python3.12`.
 8. **Gemini model is `gemini-3.1-flash-lite`** (set in `app/config.py`, override with `GEMINI_MODEL`). Newer Flash models (3.5-flash-lite, 3.6 to 3.8) ignore `temperature`, and since 2026-12-01 Google serves `gemini-2.5-flash` with `3.5-flash-lite`, which also ignores it; `app/llm.py` refuses any model that would drop temperature 0. `gemini-3.5-flash` honours temperature but its free tier is only 20 requests/day per model, so we use 3.1-flash-lite (free, own quota, faster). Her verified plan is put in the agent prompt so a plan question costs 2 calls (extraction + agent), not 3. Discharge paper reading (one call per discharge) falls back to `gemini-3.5-flash` if 3.1-flash-lite fails (e.g. 503 "high demand", seen on Dec 11); the plan records which model read it.
+9. **One provider each for speech and WhatsApp (Dec 12).** Speech-to-text is Gemini audio only (Bhashini approval did not arrive). WhatsApp is Meta's Cloud API only: a Twilio trial account refused free-form WhatsApp text. Meta's free test number can message up to 5 verified numbers; webhook `/webhooks/whatsapp` (verify word + `X-Hub-Signature-256`). The temporary token lasts 24 hours; use a system-user token for demo day. If Meta locks the new business account (error 131031, seen Dec 12), the demo runs in the simulator, which uses the same code. Alternatives for production are listed in `docs/PRODUCTION.md`.
 
 Product rules:
 - **Baby symptoms:** baby danger-sign rules are v2. When extraction tags `subject: baby`, send a fixed "please contact your clinic or ASHA" reply and call `flag_for_health_worker`. There is no rules logic for babies.

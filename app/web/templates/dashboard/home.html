@@ -9,6 +9,15 @@
   <a class="btn" href="/dashboard/discharge/new">+ New discharge</a>
 </div>
 
+{% set steps = {"consent": "waiting for YES", "reminders": "choosing reminder times", "checkins": "choosing check-ins", "contact": "choosing a contact"} %}
+{% if ran is not none %}
+<div class="alert ok"><strong>Reminders run as if it were {{ ran_at }} today.</strong>
+  {% if ran %}<ul style="margin:6px 0 0">{% for r in ran %}{% set who = (rows | selectattr("mother.id", "equalto", r.mother_id) | first) %}
+    <li>{{ who.mother.name if who else r.mother_id }}: {{ r.key }} → <strong>{{ r.result.replace("_", " ") }}</strong></li>{% endfor %}</ul>
+  {% else %}<span class="sub">Nothing due at that time (or already sent).</span>{% endif %}
+</div>
+{% endif %}
+
 <h2>All mothers</h2>
 <table class="card" style="padding:0; overflow:hidden">
   <tr><th>Name</th><th>Phone</th><th>Messages</th><th>Care plan</th><th>Delivery</th><th></th></tr>
@@ -17,7 +26,9 @@
   <tr>
     <td><strong>{{ m.name }}</strong></td>
     <td>{{ m.phone }}</td>
-    <td><span class="pill {{ m.status.value }}">{{ m.status.value }}</span></td>
+    <td><span class="pill {{ m.status.value }}">{{ m.status.value }}</span>
+      {% if m.onboarding_step %}<div class="sub">setup: {{ steps.get(m.onboarding_step, m.onboarding_step) }}</div>{% endif %}
+      <div class="sub">{{ "WhatsApp" if m.channel == "whatsapp" else "simulator" }}</div></td>
     <td>
       {% if row.plan %}
       <span class="pill {{ row.stage }}">{{ {"reading": "reading papers", "review": "needs review", "failed": "reading failed"}.get(row.stage, row.stage) }}</span>
@@ -35,5 +46,13 @@
   <tr><td colspan="6" class="sub">No mothers yet.</td></tr>
   {% endfor %}
 </table>
+<div class="card" style="margin-top:16px">
+  <strong>Demo: run reminders now</strong>
+  <p class="sub">Reminders and check-ins go out by themselves every minute. To show one without waiting, send whatever is due at a time today. The same rules apply: at most 3 a day, each slot once, WhatsApp 24-hour window.</p>
+  <form method="post" action="/dashboard/scheduler/run" style="display:flex; gap:8px; align-items:center">
+    <input type="time" name="at" value="08:00" required style="width:auto">
+    <button class="btn secondary" type="submit">Run as if it were this time</button>
+  </form>
+</div>
 <p class="sub">Alerts, red flags first, per-mother pages and reports arrive in Phase 7.</p>
 {% endblock %}

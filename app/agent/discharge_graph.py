@@ -29,13 +29,10 @@ from langgraph.types import Command, interrupt
 from pydantic import ValidationError
 from sqlmodel import Session
 
-from app.agent import replies
 from app.agent.context import today_local
 from app.agent.memory import get_checkpointer
+from app.agent.onboarding import send_consent
 from app.audit import audit
-from app.channels import get_channel
-from app.channels.base import OutgoingMessage
-from app.config import get_settings
 from app.db import get_engine
 from app.llm import LLMUnavailable
 from app.models import (
@@ -43,7 +40,6 @@ from app.models import (
     CarePlan,
     DeliveryType,
     Medication,
-    MessageKind,
     Mother,
     PlanStatus,
     utcnow,
@@ -203,22 +199,10 @@ def approve(state: DischargeState, config: RunnableConfig) -> dict[str, Any]:
 
 
 def consent(state: DischargeState, config: RunnableConfig) -> dict[str, Any]:
-    with Session(get_engine()) as session:
-        plan = session.get(CarePlan, state["plan_id"])
-        assert plan is not None and plan.status == PlanStatus.verified  # never before verification
-        mother = session.get(Mother, plan.mother_id)
-        assert mother is not None
-        text = replies.consent_request(mother.name, plan.delivery.get("hospital"))
-        audit(session, actor="system", action="consent.requested", mother_id=mother.id,
-              detail={"plan_id": plan.id, "wording_version": "v1"})  # fmt: skip
-        session.commit()
-        phone, mother_id = mother.phone, mother.id
-
-    channel = config.get("configurable", {}).get("channel") or get_settings().default_channel
-    get_channel(channel).send(
-        OutgoingMessage(phone=phone, mother_id=mother_id, text=text,
-                        kind=MessageKind.consent, service_initiated=True)  # fmt: skip
-    )
+    """Consent message on her channel; starts onboarding (app/agent/onboarding.py).
+    On WhatsApp outside the 24-hour window it is not sent: the dashboard says so and
+    offers "Re-send consent" once she has messaged the number."""
+    send_consent(state["plan_id"])
     return {}
 
 
@@ -278,8 +262,8 @@ def get_discharge_graph() -> CompiledStateGraph:
 _lock = threading.Lock()  # one decision at a time (double clicks, two tabs)
 
 
-def _config(plan_id: int, channel: str | None = None) -> RunnableConfig:
-    return {"configurable": {"thread_id": f"discharge-{plan_id}", "channel": channel}}
+def _config(plan_id: int) -> RunnableConfig:
+    return {"configurable": {"thread_id": f"discharge-{plan_id}"}}
 
 
 def start_reading(plan_id: int) -> None:
@@ -292,10 +276,10 @@ def waiting_for_review(plan_id: int) -> bool:
     return "review" in snapshot.next
 
 
-def decide(plan_id: int, decision: dict[str, Any], channel: str | None = None) -> str:
+def decide(plan_id: int, decision: dict[str, Any]) -> str:
     """Resume the paused graph with the health worker's decision. Returns the outcome."""
     with _lock:
         if not waiting_for_review(plan_id):
             raise ValueError("This plan is not waiting for review.")
-        result = get_discharge_graph().invoke(Command(resume=decision), _config(plan_id, channel))
+        result = get_discharge_graph().invoke(Command(resume=decision), _config(plan_id))
     return str(result.get("outcome"))

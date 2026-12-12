@@ -11,12 +11,16 @@
     POST /dashboard/plans/{id}/retry        read again after a Gemini failure
     POST /dashboard/plans/{id}/approve      validate the edited plan and resume the graph
     POST /dashboard/plans/{id}/reject       discard the plan (photos deleted)
+    POST /dashboard/plans/{id}/consent      send the consent message again (pending / stopped)
+    POST /dashboard/scheduler/run           demo: run reminders as if it were HH:MM today
 
 Phase 7 adds alerts, per-mother pages and the report to this dashboard.
 """
 
 import io
 import re
+from datetime import datetime, time
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -29,9 +33,12 @@ from sqlmodel import Session, col, select
 
 from app.agent.discharge_graph import decide, start_reading
 from app.agent.discharge_graph import reject as reject_node
+from app.agent.context import today_local
+from app.agent.onboarding import consent_status, send_consent
+from app.scheduling import scheduler
 from app.config import get_settings
 from app.audit import audit
-from app.db import get_session
+from app.db import get_engine, get_session
 from app.models import CarePlan, Mother, MotherStatus, PlanStatus
 from app.pipelines.discharge import PlanDraft, errors_by_field
 from app.web.common import templates
@@ -46,6 +53,7 @@ _LIST_FIELDS = ("risk_factors", "instructions", "warning_signs")
 SAMPLE_DIR = Path(__file__).resolve().parents[2] / "data" / "synthetic" / "discharge"
 SAMPLE_FILES = ("shwetha_summary.jpg", "shwetha_prescription.jpg")
 SAMPLE_MOTHER = ("Shwetha (synthetic)", "+910000000003")  # not a real number
+CHANNELS = {"simulator": "Chat simulator", "whatsapp": "WhatsApp"}
 
 
 # ---------------------------------------------------------------- helpers
@@ -149,9 +157,13 @@ def _renumber(keys: dict[str, str], renumbered: dict[str, dict[int, int]]) -> di
 
 def _panel_context(plan: CarePlan, mother: Mother, **extra: Any) -> dict[str, Any]:
     extraction = plan.extraction or {}
+    with Session(get_engine()) as session:
+        consent = consent_status(session, mother.id or 0)
     context = {
         "plan": plan,
         "mother": mother,
+        "consent": consent,
+        "channels": CHANNELS,
         "stage": plan_stage(plan),
         "draft": extraction.get("approved") or extraction.get("draft"),
         "uncertain": extraction.get("uncertain", {}),
@@ -174,8 +186,10 @@ class RegistrationError(Exception):
         self.status = status
 
 
-def register_discharge(session: Session, name: str, number: str, images: list[tuple[bytes, str]]) -> int:
-    """Create (or reuse) the mother as `pending`, save the photos, and add a draft plan."""
+def register_discharge(session: Session, name: str, number: str, images: list[tuple[bytes, str]],
+                       channel: str = "simulator") -> int:
+    """Create (or reuse) the mother as `pending`, save the photos, and add a draft plan.
+    `channel` is where her consent message and reminders go until she writes from elsewhere."""
     mother = session.exec(select(Mother).where(Mother.phone == number)).first()
     if mother is not None:
         plans = session.exec(select(CarePlan).where(CarePlan.mother_id == mother.id)).all()
@@ -187,6 +201,7 @@ def register_discharge(session: Session, name: str, number: str, images: list[tu
         mother.name = name
     else:
         mother = Mother(phone=number, name=name, status=MotherStatus.pending)
+    mother.channel = channel
     session.add(mother)
     session.flush()
     assert mother.id is not None
@@ -213,6 +228,12 @@ def register_discharge(session: Session, name: str, number: str, images: list[tu
 
 @router.get("", response_class=HTMLResponse)
 def home(request: Request, session: Session = Depends(get_session)) -> HTMLResponse:
+    return _home(request, session)
+
+
+def _home(request: Request, session: Session, ran: list[dict[str, Any]] | None = None,
+          ran_at: str | None = None) -> HTMLResponse:
+    """Mothers list; `ran` = results of a demo scheduler run, shown on top."""
     mothers = session.exec(select(Mother).order_by(col(Mother.created_at).desc())).all()
     rows = []
     for mother in mothers:
@@ -222,12 +243,19 @@ def home(request: Request, session: Session = Depends(get_session)) -> HTMLRespo
             .order_by(col(CarePlan.created_at).desc(), col(CarePlan.id).desc())
         ).first()
         rows.append({"mother": mother, "plan": plan, "stage": plan_stage(plan) if plan else None})
-    return templates.TemplateResponse(request, "dashboard/home.html", {"rows": rows})
+    return templates.TemplateResponse(request, "dashboard/home.html", {"rows": rows, "ran": ran, "ran_at": ran_at})
+
+
+def _new_form(request: Request, error: str | None, form: dict[str, str], status: int = 200) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request, "dashboard/new_discharge.html",
+        {"error": error, "form": form, "channels": CHANNELS, "sample": SAMPLE_MOTHER}, status_code=status,
+    )  # fmt: skip
 
 
 @router.get("/discharge/new", response_class=HTMLResponse)
 def new_discharge(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(request, "dashboard/new_discharge.html", {"error": None, "form": {}})
+    return _new_form(request, None, {})
 
 
 @router.post("/discharge")
@@ -236,15 +264,14 @@ async def create_discharge(
     background_tasks: BackgroundTasks,
     name: str = Form(""),
     phone: str = Form(""),
+    channel: str = Form("simulator"),
     photos: list[UploadFile] | None = None,
     session: Session = Depends(get_session),
 ) -> Response:
-    form = {"name": name, "phone": phone}
+    form = {"name": name, "phone": phone, "channel": channel}
 
     def fail(message: str, status: int = 400) -> HTMLResponse:
-        return templates.TemplateResponse(
-            request, "dashboard/new_discharge.html", {"error": message, "form": form}, status_code=status
-        )
+        return _new_form(request, message, form, status)
 
     name = name.strip()
     number = normalise_phone(phone)
@@ -253,13 +280,15 @@ async def create_discharge(
         return fail("Enter the mother's name.")
     if number is None:
         return fail("Enter a 10-digit mobile number, e.g. 98450 12345.")
+    if channel not in CHANNELS:
+        return fail("Choose where to send her messages.")
     if not files:
         return fail("Add at least one photo of the discharge papers.")
     if len(files) > _MAX_PHOTOS:
         return fail(f"At most {_MAX_PHOTOS} photos.")
     try:
         images = [await _read_photo(f) for f in files]
-        plan_id = register_discharge(session, name, number, images)
+        plan_id = register_discharge(session, name, number, images, channel)
     except HTTPException as exc:
         return fail(str(exc.detail), exc.status_code)
     except RegistrationError as exc:
@@ -271,18 +300,27 @@ async def create_discharge(
 
 @router.post("/discharge/sample")
 def create_sample_discharge(
-    request: Request, background_tasks: BackgroundTasks, session: Session = Depends(get_session)
+    request: Request,
+    background_tasks: BackgroundTasks,
+    name: str = Form(""),
+    phone: str = Form(""),
+    channel: str = Form("simulator"),
+    session: Session = Depends(get_session),
 ) -> Response:
-    name, number = SAMPLE_MOTHER
+    """The synthetic papers, optionally for another name/number (e.g. your own phone on WhatsApp)."""
+    form = {"sample_name": name, "sample_phone": phone, "sample_channel": channel}
+    name = name.strip() or SAMPLE_MOTHER[0]
+    number = normalise_phone(phone) if phone.strip() else SAMPLE_MOTHER[1]
+    if number is None:
+        return _new_form(request, "Enter a 10-digit mobile number, e.g. 98450 12345.", form, 400)
+    if channel not in CHANNELS:
+        return _new_form(request, "Choose where to send her messages.", form, 400)
     images = [((SAMPLE_DIR / f).read_bytes(), ".jpg") for f in SAMPLE_FILES]
     try:
-        plan_id = register_discharge(session, name, number, images)
+        plan_id = register_discharge(session, name, number, images, channel)
     except RegistrationError as exc:
-        return templates.TemplateResponse(
-            request, "dashboard/new_discharge.html",
-            {"error": f"{exc} To run the sample again: python -m data.synthetic.seed --reset",
-             "form": {}}, status_code=exc.status,
-        )  # fmt: skip
+        return _new_form(request, f"{exc} To run the sample again: python -m data.synthetic.seed --reset",
+                         form, exc.status)  # fmt: skip
     background_tasks.add_task(start_reading, plan_id)
     return RedirectResponse(f"/dashboard/plans/{plan_id}", status_code=303)
 
@@ -373,3 +411,28 @@ def reject(
     else:
         decide(plan_id, {"action": "reject", "verified_by": verified_by, "reason": reason})
     return Response(status_code=204, headers={"HX-Redirect": f"/dashboard/plans/{plan_id}"})
+
+
+@router.post("/plans/{plan_id}/consent")
+def resend_consent(plan_id: int, session: Session = Depends(get_session)) -> Response:
+    """Send the consent message again, e.g. after she messaged the WhatsApp number
+    (24-hour window), or after STOP when she wants to restart (fresh consent)."""
+    plan, mother = _plan_or_404(session, plan_id)
+    if plan.status != PlanStatus.verified:
+        raise HTTPException(409, "Only a verified plan can be sent.")
+    if mother.status not in (MotherStatus.pending, MotherStatus.stopped):
+        raise HTTPException(409, f"{mother.name} is already {MotherStatus(mother.status).value}.")
+    send_consent(plan_id)
+    return Response(status_code=204, headers={"HX-Redirect": f"/dashboard/plans/{plan_id}"})
+
+
+@router.post("/scheduler/run", response_class=HTMLResponse)
+def run_scheduler(request: Request, at: str = Form(""), session: Session = Depends(get_session)) -> HTMLResponse:
+    """Demo: send whatever reminders / check-ins would go out at HH:MM today. The same
+    rules apply (daily limit, each slot once, 24-hour window)."""
+    try:
+        when = time.fromisoformat(at)
+    except ValueError:
+        raise HTTPException(400, "Use HH:MM, e.g. 08:00") from None
+    now = datetime.combine(today_local(), when, ZoneInfo(get_settings().timezone))
+    return _home(request, session, scheduler.tick(now), at)
