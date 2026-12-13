@@ -1,5 +1,5 @@
-"""Database tables (SQLModel). Every table in the scope is created from Phase 1,
-so later phases need no migrations.
+"""Database tables (SQLModel). Every table is created at start-up, so there are no
+migrations.
 
 Conventions:
 - Event timestamps (`created_at`, `given_at`, ...) are timezone-aware UTC. SQLModel

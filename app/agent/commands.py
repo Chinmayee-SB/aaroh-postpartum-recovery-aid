@@ -3,7 +3,7 @@
 Status rules:
 - PAUSE:  active -> paused
 - RESUME: paused -> active only. It does not undo STOP.
-- STOP:   any -> stopped. Only a fresh consent (Phase 6 onboarding) restarts.
+- STOP:   any -> stopped. Only a fresh consent (onboarding) restarts.
 - REPORT: her one-page PDF (every category: it is her own copy).
 - SHARE:  asks which parts her doctor may see, then sends a PDF with only those
           (app/reports/sharing.py).

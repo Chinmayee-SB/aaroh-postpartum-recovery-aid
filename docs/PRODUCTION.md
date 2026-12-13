@@ -18,7 +18,7 @@ needs a class with `name` and `transcribe(wav, language) -> str` (the
 | AI4Bharat open models (e.g. IndicConformer) | Open-source Indian-language ASR; can run on our own server, so audio never leaves it | Needs a GPU server and our own hosting |
 
 Before choosing, measure word error rate on the same scripted Kannada clips
-(Phase 8), and keep Gemini as a backup behind the same interface.
+(see `eval/`), and keep Gemini as a backup behind the same interface.
 
 ## WhatsApp
 

@@ -2,7 +2,7 @@
 
 Three ready-made cases to upload on **New discharge** in the dashboard. Every page is invented and
 watermarked "SYNTHETIC – NOT A REAL PATIENT". They are copies of eval cases 08, 17 and 04
-(`../cases/`), which Gemini read correctly in the Phase 8 eval.
+(`../cases/`), which Gemini read correctly in the eval.
 
 Upload **both photos** of a case together (summary + prescription). Use a synthetic number,
 not a real phone, unless you want her messages on WhatsApp.

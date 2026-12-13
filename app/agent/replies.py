@@ -93,7 +93,7 @@ CONSENT_VERSION = "v2"  # v2 (Dec 13): says her health worker sees what she tell
 
 def consent_request(name: str, hospital: str | None) -> str:
     """First message after a health worker approves her plan (wording CONSENT_VERSION).
-    Phase 6 handles her YES / NO reply. Kannada pending review by a fluent reader."""
+    Onboarding handles her YES / NO reply. Kannada pending review by a fluent reader."""
     where_kn = f"{hospital} ನಿಂದ " if hospital else ""
     where_en = f" from {hospital}" if hospital else ""
     return bilingual(
@@ -151,7 +151,7 @@ POLICY_FALLBACK = bilingual(
 )
 
 
-# ---------------------------------------------------------------- safety (Phase 5)
+# ---------------------------------------------------------------- safety
 # Fixed texts chosen by app/safety rules, never written by the model.
 # They name the symptom she reported, never a diagnosis.
 
@@ -221,7 +221,7 @@ def contact_alert(mother_name: str, labels_kn: list[str], labels_en: list[str], 
     )
 
 
-# ---------------------------------------------------------------- onboarding (Phase 6)
+# ---------------------------------------------------------------- onboarding
 
 ASK_REMINDER_TIMES = bilingual(
     "ಧನ್ಯವಾದ! ಔಷಧಿ ಜ್ಞಾಪನೆಗಳು ಯಾವಾಗ ಬೇಕು?\n1 – ಬೆಳಿಗ್ಗೆ 7 ಮತ್ತು ಸಂಜೆ 7\n2 – ಬೆಳಿಗ್ಗೆ 8 ಮತ್ತು ರಾತ್ರಿ 8\n3 – ಬೆಳಿಗ್ಗೆ 9 ಮತ್ತು ರಾತ್ರಿ 9\n"
@@ -281,7 +281,7 @@ CHECKIN_NOT_GOOD = bilingual(
 )
 
 
-# ---------------------------------------------------------------- report and sharing (Phase 7)
+# ---------------------------------------------------------------- report and sharing
 
 REPORT_READY = bilingual(
     "ನಿಮ್ಮ ಆರೋಗ್ಯ ಸಾರಾಂಶ (PDF) ಇಲ್ಲಿದೆ. ನಿಮ್ಮ ವೈದ್ಯರು ಏನು ನೋಡಬಹುದು ಎಂದು ಆರಿಸಲು SHARE ಎಂದು ಕಳುಹಿಸಿ.",

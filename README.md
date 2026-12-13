@@ -19,10 +19,10 @@ Built solo for **InnovateHER: Girls Who Code** (Women's Health & Wellness track)
 
 | For | What Aaroh does |
 |---|---|
-| **Health worker (nurse or ASHA)** | Photographs the discharge summary and prescription. Gemini drafts the plan: delivery, medicines with times, check-ups, warning signs. She checks it beside the photos, with unsure fields highlighted, and approves it. **Nothing unverified ever reaches the mother.** Her dashboard shows alerts, call requests and each mother's timeline. |
+| **Health worker (nurse or ASHA)** | Photographs the discharge summary and prescription. Gemini drafts the plan: delivery, medicines with times, check-ups, warning signs. She checks it beside the photos, with unsure fields highlighted, and approves it. **Nothing unverified ever reaches the mother.** Her dashboard shows alerts, call requests and each mother's timeline. An emergency or urgent alert that nobody has opened moves to the top in red after 10 or 30 minutes, and she can message the mother straight from the alert. |
 | **Mother** | Consents on WhatsApp, then gets her plan in Kannada (with English underneath), medicine reminders grouped morning and evening, and optional check-ins at a time she picks. She can ask "which tablet at night?" or send a Kannada voice note at any time. She has simple commands: `HELP`, `PAUSE`, `RESUME`, `STOP`, `REPORT`, `SHARE`. |
 | **When something is wrong** | Danger signs get a fixed safety reply at once ("go to the hospital now, call 108"). Alerts go to the health worker and to contacts **she** chose. Unclear messages get one clarifying question. Low mood gets the Tele-MANAS 14416 helpline, an offer of a call ("send 1"), a calm Kannada voice note with two slow breaths, and one small step a day for five days. |
-| **Doctor** | `REPORT` sends her a one-page PDF covering medicines, symptoms, mood, check-ups and her questions for the doctor. `SHARE` lets her pick parts by number. She gets a PDF with **only those parts** to forward to her doctor herself. |
+| **Doctor** | `REPORT` sends her a one-page PDF covering medicines, symptoms, mood, check-ups and her questions for the doctor. `SHARE` lets her pick parts by number. She gets a PDF with **only those parts** to forward to her doctor herself. The evening before a check-up she is reminded to take it along; the morning after, she is asked if she went. A missed visit alerts her health worker and is highlighted in red in every report. |
 
 At most 3 messages a day are started by the service (safety replies don't count). Check-ins drop to every two days after 5 "good" replies in a row.
 
@@ -30,7 +30,7 @@ At most 3 messages a day are started by the service (safety replies don't count)
 
 | Verify the plan | Chat (simulator) | Danger sign | Report |
 |---|---|---|---|
-| ![Health worker checks the plan beside the photos](docs/screenshots/1_verify.png) | ![Mother's chat in Kannada](docs/screenshots/2_chat.png) | ![Fixed safety reply and alert](docs/screenshots/3_safety.png) | ![One-page PDF report](docs/screenshots/4_report.png) |
+| ![Health worker checks the plan beside the photos, with unsure fields highlighted](docs/screenshots/1_verify.png) | ![A Kannada voice note answered from her verified plan](docs/screenshots/2_chat.png) | ![Dashboard: an emergency alert and an overdue urgent alert](docs/screenshots/3_safety.png) | ![Her one-page report with Kannada headings](docs/screenshots/4_report.png) |
 
 Demo video: *link on the Devpost page*.
 
@@ -65,7 +65,7 @@ flowchart LR
 
 ## Evaluation
 
-Full results, method and limits: [`eval/results.md`](eval/results.md). Everything is synthetic and small, so read the counts, not just the percentages.
+Full results, method and limits: [`eval/results.md`](eval/results.md) (also shown in the app under **How we tested**). Everything is synthetic and small, so read the counts, not just the percentages.
 
 | What | Result |
 |---|---|
@@ -76,7 +76,7 @@ Full results, method and limits: [`eval/results.md`](eval/results.md). Everythin
 
 The first eval run found two false baby alarms, an unflagged missing hospital name and gaps in the keyword backup. All were fixed, and both runs are reported. The fixes were tuned on the same clips, so a fresh set of real voices is the fair test.
 
-`pytest -q` runs 261 tests covering safety rules, negation, commands, the daily message limit, sharing permissions and more. The tests never call Gemini or WhatsApp.
+`pytest -q` runs 280 tests covering safety rules, negation, commands, the daily message limit, sharing permissions and more. The tests never call Gemini or WhatsApp.
 
 ## Run it
 
@@ -92,7 +92,7 @@ uvicorn app.main:app --port 8000
 
 Open http://localhost:8000:
 
-1. **Dashboard → + New discharge → Use these sample papers.** Gemini reads the synthetic papers. Check the plan beside the photos and approve it.
+1. **Dashboard → New discharge → Use these sample papers** (or upload a pair from [`data/synthetic/discharge/demo/`](data/synthetic/discharge/demo/)). Gemini reads the synthetic papers. Check the plan beside the photos and approve it.
 2. **Simulator** (`/simulator`): reply `YES` to consent and set her preferences. Then try:
    - "ರಾತ್ರಿ ಯಾವ ಮಾತ್ರೆ?" (which tablet at night?)
    - "ತುಂಬಾ ರಕ್ತಸ್ರಾವ ಆಗ್ತಿದೆ" (heavy bleeding)
@@ -101,7 +101,7 @@ Open http://localhost:8000:
    - `REPORT` and `SHARE`
 3. **Dashboard → Demo: run reminders now** shows the scheduled messages for any time of day.
 
-A synthetic mother, Lakshmi, with a verified plan, is created on first start. Reset with `python -m data.synthetic.seed --reset`.
+A synthetic mother, Lakshmi, with a verified plan, is created on first start. Reset with `python -m data.synthetic.seed --reset`. Add `--demo` for two more mothers with a week of history (resolved alerts with outcomes, a call request, a missed check-up, an overdue alert, report copies), built by the app's own code with no Gemini calls.
 
 Optional extras:
 - **WhatsApp:** add the `META_*` values to `.env` and run `cloudflared tunnel --url http://localhost:8000`. Then set `<tunnel URL>/webhooks/whatsapp` as the webhook in your Meta app.
@@ -135,8 +135,8 @@ Optional extras:
 ```
 app/          FastAPI app: agent/ (graphs, tools), pipelines/ (speech, extraction, papers),
               safety/ (rules, keywords), scheduling/, reports/, support/ (low mood), web/
-data/synthetic/   discharge papers + expected plans, voice clip scripts, demo seed
+data/synthetic/   discharge papers + expected plans, demo papers, voice clip scripts, demo seed
 eval/         evaluation code, cached Gemini answers, results.md
 tests/        pytest suite
-docs/         SCOPE.md (scope and phases), PRODUCTION.md, CLAUDE.md (project rules)
+docs/         PRODUCTION.md (what changes for production), screenshots/
 ```

@@ -8,7 +8,7 @@ a "SYNTHETIC" watermark so it can never pass for a real record.
 Writes, next to this file:
     shwetha_summary.jpg       printed discharge summary
     shwetha_prescription.jpg  handwritten-style prescription
-    shwetha_expected.json     the plan a careful nurse would approve (for tests / Phase 8 eval)
+    shwetha_expected.json     the plan a careful nurse would approve (for tests and the eval)
 
 The page renderers are reused by `cases.py`, which draws the 19 other eval cases.
 """

@@ -1,4 +1,4 @@
-# Aaroh evaluation (Phase 8)
+# Aaroh evaluation
 
 Run on 13 December 2026, 12:13 IST with synthetic data only. Rules: Based on published WHO and Indian health ministry postpartum danger signs, pending clinician review.
 

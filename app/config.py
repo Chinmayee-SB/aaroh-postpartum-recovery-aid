@@ -1,6 +1,6 @@
 """App settings, loaded from `.env` with pydantic-settings.
 
-Every API key is optional so the app starts without them (Phase 1 needs none).
+Every API key is optional so the app starts without them.
 Never log or print these values.
 """
 

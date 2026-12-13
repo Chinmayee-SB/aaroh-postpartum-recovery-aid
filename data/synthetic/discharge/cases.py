@@ -1,4 +1,4 @@
-"""19 more synthetic discharge cases for the Phase 8 eval (Shwetha is case 01).
+"""19 more synthetic discharge cases for the eval (Shwetha is case 01).
 
 SYNTHETIC DATA ONLY: invented mothers, hospitals and doctors; every page carries a
 "SYNTHETIC" watermark (see make_papers.py).

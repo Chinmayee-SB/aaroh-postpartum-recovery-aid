@@ -1,4 +1,4 @@
-"""Phase 7: the one-page report, REPORT, SHARE (her doctor's copy holds only the parts
+"""The one-page report, REPORT, SHARE (her doctor's copy holds only the parts
 she picked) and the dashboard. WhatsApp is faked; no test reaches Meta or Gemini."""
 
 import re

@@ -1,4 +1,4 @@
-"""Scoring for the Phase 8 eval. Pure functions: no model, no database (tested in
+"""Scoring for the eval. Pure functions: no model, no database (tested in
 tests/test_eval.py)."""
 
 import math

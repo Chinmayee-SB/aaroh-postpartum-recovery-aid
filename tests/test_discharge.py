@@ -271,7 +271,7 @@ def test_approve_creates_plan_deletes_photos_and_asks_consent(
     assert plan.verified_by == "S. Kavya, staff nurse (synthetic)" and plan.verified_at
     assert plan.source_photos == [] and not any(p.exists() for p in photos)
     assert (mother.delivery_date, mother.delivery_type) == (date(2026, 12, 9), DeliveryType.vaginal)
-    assert mother.status == MotherStatus.pending  # active only after she says YES (Phase 6)
+    assert mother.status == MotherStatus.pending  # active only after she says YES
 
     meds = session.exec(select(Medication).where(Medication.care_plan_id == plan.id).order_by(col(Medication.id))).all()
     assert [(m.name, m.times, m.end_date) for m in meds] == [

@@ -1,4 +1,4 @@
-"""Phase 6: onboarding, check-ins and the reminder scheduler. WhatsApp sends are
+"""Onboarding, check-ins and the reminder scheduler. WhatsApp sends are
 faked (the `whatsapp` fixture), so no test can reach Meta."""
 
 from datetime import date, datetime, time, timedelta

@@ -1,4 +1,4 @@
-"""Phase 8: the eval's scoring, and the synthetic data it runs on. No Gemini."""
+"""The eval's scoring, and the synthetic data it runs on. No Gemini."""
 
 import json
 

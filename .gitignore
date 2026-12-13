@@ -24,11 +24,13 @@ data/synthetic/voice/mine/
 .DS_Store
 .vscode/
 
-# Personal working notes, kept locally and never published:
-# hand-off notes, the recording script, the Devpost draft
+# Local working files, never published: planning notes, assistant instructions,
+# the recording script, the Devpost draft, the demo video and its editing tool
+CLAUDE.md
+docs/CLAUDE.md
+docs/SCOPE.md
 docs/HANDOFF.md
 docs/DEMO.md
 docs/DEVPOST.md
-
-# Demo video recordings and edits (hundreds of MB; upload to YouTube instead)
 submission/
+tools/

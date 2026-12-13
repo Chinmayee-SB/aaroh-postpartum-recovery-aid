@@ -1,4 +1,4 @@
-"""Phase 8 eval: discharge-paper reading, Kannada speech-to-text, and danger signs.
+"""Eval: discharge-paper reading, Kannada speech-to-text, and danger signs.
 
     python -m eval.run                  # everything, then eval/results.md
     python -m eval.run --only voice     # or: --only papers
@@ -357,7 +357,7 @@ LIMITS = """## Limits (read before quoting any number)
 
 def write_markdown(results: dict[str, Any]) -> None:
     lines = [
-        "# Aaroh evaluation (Phase 8)",
+        "# Aaroh evaluation",
         "",
         f"Run on {results['run_at']} with synthetic data only. Rules: {rulebook().label}",
         "",

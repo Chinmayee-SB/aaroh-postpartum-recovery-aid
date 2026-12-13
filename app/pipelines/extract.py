@@ -2,7 +2,7 @@
 
 Gemini only DESCRIBES what she said ({symptom, subject, negated, severity,
 confidence, quote}). It never decides an alert level; fixed rules in
-app/safety/ do that (Phase 5). Code, not the agent, saves these to her timeline.
+app/safety/ do that. Code, not the agent, saves these to her timeline.
 """
 
 import logging

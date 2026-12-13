@@ -213,7 +213,7 @@ def _alerts(session: Session) -> list[Alert]:
 def test_kannada_heavy_bleeding_is_an_emergency(
     client: TestClient, session: Session, fake_llm: FakeChatModel
 ) -> None:
-    """Phase 5 done-when, part 1."""
+    """End to end, part 1."""
     fake_llm.extraction = [extracted("heavy_bleeding", severity="severe", quote="ತುಂಬಾ ರಕ್ತಸ್ರಾವ ಆಗ್ತಿದೆ",
                                      symptom="heavy bleeding")]  # fmt: skip
     _send(client, "ಬೆಳಿಗ್ಗೆಯಿಂದ ತುಂಬಾ ರಕ್ತಸ್ರಾವ ಆಗ್ತಿದೆ")
@@ -232,7 +232,7 @@ def test_kannada_heavy_bleeding_is_an_emergency(
 
 
 def test_no_fever_triggers_nothing(client: TestClient, session: Session, fake_llm: FakeChatModel) -> None:
-    """Phase 5 done-when, part 2."""
+    """End to end, part 2."""
     fake_llm.extraction = [extracted("fever", negated=True, quote="jvara illa")]
     fake_llm.agent_responses = [AIMessage(content="ಸರಿ.\n\nOK, good to hear.")]
     _send(client, "jvara illa")

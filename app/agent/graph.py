@@ -165,7 +165,7 @@ def extract(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
         log.info("extract: %d observation(s) in %.1fs", len(found), time.monotonic() - started)
     except LLMUnavailable:
         log.warning("extract: failed after %.1fs", time.monotonic() - started)
-        # Phase 5: the keyword backup turns a failed extraction into UNCLEAR, never "nothing".
+        # The keyword backup turns a failed extraction into UNCLEAR, never "nothing".
         return {"observations": [], "extraction_failed": True}
     with Session(get_engine()) as session:
         rows = save_observations(

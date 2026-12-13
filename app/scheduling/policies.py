@@ -1,6 +1,6 @@
 """What the scheduler sends, and when. Pure functions: no database, no clock.
 
-Messaging policy (docs/CLAUDE.md):
+Messaging policy:
 - At most `max_daily_messages` (3) service-started messages a day; safety excluded.
 - Medicine reminders are grouped: a morning message (doses before 5 PM) and an
   evening message (doses from 5 PM), at her chosen reminder times. Visit reminders
