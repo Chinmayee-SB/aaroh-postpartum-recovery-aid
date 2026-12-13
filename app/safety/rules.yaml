@@ -14,6 +14,10 @@
 #   urgent     fixed reply "see a doctor / ASHA today", alert to her chosen contacts and the health worker
 #   unclear    one clarifying question; asked twice without an answer -> urgent
 #   monitor    logged to her timeline; the agent answers as usual
+#              `flag: true` also puts it on the health worker's dashboard (no one else is told)
+#              `extra` adds a fixed line (e.g. a helpline) under whatever reply she gets
+# `support: mood` (any level but emergency): offer a call, a calm voice note, and one small
+#              step a day for a few days (app/support/mood.py)
 #
 # Baby symptoms: baby danger-sign rules are v2. Anything with subject "baby" gets a
 # fixed "contact your clinic or ASHA" reply and a flag for the health worker.
@@ -43,7 +47,7 @@ codes:
   face_hand_swelling: {en: "Swelling of face or hands", kn: "ಮುಖ / ಕೈ ಊತ", hint: "puffy face, swollen hands"}
   breast_problem:     {en: "Breast pain or redness", kn: "ಸ್ತನ ನೋವು / ಕೆಂಪು", hint: "painful, red, hard breast"}
   urine_problem:      {en: "Problem passing urine", kn: "ಮೂತ್ರದ ತೊಂದರೆ", hint: "burning, cannot pass urine, leaking"}
-  low_mood:           {en: "Feeling very low", kn: "ಮನಸ್ಸು ತುಂಬಾ ಕುಗ್ಗಿರುವುದು", hint: "sad, crying, hopeless, anxious, not coping"}
+  low_mood:           {en: "Feeling very low", kn: "ಮನಸ್ಸು ತುಂಬಾ ಕುಗ್ಗಿರುವುದು", hint: "sad, crying, hopeless, anxious, not coping, feeling alone, no one helps or listens to her"}
   tiredness:          {en: "Tiredness", kn: "ಸುಸ್ತು", hint: "tired, weak, no energy"}
   poor_sleep:         {en: "Poor sleep", kn: "ನಿದ್ರೆಯ ತೊಂದರೆ", hint: "cannot sleep"}
   constipation:       {en: "Constipation", kn: "ಮಲಬದ್ಧತೆ", hint: "constipation, hard stools"}
@@ -79,8 +83,8 @@ rules:
   - {id: M-BREAST,        codes: [breast_problem],                         level: monitor}
   - {id: M-URINE-SEVERE,  codes: [urine_problem], severity: [severe],      level: urgent}
   - {id: M-URINE,         codes: [urine_problem],                          level: monitor}
-  - {id: M-MOOD-SEVERE,   codes: [low_mood], severity: [severe],           level: urgent, extra: mental_health}
-  - {id: M-MOOD,          codes: [low_mood],                               level: monitor}
+  - {id: M-MOOD-SEVERE,   codes: [low_mood], severity: [severe],           level: urgent, extra: mental_health, support: mood}
+  - {id: M-MOOD,          codes: [low_mood],                               level: monitor, extra: mental_health, flag: true, support: mood}
   - {id: M-ROUTINE,       codes: [tiredness, poor_sleep, constipation, feeding_difficulty, other], level: monitor}
 
 # One clarifying question per topic (asked when a rule says `ask`, or when a keyword

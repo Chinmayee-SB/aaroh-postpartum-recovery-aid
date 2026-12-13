@@ -305,3 +305,55 @@ def share_ready(names_kn: list[str], names_en: list[str]) -> str:
 
 
 SHARE_CANCELLED = bilingual("ಸರಿ, ಏನನ್ನೂ ಹಂಚಿಕೊಂಡಿಲ್ಲ.", "OK, nothing was shared.")
+
+
+# ---------------------------------------------------------------- support when she feels low (app/support/mood.py)
+
+CALL_OFFER = bilingual(
+    "ಯಾರ ಜೊತೆಯಾದರೂ ಮಾತನಾಡಬೇಕೆ? 1 ಎಂದು ಕಳುಹಿಸಿ, ಆರೋಗ್ಯ ಕಾರ್ಯಕರ್ತೆ ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತಾರೆ.",
+    "Would you like to talk to someone? Send 1 and a health worker will call you.",
+)
+
+CALL_REQUESTED = bilingual(
+    "ಸರಿ. ಆರೋಗ್ಯ ಕಾರ್ಯಕರ್ತೆ ಶೀಘ್ರದಲ್ಲೇ ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತಾರೆ. ಅಲ್ಲಿಯವರೆಗೆ ಮಾತನಾಡಬೇಕು ಅನ್ನಿಸಿದರೆ, "
+    "Tele-MANAS 14416 ಗೆ ಉಚಿತವಾಗಿ ಕರೆ ಮಾಡಿ.",
+    "OK. A health worker will call you soon. Until then, if you want to talk, call Tele-MANAS 14416 for free.",
+)
+
+CALM_VOICE_INTRO = bilingual(
+    "🎧 ನಿಮಗಾಗಿ ಒಂದು ಚಿಕ್ಕ ಧ್ವನಿ ಸಂದೇಶ: ಒಂದು ನಿಮಿಷ ನಿಧಾನವಾಗಿ ಉಸಿರಾಡೋಣ.",
+    "🎧 A short voice note for you: one minute of slow breathing together.",
+)
+
+# What the calm voice note says (app/support/make_voice.py speaks it). [[slnc N]] = N ms of silence.
+CALM_VOICE_SCRIPT = (
+    "ನಮಸ್ಕಾರ. ಹೆರಿಗೆಯ ನಂತರ ಅನೇಕ ತಾಯಂದಿರಿಗೆ ಹೀಗೆ ಅನ್ನಿಸುತ್ತದೆ. ಇದು ನಿಮ್ಮ ತಪ್ಪಲ್ಲ. ಇದು ಸರಿಹೋಗುತ್ತದೆ. "
+    "ನೀವು ಒಬ್ಬರೇ ಇಲ್ಲ. [[slnc 800]] ಈಗ ನನ್ನ ಜೊತೆ ನಿಧಾನವಾಗಿ ಉಸಿರಾಡಿ. [[slnc 600]] "
+    "ಮೂಗಿನಿಂದ ಉಸಿರು ಒಳಗೆ ತೆಗೆದುಕೊಳ್ಳಿ. ಒಂದು, ಎರಡು, ಮೂರು, ನಾಲ್ಕು. [[slnc 500]] "
+    "ಈಗ ಬಾಯಿಂದ ನಿಧಾನವಾಗಿ ಬಿಡಿ. ಒಂದು, ಎರಡು, ಮೂರು, ನಾಲ್ಕು, ಐದು, ಆರು. [[slnc 1000]] "
+    "ಇನ್ನೊಮ್ಮೆ. ಉಸಿರು ಒಳಗೆ. ಒಂದು, ಎರಡು, ಮೂರು, ನಾಲ್ಕು. [[slnc 500]] "
+    "ನಿಧಾನವಾಗಿ ಬಿಡಿ. ಒಂದು, ಎರಡು, ಮೂರು, ನಾಲ್ಕು, ಐದು, ಆರು. [[slnc 1000]] "
+    "ಚೆನ್ನಾಗಿದೆ. ನೀವು ನಿಮ್ಮ ಮಗುವಿಗಾಗಿ ತುಂಬಾ ಮಾಡುತ್ತಿದ್ದೀರಿ. ನಿಮ್ಮನ್ನೂ ನೋಡಿಕೊಳ್ಳಿ. "
+    "ಮಾತನಾಡಬೇಕು ಅನ್ನಿಸಿದರೆ, Tele-MANAS ಒಂದು ನಾಲ್ಕು ನಾಲ್ಕು ಒಂದು ಆರು ಗೆ ಕರೆ ಮಾಡಿ."
+)
+
+# One small step a day for a few days after she says she feels low. Simple, free, no reading needed.
+SUPPORT_TIPS = [
+    ("ಇಂದು ಮಗುವಿನ ಜೊತೆ 10 ನಿಮಿಷ ಬೆಳಗಿನ ಬಿಸಿಲಲ್ಲಿ ಕುಳಿತುಕೊಳ್ಳಿ.",
+     "Today, sit in the morning sun with your baby for 10 minutes."),
+    ("ಮಗು ಮಲಗಿದಾಗ ನೀವೂ ಸ್ವಲ್ಪ ಮಲಗಿ. ಮನೆಕೆಲಸ ಕಾಯಬಹುದು.",
+     "When the baby sleeps, you sleep a little too. Housework can wait."),
+    ("ಮನೆಯಲ್ಲಿ ಒಬ್ಬರಿಗೆ ಒಂದು ಕೆಲಸಕ್ಕೆ ಸಹಾಯ ಕೇಳಿ. ಉದಾ: ಮಗುವನ್ನು ಒಂದು ಗಂಟೆ ನೋಡಿಕೊಳ್ಳಲು.",
+     "Ask one person at home to help with one thing, like holding the baby for an hour."),
+    ("ಇಂದು ಮಗುವಿಗೆ ಒಂದು ಜೋಗುಳ ಹಾಡಿ. ಅದು ನಿಮಗೂ ಮಗುವಿಗೂ ಸಮಾಧಾನ ಕೊಡುತ್ತದೆ.",
+     "Sing a lullaby to your baby today. It calms both of you."),
+    ("ಬಿಸಿಯಾದ ಊಟ ಮಾಡಿ, ಸಾಕಷ್ಟು ನೀರು ಕುಡಿಯಿರಿ. ನಿಮ್ಮನ್ನು ನೋಡಿಕೊಳ್ಳುವುದೂ ಮಗುವನ್ನು ನೋಡಿಕೊಳ್ಳುವುದೇ.",
+     "Eat a warm meal and drink enough water. Caring for yourself is caring for your baby."),
+]  # fmt: skip
+
+
+def support_tip(kn: str, en: str) -> str:
+    return bilingual(
+        f"🌱 ಇಂದಿನ ಒಂದು ಸಣ್ಣ ಹೆಜ್ಜೆ:\n{kn}\nಹೇಗಿದ್ದೀರಿ ಅಂತ ಯಾವಾಗ ಬೇಕಾದರೂ ಬರೆಯಿರಿ.",
+        f"🌱 One small step for today:\n{en}\nWrite to me any time to tell me how you are.",
+    )

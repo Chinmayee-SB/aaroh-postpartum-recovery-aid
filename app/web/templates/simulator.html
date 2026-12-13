@@ -195,6 +195,15 @@
     thread.addEventListener("scroll", () => {
       stick = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 40;
     });
+    // The thread is fetched every second. Redraw it only when it changed, and never while a
+    // voice note is playing: a redraw replaces the player and stops the sound.
+    let lastThread = null;
+    document.body.addEventListener("htmx:beforeSwap", (e) => {
+      if (e.detail.target !== thread) return;
+      const playing = [...thread.querySelectorAll("audio")].some((a) => !a.paused && !a.ended);
+      if (playing || e.detail.serverResponse === lastThread) { e.detail.shouldSwap = false; return; }
+      lastThread = e.detail.serverResponse;
+    });
     document.body.addEventListener("htmx:afterSwap", (e) => {
       if (e.detail.target === thread && stick) thread.scrollTop = thread.scrollHeight;
     });

@@ -1,0 +1,23 @@
+{
+ "result": [
+  {
+   "symptom": "dizziness",
+   "code": "other",
+   "subject": "mother",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ತಲೆ ಸುತ್ತಿ"
+  },
+  {
+   "symptom": "unconscious",
+   "code": "unconscious",
+   "subject": "mother",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಪ್ರಜ್ಞೆ ತಪ್ಪಿ ಬಿದ್ದೆ"
+  }
+ ],
+ "at": "2026-12-13T00:49:45"
+}

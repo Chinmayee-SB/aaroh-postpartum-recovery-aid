@@ -1,0 +1,42 @@
+{
+  "mother": {
+    "name": "Shruthi (synthetic)"
+  },
+  "delivery": {
+    "date": "2026-12-02",
+    "type": "vaginal",
+    "discharge_date": "2026-12-04",
+    "hospital": "Synthetic Community Health Centre, Maddur",
+    "baby_birth_weight_g": 3500
+  },
+  "risk_factors": [],
+  "medications": [
+    {
+      "name": "Ferrous sulphate + Folic acid",
+      "times": [
+        "20:00"
+      ],
+      "end_date": "2027-03-13"
+    },
+    {
+      "name": "Calcium 500 mg + Vitamin D3",
+      "times": [
+        "08:00",
+        "14:00"
+      ],
+      "end_date": "2027-03-03"
+    },
+    {
+      "name": "Paracetamol 650 mg",
+      "times": [],
+      "end_date": null
+    }
+  ],
+  "appointments": [
+    {
+      "title": "6-week postnatal check-up",
+      "date": "2027-01-13",
+      "time": "09:30"
+    }
+  ]
+}

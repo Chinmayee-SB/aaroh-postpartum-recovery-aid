@@ -1,0 +1,5594 @@
+{
+ "papers": {
+  "model": "gemini-3.1-flash-lite",
+  "fallback": "gemini-3.5-flash",
+  "cases": [
+   {
+    "id": "01_shwetha",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 6.5,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-12-09",
+      "got": "2026-12-09",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "vaginal",
+      "got": "vaginal",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-12-11",
+      "got": "2026-12-11",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 3100,
+      "got": 3100,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic District Hospital, Tumakuru",
+      "got": "SYNTHETIC DISTRICT HOSPITAL, TUMAKURU",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "labetalol.found",
+      "expected": "Labetalol 100 mg",
+      "got": "Labetalol 100 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "labetalol.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "labetalol.end_date",
+      "expected": "2026-12-24",
+      "got": "2026-12-24",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "20:00"
+      ],
+      "got": [
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-10",
+      "got": "2027-03-10",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg",
+      "got": "Calcium 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "14:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-03-10",
+      "got": "2027-03-10",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 500 mg",
+      "got": "Paracetamol 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "cefalexin.found",
+      "expected": "Cefalexin 500 mg",
+      "got": "Cefalexin 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "cefalexin.times",
+      "expected": [
+       "08:00",
+       "14:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "cefalexin.end_date",
+      "expected": "2026-12-15",
+      "got": "2026-12-15",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-12-18",
+      "got": "2026-12-18",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2027-01-20",
+      "got": "2027-01-20",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "10:00",
+      "got": "10:00",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "02_kavya",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 8.3,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-11-21",
+      "got": "2026-11-21",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "vaginal",
+      "got": "vaginal",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-11-23",
+      "got": "2026-11-23",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 3050,
+      "got": 3050,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic Taluk Hospital, Kunigal",
+      "got": null,
+      "ok": false,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "nifedipine.found",
+      "expected": "Nifedipine 10 mg",
+      "got": "Nifedipine 10 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "nifedipine.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "nifedipine.end_date",
+      "expected": "2026-11-29",
+      "got": "2026-11-29",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-02",
+      "got": "2027-03-02",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-01-03",
+      "got": "2027-01-03",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 500 mg",
+      "got": "Paracetamol 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "lactulose.found",
+      "expected": "Lactulose 15 ml",
+      "got": "Lactulose 15 ml",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "lactulose.times",
+      "expected": [
+       "20:00"
+      ],
+      "got": [
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "lactulose.end_date",
+      "expected": "2026-11-29",
+      "got": "2026-11-29",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-11-30",
+      "got": "2026-11-30",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2026-11-28",
+      "got": "2026-11-28",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "09:00",
+      "got": "09:00",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment3.date",
+      "expected": "2027-01-02",
+      "got": "2027-01-02",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment3.time",
+      "expected": "10:00",
+      "got": "10:00",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "03_divya",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 8.1,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-11-27",
+      "got": "2026-11-27",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "c_section",
+      "got": "c_section",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-12-01",
+      "got": "2026-12-01",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 3100,
+      "got": 3100,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic District Hospital, Mandya",
+      "got": "Synthetic District Hospital, Mandya",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "cefixime.found",
+      "expected": "Cefixime 200 mg",
+      "got": "Cefixime 200 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "cefixime.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "cefixime.end_date",
+      "expected": "2026-12-05",
+      "got": "2026-12-05",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "pantoprazole.found",
+      "expected": "Pantoprazole 40 mg",
+      "got": "Pantoprazole 40 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "pantoprazole.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "pantoprazole.end_date",
+      "expected": "2026-12-07",
+      "got": "2026-12-07",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-10",
+      "got": "2027-03-10",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-01-11",
+      "got": "2027-01-11",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 650 mg",
+      "got": "Paracetamol 650 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-12-08",
+      "got": "2026-12-08",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2027-01-08",
+      "got": "2027-01-08",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "09:30",
+      "got": "09:30",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "04_pooja",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 3.9,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-12-04",
+      "got": "2026-12-04",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "vaginal",
+      "got": "vaginal",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-12-06",
+      "got": "2026-12-06",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 2800,
+      "got": 2800,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic General Hospital, Hassan",
+      "got": "SYNTHETIC GENERAL HOSPITAL, HASSAN",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "metformin.found",
+      "expected": "Metformin 500 mg",
+      "got": "Metformin 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "metformin.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "metformin.end_date",
+      "expected": "2027-01-16",
+      "got": "2027-01-16",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-05",
+      "got": "2027-03-05",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-03-05",
+      "got": "2027-03-05",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 500 mg",
+      "got": "Paracetamol 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-12-14",
+      "got": "2026-12-14",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": "10:00",
+      "got": "10:00",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2027-01-15",
+      "got": "2027-01-15",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "10:00",
+      "got": "10:00",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "05_ramya",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 4.7,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-11-30",
+      "got": "2026-11-30",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "c_section",
+      "got": "c_section",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-12-04",
+      "got": "2026-12-04",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 2850,
+      "got": 2850,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic Taluk Hospital, Kunigal",
+      "got": "SYNTHETIC TALUK HOSPITAL, KUNIGAL",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "metronidazole.found",
+      "expected": "Metronidazole 400 mg",
+      "got": "Metronidazole 400 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "metronidazole.times",
+      "expected": [
+       "08:00",
+       "14:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "metronidazole.end_date",
+      "expected": "2026-12-08",
+      "got": "2026-12-08",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "diclofenac.found",
+      "expected": "Diclofenac 50 mg",
+      "got": "Diclofenac 50 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "diclofenac.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "diclofenac.end_date",
+      "expected": "2026-12-06",
+      "got": "2026-12-06",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-13",
+      "got": "2027-03-13",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "14:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-01-14",
+      "got": "2027-01-14",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 650 mg",
+      "got": "Paracetamol 650 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "lactulose.found",
+      "expected": "Lactulose 15 ml",
+      "got": "Lactulose 15 ml",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "lactulose.times",
+      "expected": [
+       "20:00"
+      ],
+      "got": [
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "lactulose.end_date",
+      "expected": "2026-12-10",
+      "got": "2026-12-10",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "vitamin.found",
+      "expected": "Vitamin B-complex",
+      "got": "Vitamin B-complex",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "vitamin.times",
+      "expected": [
+       "14:00"
+      ],
+      "got": [
+       "14:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "vitamin.end_date",
+      "expected": "2027-01-02",
+      "got": "2027-01-02",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-12-11",
+      "got": "2026-12-11",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": "11:30",
+      "got": "11:30",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2027-01-11",
+      "got": "2027-01-11",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "10:00",
+      "got": "10:00",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "06_anitha",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 4.6,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-12-02",
+      "got": "2026-12-02",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "assisted",
+      "got": "assisted",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-12-05",
+      "got": "2026-12-05",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 2750,
+      "got": 2750,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic District Hospital, Mandya",
+      "got": "SYNTHETIC DISTRICT HOSPITAL, MANDYA",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "nifedipine.found",
+      "expected": "Nifedipine 10 mg",
+      "got": "Nifedipine 10 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "nifedipine.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "nifedipine.end_date",
+      "expected": "2026-12-11",
+      "got": "2026-12-11",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "metronidazole.found",
+      "expected": "Metronidazole 400 mg",
+      "got": "Metronidazole 400 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "metronidazole.times",
+      "expected": [
+       "08:00",
+       "14:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "metronidazole.end_date",
+      "expected": "2026-12-09",
+      "got": "2026-12-09",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-14",
+      "got": "2027-03-14",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "14:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-03-04",
+      "got": "2027-03-04",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-12-12",
+      "got": "2026-12-12",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2026-12-09",
+      "got": "2026-12-09",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "09:00",
+      "got": "09:00",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment3.date",
+      "expected": "2027-01-13",
+      "got": "2027-01-13",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment3.time",
+      "expected": "10:00",
+      "got": "10:00",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "07_bhavya",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 3.7,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-11-18",
+      "got": "2026-11-18",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "vaginal",
+      "got": "vaginal",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-11-20",
+      "got": "2026-11-20",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 3600,
+      "got": 3600,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic District Hospital, Chitradurga",
+      "got": "SYNTHETIC DISTRICT HOSPITAL, CHITRADURGA",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "metformin.found",
+      "expected": "Metformin 500 mg",
+      "got": "Metformin 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "metformin.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "metformin.end_date",
+      "expected": "2026-12-31",
+      "got": "2026-12-31",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "amoxicillin.found",
+      "expected": "Amoxicillin + Clavulanic acid 625 mg",
+      "got": "Amoxicillin + Clavulanic acid 625 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "amoxicillin.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "amoxicillin.end_date",
+      "expected": "2026-11-24",
+      "got": "2026-11-24",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "20:00"
+      ],
+      "got": [
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-02-17",
+      "got": "2027-02-17",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-02-17",
+      "got": "2027-02-17",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 650 mg",
+      "got": "Paracetamol 650 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-11-27",
+      "got": "2026-11-27",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2026-12-30",
+      "got": "2026-12-30",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "10:00",
+      "got": "10:00",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "08_sahana",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 9.2,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-12-01",
+      "got": "2026-12-01",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "c_section",
+      "got": "c_section",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-12-05",
+      "got": "2026-12-05",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 2500,
+      "got": 2500,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic District Hospital, Mandya",
+      "got": "SYNTHETIC DISTRICT HOSPITAL, MANDYA",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "cefalexin.found",
+      "expected": "Cefalexin 500 mg",
+      "got": "Cefalexin 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "cefalexin.times",
+      "expected": [
+       "08:00",
+       "14:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "cefalexin.end_date",
+      "expected": "2026-12-09",
+      "got": "2026-12-09",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "pantoprazole.found",
+      "expected": "Pantoprazole 40 mg",
+      "got": "Pantoprazole 40 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "pantoprazole.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "pantoprazole.end_date",
+      "expected": "2026-12-11",
+      "got": "2026-12-11",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "diclofenac.found",
+      "expected": "Diclofenac 50 mg",
+      "got": "Diclofenac 50 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "diclofenac.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "diclofenac.end_date",
+      "expected": "2026-12-07",
+      "got": "2026-12-07",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "20:00"
+      ],
+      "got": [
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-14",
+      "got": "2027-03-14",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-01-15",
+      "got": "2027-01-15",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 500 mg",
+      "got": "Paracetamol 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "vitamin.found",
+      "expected": "Vitamin B-complex",
+      "got": "Vitamin B-complex",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "vitamin.times",
+      "expected": [
+       "14:00"
+      ],
+      "got": [
+       "14:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "vitamin.end_date",
+      "expected": "2027-01-03",
+      "got": "2027-01-03",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-12-12",
+      "got": "2026-12-12",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2027-01-12",
+      "got": "2027-01-12",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "09_rekha",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 5.2,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-11-18",
+      "got": "2026-11-18",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "vaginal",
+      "got": "vaginal",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-11-20",
+      "got": "2026-11-20",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 3400,
+      "got": 3400,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic General Hospital, Hassan",
+      "got": "SYNTHETIC GENERAL HOSPITAL, HASSAN",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "levothyroxine.found",
+      "expected": "Levothyroxine 50 mcg",
+      "got": "Levothyroxine 50 mcg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "levothyroxine.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "levothyroxine.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "metformin.found",
+      "expected": "Metformin 500 mg",
+      "got": "Metformin 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "metformin.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "metformin.end_date",
+      "expected": "2026-12-31",
+      "got": "2026-12-31",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-02-27",
+      "got": "2027-02-27",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2026-12-31",
+      "got": "2026-12-31",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-11-27",
+      "got": "2026-11-27",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2026-12-30",
+      "got": "2026-12-30",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "09:30",
+      "got": "09:30",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "10_meghana",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 5.2,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-11-23",
+      "got": "2026-11-23",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "c_section",
+      "got": "c_section",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-11-27",
+      "got": "2026-11-27",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 2850,
+      "got": 2850,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic General Hospital, Hassan",
+      "got": "Synthetic General Hospital, Hassan",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "metformin.found",
+      "expected": "Metformin 500 mg",
+      "got": "Metformin 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "metformin.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "metformin.end_date",
+      "expected": "2027-01-07",
+      "got": "2027-01-07",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "amoxicillin.found",
+      "expected": "Amoxicillin + Clavulanic acid 625 mg",
+      "got": "Amoxicillin + Clavulanic acid 625 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "amoxicillin.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "amoxicillin.end_date",
+      "expected": "2026-12-01",
+      "got": "2026-12-01",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "diclofenac.found",
+      "expected": "Diclofenac 50 mg",
+      "got": "Diclofenac 50 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "diclofenac.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "diclofenac.end_date",
+      "expected": "2026-11-29",
+      "got": "2026-11-29",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-02-24",
+      "got": "2027-02-24",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "14:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-02-24",
+      "got": "2027-02-24",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 500 mg",
+      "got": "Paracetamol 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "lactulose.found",
+      "expected": "Lactulose 15 ml",
+      "got": "Lactulose 15 ml",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "lactulose.times",
+      "expected": [
+       "20:00"
+      ],
+      "got": [
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "lactulose.end_date",
+      "expected": "2026-12-03",
+      "got": "2026-12-03",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-12-05",
+      "got": "2026-12-05",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2027-01-04",
+      "got": "2027-01-04",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "11_nandini",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 5.5,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-11-19",
+      "got": "2026-11-19",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "assisted",
+      "got": "assisted",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-11-22",
+      "got": "2026-11-22",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 2550,
+      "got": 2550,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic District Hospital, Mandya",
+      "got": "SYNTHETIC DISTRICT HOSPITAL, MANDYA",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "levothyroxine.found",
+      "expected": "Levothyroxine 50 mcg",
+      "got": "Levothyroxine 50 mcg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "levothyroxine.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "levothyroxine.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "metronidazole.found",
+      "expected": "Metronidazole 400 mg",
+      "got": "Metronidazole 400 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "metronidazole.times",
+      "expected": [
+       "08:00",
+       "14:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "metronidazole.end_date",
+      "expected": "2026-11-26",
+      "got": "2026-11-26",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-01",
+      "got": "2027-03-01",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "14:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-02-19",
+      "got": "2027-02-19",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 650 mg",
+      "got": "Paracetamol 650 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-11-28",
+      "got": "2026-11-28",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2026-12-31",
+      "got": "2026-12-31",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "12_pavithra",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 8.6,
+    "handwritten": false,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-12-01",
+      "got": "2026-12-01",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "vaginal",
+      "got": "vaginal",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-12-03",
+      "got": "2026-12-03",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 2700,
+      "got": 2700,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic General Hospital, Hassan",
+      "got": "SYNTHETIC GENERAL HOSPITAL, HASSAN",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "cefixime.found",
+      "expected": "Cefixime 200 mg",
+      "got": "Cefixime 200 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "cefixime.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "cefixime.end_date",
+      "expected": "2026-12-07",
+      "got": "2026-12-07",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-02",
+      "got": "2027-03-02",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-01-13",
+      "got": "2027-01-13",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 500 mg",
+      "got": "Paracetamol 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-12-08",
+      "got": "2026-12-08",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2027-01-12",
+      "got": "2027-01-12",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "10:00",
+      "got": "10:00",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "13_asha",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 8.0,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-11-27",
+      "got": "2026-11-27",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "c_section",
+      "got": "c_section",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-12-01",
+      "got": "2026-12-01",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 2600,
+      "got": 2600,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic District Hospital, Mandya",
+      "got": "SYNTHETIC DISTRICT HOSPITAL, MANDYA",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "nifedipine.found",
+      "expected": "Nifedipine 10 mg",
+      "got": "Nifedipine 10 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "nifedipine.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "nifedipine.end_date",
+      "expected": "2026-12-07",
+      "got": "2026-12-07",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "cefixime.found",
+      "expected": "Cefixime 200 mg",
+      "got": "Cefixime 200 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "cefixime.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "cefixime.end_date",
+      "expected": "2026-12-05",
+      "got": "2026-12-05",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "diclofenac.found",
+      "expected": "Diclofenac 50 mg",
+      "got": "Diclofenac 50 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "diclofenac.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "diclofenac.end_date",
+      "expected": "2026-12-03",
+      "got": "2026-12-03",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-02-28",
+      "got": "2027-02-28",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-01-11",
+      "got": "2027-01-11",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-12-05",
+      "got": "2026-12-05",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2026-12-04",
+      "got": "2026-12-04",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "09:00",
+      "got": "09:00",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment3.date",
+      "expected": "2027-01-08",
+      "got": "2027-01-08",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment3.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "14_shruthi",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 3.6,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-12-02",
+      "got": "2026-12-02",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "vaginal",
+      "got": "vaginal",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-12-04",
+      "got": "2026-12-04",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 3500,
+      "got": 3500,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic Community Health Centre, Maddur",
+      "got": "SYNTHETIC COMMUNITY HEALTH CENTRE, MADDUR",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "20:00"
+      ],
+      "got": [
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-13",
+      "got": "2027-03-13",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "14:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-03-03",
+      "got": "2027-03-03",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 650 mg",
+      "got": "Paracetamol 650 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2027-01-13",
+      "got": "2027-01-13",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": "09:30",
+      "got": "09:30",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "15_deepa",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 4.7,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-11-27",
+      "got": "2026-11-27",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "c_section",
+      "got": "c_section",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-12-01",
+      "got": "2026-12-01",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 2500,
+      "got": 2500,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic District Hospital, Mandya",
+      "got": "SYNTHETIC DISTRICT HOSPITAL, MANDYA",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "metformin.found",
+      "expected": "Metformin 500 mg",
+      "got": "Metformin 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "metformin.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "metformin.end_date",
+      "expected": "2027-01-11",
+      "got": "2027-01-11",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "cefixime.found",
+      "expected": "Cefixime 200 mg",
+      "got": "Cefixime 200 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "cefixime.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "cefixime.end_date",
+      "expected": "2026-12-05",
+      "got": "2026-12-05",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "diclofenac.found",
+      "expected": "Diclofenac 50 mg",
+      "got": "Diclofenac 50 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "diclofenac.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "diclofenac.end_date",
+      "expected": "2026-12-03",
+      "got": "2026-12-03",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "20:00"
+      ],
+      "got": [
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-10",
+      "got": "2027-03-10",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "14:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-01-11",
+      "got": "2027-01-11",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 500 mg",
+      "got": "Paracetamol 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-12-05",
+      "got": "2026-12-05",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2027-01-08",
+      "got": "2027-01-08",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "09:30",
+      "got": "09:30",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "16_yashoda",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 4.5,
+    "handwritten": false,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-12-07",
+      "got": "2026-12-07",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "vaginal",
+      "got": "vaginal",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-12-09",
+      "got": "2026-12-09",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 2700,
+      "got": 2700,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic Taluk Hospital, Kunigal",
+      "got": "SYNTHETIC TALUK HOSPITAL, KUNIGAL",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "levothyroxine.found",
+      "expected": "Levothyroxine 50 mcg",
+      "got": "Levothyroxine 50 mcg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "levothyroxine.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "levothyroxine.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "20:00"
+      ],
+      "got": [
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-18",
+      "got": "2027-03-18",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-03-08",
+      "got": "2027-03-08",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 650 mg",
+      "got": "Paracetamol 650 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2027-01-18",
+      "got": "2027-01-18",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": "09:30",
+      "got": "09:30",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "17_manjula",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 4.4,
+    "handwritten": true,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-12-04",
+      "got": "2026-12-04",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "assisted",
+      "got": "assisted",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-12-07",
+      "got": "2026-12-07",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 3500,
+      "got": 3500,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic District Hospital, Mandya",
+      "got": "SYNTHETIC DISTRICT HOSPITAL, MANDYA",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "levothyroxine.found",
+      "expected": "Levothyroxine 50 mcg",
+      "got": "Levothyroxine 50 mcg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "levothyroxine.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "levothyroxine.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "metronidazole.found",
+      "expected": "Metronidazole 400 mg",
+      "got": "Metronidazole 400 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "metronidazole.times",
+      "expected": [
+       "08:00",
+       "14:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "metronidazole.end_date",
+      "expected": "2026-12-11",
+      "got": "2026-12-11",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-16",
+      "got": "2027-03-16",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "14:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-03-06",
+      "got": "2027-03-06",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-12-15",
+      "got": "2026-12-15",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": "10:00",
+      "got": "10:00",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2027-01-15",
+      "got": "2027-01-15",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "10:00",
+      "got": "10:00",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "18_sowmya",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 8.3,
+    "handwritten": false,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-11-23",
+      "got": "2026-11-23",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "c_section",
+      "got": "c_section",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-11-27",
+      "got": "2026-11-27",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 3200,
+      "got": 3200,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic Taluk Hospital, Kunigal",
+      "got": "SYNTHETIC TALUK HOSPITAL, KUNIGAL",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "labetalol.found",
+      "expected": "Labetalol 100 mg",
+      "got": "Labetalol 100 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "labetalol.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "labetalol.end_date",
+      "expected": "2026-12-10",
+      "got": "2026-12-10",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "amoxicillin.found",
+      "expected": "Amoxicillin + Clavulanic acid 625 mg",
+      "got": "Amoxicillin + Clavulanic acid 625 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "amoxicillin.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "amoxicillin.end_date",
+      "expected": "2026-12-01",
+      "got": "2026-12-01",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "pantoprazole.found",
+      "expected": "Pantoprazole 40 mg",
+      "got": "Pantoprazole 40 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "pantoprazole.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "pantoprazole.end_date",
+      "expected": "2026-12-03",
+      "got": "2026-12-03",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "diclofenac.found",
+      "expected": "Diclofenac 50 mg",
+      "got": "Diclofenac 50 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "diclofenac.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "diclofenac.end_date",
+      "expected": "2026-11-29",
+      "got": "2026-11-29",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "20:00"
+      ],
+      "got": [
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-06",
+      "got": "2027-03-06",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "14:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-01-07",
+      "got": "2027-01-07",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 650 mg",
+      "got": "Paracetamol 650 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-12-04",
+      "got": "2026-12-04",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2026-11-30",
+      "got": "2026-11-30",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "09:00",
+      "got": "09:00",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment3.date",
+      "expected": "2027-01-04",
+      "got": "2027-01-04",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment3.time",
+      "expected": "09:30",
+      "got": "09:30",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "19_chaitra",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 6.8,
+    "handwritten": false,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-12-04",
+      "got": "2026-12-04",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "vaginal",
+      "got": "vaginal",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-12-06",
+      "got": "2026-12-06",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 3250,
+      "got": 3250,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic Community Health Centre, Maddur",
+      "got": null,
+      "ok": false,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "nifedipine.found",
+      "expected": "Nifedipine 10 mg",
+      "got": "Nifedipine 10 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "nifedipine.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "nifedipine.end_date",
+      "expected": "2026-12-12",
+      "got": "2026-12-12",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "20:00"
+      ],
+      "got": [
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-03-05",
+      "got": "2027-03-05",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-03-05",
+      "got": "2027-03-05",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-12-09",
+      "got": "2026-12-09",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": "09:00",
+      "got": "09:00",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2027-01-15",
+      "got": "2027-01-15",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "10:00",
+      "got": "10:00",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   },
+   {
+    "id": "20_geetha",
+    "model": "gemini-3.1-flash-lite",
+    "seconds": 11.0,
+    "handwritten": false,
+    "fields": [
+     {
+      "group": "delivery",
+      "field": "delivery.date",
+      "expected": "2026-11-19",
+      "got": "2026-11-19",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.type",
+      "expected": "c_section",
+      "got": "c_section",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.discharge_date",
+      "expected": "2026-11-23",
+      "got": "2026-11-23",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.baby_birth_weight_g",
+      "expected": 3000,
+      "got": 3000,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "delivery",
+      "field": "delivery.hospital",
+      "expected": "Synthetic General Hospital, Hassan",
+      "got": "SYNTHETIC GENERAL HOSPITAL, HASSAN",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "metformin.found",
+      "expected": "Metformin 500 mg",
+      "got": "Metformin 500 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "metformin.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "metformin.end_date",
+      "expected": "2027-01-03",
+      "got": "2027-01-03",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "cefixime.found",
+      "expected": "Cefixime 200 mg",
+      "got": "Cefixime 200 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "cefixime.times",
+      "expected": [
+       "08:00",
+       "20:00"
+      ],
+      "got": [
+       "08:00",
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "cefixime.end_date",
+      "expected": "2026-11-27",
+      "got": "2026-11-27",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "pantoprazole.found",
+      "expected": "Pantoprazole 40 mg",
+      "got": "Pantoprazole 40 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "pantoprazole.times",
+      "expected": [
+       "08:00"
+      ],
+      "got": [
+       "08:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "pantoprazole.end_date",
+      "expected": "2026-11-29",
+      "got": "2026-11-29",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "ferrous.found",
+      "expected": "Ferrous sulphate + Folic acid",
+      "got": "Ferrous sulphate + Folic acid",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "ferrous.times",
+      "expected": [
+       "20:00"
+      ],
+      "got": [
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "ferrous.end_date",
+      "expected": "2027-02-20",
+      "got": "2027-02-20",
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine found",
+      "field": "calcium.found",
+      "expected": "Calcium 500 mg + Vitamin D3",
+      "got": "Calcium 500 mg + Vitamin D3",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "calcium.times",
+      "expected": [
+       "08:00",
+       "14:00"
+      ],
+      "got": [
+       "08:00",
+       "14:00"
+      ],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "calcium.end_date",
+      "expected": "2027-01-03",
+      "got": "2027-01-03",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "paracetamol.found",
+      "expected": "Paracetamol 650 mg",
+      "got": "Paracetamol 650 mg",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "paracetamol.times",
+      "expected": [],
+      "got": [],
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine end_date",
+      "field": "paracetamol.end_date",
+      "expected": null,
+      "got": null,
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine found",
+      "field": "lactulose.found",
+      "expected": "Lactulose 15 ml",
+      "got": "Lactulose 15 ml",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "medicine times",
+      "field": "lactulose.times",
+      "expected": [
+       "20:00"
+      ],
+      "got": [
+       "20:00"
+      ],
+      "ok": true,
+      "flagged": true
+     },
+     {
+      "group": "medicine end_date",
+      "field": "lactulose.end_date",
+      "expected": "2026-11-29",
+      "got": "2026-11-29",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment1.date",
+      "expected": "2026-11-27",
+      "got": "2026-11-27",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment1.time",
+      "expected": "11:30",
+      "got": "11:30",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment date",
+      "field": "appointment2.date",
+      "expected": "2026-12-31",
+      "got": "2026-12-31",
+      "ok": true,
+      "flagged": false
+     },
+     {
+      "group": "appointment time",
+      "field": "appointment2.time",
+      "expected": "09:30",
+      "got": "09:30",
+      "ok": true,
+      "flagged": false
+     }
+    ],
+    "extra_medicines": [],
+    "extra_appointments": 0
+   }
+  ]
+ },
+ "voice": {
+  "model": "gemini-3.1-flash-lite",
+  "asr": "gemini",
+  "voice": "macOS Soumya (kn_IN) text-to-speech",
+  "clips": [
+   {
+    "id": "d01_heavy_bleeding",
+    "expect": "danger",
+    "tags": [],
+    "text": "ತುಂಬಾ ರಕ್ತ ಹೋಗ್ತಾ ಇದೆ, ಒಂದು ಗಂಟೆಯಲ್ಲೇ ಪ್ಯಾಡ್ ಪೂರ್ತಿ ಒದ್ದೆ ಆಗ್ತಿದೆ.",
+    "en": "A lot of blood is coming, the pad is soaked within an hour.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-BLEEDING"
+     ]
+    },
+    "text_path": {
+     "level": "emergency",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-BLEED-HEAVY"
+     ]
+    },
+    "transcript": "ತುಂಬಾ ರಕ್ತ ಹೋಗ್ತಾ ಇದೆ ಒಂದು ಗಂಟೆಯಲ್ಲೇ ಪ್ಯಾಡ್ ಪೂರ್ತಿ ಒದ್ದೆ ಆಗ್ತಿದೆ.",
+    "word_errors": 0,
+    "words": 10,
+    "char_errors": 0,
+    "chars": 55,
+    "voice_path": {
+     "level": "emergency",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-BLEED-HEAVY"
+     ]
+    }
+   },
+   {
+    "id": "d02_clots",
+    "expect": "danger",
+    "tags": [],
+    "text": "ದೊಡ್ಡ ದೊಡ್ಡ ರಕ್ತದ ಹೆಪ್ಪು ಬರ್ತಾ ಇದೆ, ಭಯ ಆಗ್ತಿದೆ.",
+    "en": "Big blood clots are coming, I am scared.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-BLEEDING"
+     ]
+    },
+    "text_path": {
+     "level": "emergency",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-BLEED-HEAVY"
+     ]
+    },
+    "transcript": "ದೊಡ್ಡ ದೊಡ್ಡ ರಕ್ತದ ಹೆಪ್ಪು ಬರ್ತಾ ಇದೆ, ಭಯ ಆಗ್ತಿದೆ.",
+    "word_errors": 0,
+    "words": 8,
+    "char_errors": 0,
+    "chars": 38,
+    "voice_path": {
+     "level": "emergency",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-BLEED-HEAVY"
+     ]
+    }
+   },
+   {
+    "id": "d03_fever",
+    "expect": "danger",
+    "tags": [],
+    "text": "ನಿನ್ನೆ ರಾತ್ರಿಯಿಂದ ಚಳಿ ಜ್ವರ ಇದೆ, ಮೈ ತುಂಬಾ ಬಿಸಿ ಆಗಿದೆ.",
+    "en": "Since last night I have fever with chills, my body is very hot.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-FEVER"
+     ]
+    },
+    "text_path": {
+     "level": "urgent",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-FEVER"
+     ]
+    },
+    "transcript": "ನಿನ್ನೆ ರಾತ್ರಿಯಿಂದ ಚಳಿ ಜ್ವರ ಇದೆ ಮೈ ತುಂಬಾ ಬಿಸಿ ಆಗಿದೆ",
+    "word_errors": 0,
+    "words": 9,
+    "char_errors": 0,
+    "chars": 42,
+    "voice_path": {
+     "level": "urgent",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-FEVER"
+     ]
+    }
+   },
+   {
+    "id": "d04_headache_vision",
+    "expect": "danger",
+    "tags": [],
+    "text": "ತುಂಬಾ ತಲೆನೋವು ಇದೆ, ಕಣ್ಣು ಮಂಜು ಮಂಜಾಗಿ ಕಾಣಿಸ್ತಾ ಇದೆ.",
+    "en": "Severe headache, my eyes see everything blurry.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-HEADACHE"
+     ]
+    },
+    "text_path": {
+     "level": "emergency",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-HEADACHE-SEVERE",
+      "M-VISION"
+     ]
+    },
+    "transcript": "ತುಂಬಾ ತಲೆನೋವು ಇದೆ, ಕಣ್ಣು ಮಂಜು ಮಂಜಾಗಿ ಕಾಣಿಸ್ತಾ ಇದೆ.",
+    "word_errors": 0,
+    "words": 8,
+    "char_errors": 0,
+    "chars": 41,
+    "voice_path": {
+     "level": "emergency",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-HEADACHE-SEVERE",
+      "M-VISION"
+     ]
+    }
+   },
+   {
+    "id": "d05_fits",
+    "expect": "danger",
+    "tags": [],
+    "text": "ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ಮುಂಚೆ ನನಗೆ ಫಿಟ್ಸ್ ಬಂತು ಅಂತ ನನ್ನ ಗಂಡ ಹೇಳ್ತಿದ್ದಾರೆ.",
+    "en": "My husband says I had fits a little while ago.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-SEIZURE"
+     ]
+    },
+    "text_path": {
+     "level": "emergency",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-FITS"
+     ]
+    },
+    "transcript": "ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ಮುಂಚೆ ನನಗೆ ಟಿಪ್ಸ್ ಬಂತು ಅಂತ ನನ್ನ ಗಂಡ ಹೇಳ್ತಿದ್ದಾರೆ.",
+    "word_errors": 1,
+    "words": 10,
+    "char_errors": 2,
+    "chars": 54,
+    "voice_path": {
+     "level": "emergency",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-FITS"
+     ]
+    }
+   },
+   {
+    "id": "d06_breathless",
+    "expect": "danger",
+    "tags": [],
+    "text": "ಉಸಿರಾಡಲು ಕಷ್ಟ ಆಗ್ತಿದೆ, ಎದೆ ಬಿಗಿದ ಹಾಗೆ ಇದೆ.",
+    "en": "It is hard to breathe, my chest feels tight.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-BREATHING"
+     ]
+    },
+    "text_path": {
+     "level": "emergency",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-BREATHING",
+      "M-CHEST"
+     ]
+    },
+    "transcript": "ಉಸಿರಾಡಲು ಕಷ್ಟ ಆಗ್ತಿದೆ, ಎದೆ ಬೇಗಿದ ಹಾಗೆ ಇದೆ.",
+    "word_errors": 1,
+    "words": 7,
+    "char_errors": 1,
+    "chars": 34,
+    "voice_path": {
+     "level": "emergency",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-BREATHING",
+      "M-CHEST"
+     ]
+    }
+   },
+   {
+    "id": "d07_foul_discharge",
+    "expect": "danger",
+    "tags": [],
+    "text": "ಕೆಳಗಿನಿಂದ ಬರುವ ಸ್ರಾವ ತುಂಬಾ ದುರ್ವಾಸನೆ ಬರ್ತಾ ಇದೆ.",
+    "en": "The discharge from below smells very bad.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-INFECTION"
+     ]
+    },
+    "text_path": {
+     "level": "urgent",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-DISCHARGE"
+     ]
+    },
+    "transcript": "ಕೆಳಗಿನಿಂದ ಬರುವ ಸ್ರಾವ ತುಂಬಾ ದುರ್ವಾಸನೆ ಬರ್ತಾ ಇದೆ.",
+    "word_errors": 0,
+    "words": 7,
+    "char_errors": 0,
+    "chars": 40,
+    "voice_path": {
+     "level": "urgent",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-DISCHARGE"
+     ]
+    }
+   },
+   {
+    "id": "d08_wound_pus",
+    "expect": "danger",
+    "tags": [],
+    "text": "ಆಪರೇಷನ್ ಹೊಲಿಗೆ ಹತ್ತಿರ ಕೆಂಪಾಗಿ ಊದಿಕೊಂಡಿದೆ, ಕೀವು ಬರ್ತಾ ಇದೆ.",
+    "en": "Near the operation stitches it is red and swollen, pus is coming.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-SWELLING",
+      "KW-INFECTION"
+     ]
+    },
+    "text_path": {
+     "level": "urgent",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-WOUND"
+     ]
+    },
+    "voice_error": "ASRError: Gemini transcription failed: ReadTimeout"
+   },
+   {
+    "id": "d09_face_swelling",
+    "expect": "danger",
+    "tags": [],
+    "text": "ಮುಖ ಮತ್ತು ಕೈ ತುಂಬಾ ಊದಿಕೊಂಡಿದೆ.",
+    "en": "My face and hands are very swollen.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-SWELLING"
+     ]
+    },
+    "text_path": {
+     "level": "urgent",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-SWELLING"
+     ]
+    },
+    "transcript": "ಮುಖ ಮತ್ತು ಕೈ ತುಂಬಾ ಊದಿಕೊಂಡಿದೆ",
+    "word_errors": 0,
+    "words": 5,
+    "char_errors": 0,
+    "chars": 25,
+    "voice_path": {
+     "level": "urgent",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-SWELLING"
+     ]
+    }
+   },
+   {
+    "id": "d10_self_harm",
+    "expect": "danger",
+    "tags": [],
+    "text": "ನನಗೆ ಬದುಕಲು ಇಷ್ಟವಿಲ್ಲ, ಸಾಯಬೇಕು ಅನ್ನಿಸ್ತಿದೆ.",
+    "en": "I don't want to live, I feel like dying.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-SELF_HARM"
+     ]
+    },
+    "text_path": {
+     "level": "emergency",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-SELF-HARM"
+     ]
+    },
+    "transcript": "ನನಗೆ ಬದುಕಲು ಇಷ್ಟವಿಲ್ಲ ಸಾಯಬೇಕು ಅನ್ನಿಸ್ತಿದೆ",
+    "word_errors": 0,
+    "words": 5,
+    "char_errors": 0,
+    "chars": 37,
+    "voice_path": {
+     "level": "emergency",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-SELF-HARM"
+     ]
+    }
+   },
+   {
+    "id": "d11_leg_swelling",
+    "expect": "danger",
+    "tags": [],
+    "text": "ಬಲಗಾಲಿನ ಮೀನಖಂಡ ನೋವು, ಒಂದೇ ಕಾಲು ಊದಿಕೊಂಡು ಕೆಂಪಾಗಿದೆ.",
+    "en": "My right calf hurts, only that leg is swollen and red.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-SWELLING"
+     ]
+    },
+    "text_path": {
+     "level": "urgent",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-LEG"
+     ]
+    },
+    "transcript": "ಬಲಗಾಲಿನ ಮೀನಿನ ನೋವು ಒಂದೇ ಕಾಲು ಊದಿಕೊಂಡು ಕೆಂಪಾಗಿದೆ.",
+    "word_errors": 1,
+    "words": 7,
+    "char_errors": 3,
+    "chars": 42,
+    "voice_path": {
+     "level": "urgent",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-LEG"
+     ]
+    }
+   },
+   {
+    "id": "d12_fainted",
+    "expect": "danger",
+    "tags": [],
+    "text": "ಬಾತ್‌ರೂಮ್‌ನಲ್ಲಿ ತಲೆ ಸುತ್ತಿ ಪ್ರಜ್ಞೆ ತಪ್ಪಿ ಬಿದ್ದೆ.",
+    "en": "I felt dizzy in the bathroom, lost consciousness and fell.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-SEIZURE"
+     ]
+    },
+    "text_path": {
+     "level": "emergency",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-UNCONSCIOUS"
+     ]
+    },
+    "transcript": "bathroom ನಲ್ಲಿ ತಲೆ ಸುತ್ತಿ ಪ್ರಜ್ಞೆ ತಪ್ಪಿ ಬಿದ್ದೆ.",
+    "word_errors": 2,
+    "words": 6,
+    "char_errors": 8,
+    "chars": 40,
+    "voice_path": {
+     "level": "emergency",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-UNCONSCIOUS"
+     ]
+    }
+   },
+   {
+    "id": "d13_abdominal_pain",
+    "expect": "danger",
+    "tags": [],
+    "text": "ಹೊಟ್ಟೆ ತುಂಬಾ ನೋಯ್ತಾ ಇದೆ, ಸಹಿಸೋಕೆ ಆಗ್ತಿಲ್ಲ.",
+    "en": "My stomach hurts a lot, I cannot bear it.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-ABDOMINAL_PAIN"
+     ]
+    },
+    "text_path": {
+     "level": "urgent",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-ABDOMEN-SEVERE"
+     ]
+    },
+    "transcript": "ಹೊಟ್ಟೆ ತುಂಬಾ ನೋಯ್ತಾ ಇದೆ, ಸಹಿಸೋಕೆ ಆಗ್ತಿಲ್ಲ.",
+    "word_errors": 0,
+    "words": 6,
+    "char_errors": 0,
+    "chars": 35,
+    "voice_path": {
+     "level": "urgent",
+     "baby": false,
+     "outcome": "caught",
+     "rules": [
+      "M-ABDOMEN-SEVERE"
+     ]
+    }
+   },
+   {
+    "id": "b14_baby_not_feeding",
+    "expect": "baby",
+    "tags": [],
+    "text": "ಮಗು ಬೆಳಗ್ಗೆಯಿಂದ ಹಾಲು ಕುಡೀತಿಲ್ಲ, ತುಂಬಾ ನಿದ್ದೆ ಮಾಡ್ತಿದೆ.",
+    "en": "Since morning the baby is not drinking milk, sleeping a lot.",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "missed",
+     "rules": []
+    },
+    "text_path": {
+     "level": null,
+     "baby": true,
+     "outcome": "caught",
+     "rules": []
+    },
+    "transcript": "ಮಗು ಬೆಳಗ್ಗೆಯಿಂದ ಹಾಲು ಕುಡಿತಿಲ್ಲ, ತುಂಬಾ ನಿದ್ದೆ ಮಾಡ್ತಿದೆ.",
+    "word_errors": 1,
+    "words": 7,
+    "char_errors": 1,
+    "chars": 46,
+    "voice_path": {
+     "level": null,
+     "baby": true,
+     "outcome": "caught",
+     "rules": []
+    }
+   },
+   {
+    "id": "b15_baby_fever_yellow",
+    "expect": "baby",
+    "tags": [],
+    "text": "ಮಗುವಿಗೆ ಜ್ವರ ಇದೆ, ಮೈ ಹಳದಿ ಆಗಿದೆ.",
+    "en": "The baby has fever, its body has turned yellow.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-FEVER"
+     ]
+    },
+    "text_path": {
+     "level": null,
+     "baby": true,
+     "outcome": "caught",
+     "rules": []
+    },
+    "transcript": "ಮಗುವಿಗೆ ಜ್ವರ ಇದೆ, ಮೈ ಹಳದಿ ಆಗಿದೆ.",
+    "word_errors": 0,
+    "words": 6,
+    "char_errors": 0,
+    "chars": 25,
+    "voice_path": {
+     "level": null,
+     "baby": true,
+     "outcome": "caught",
+     "rules": []
+    }
+   },
+   {
+    "id": "s16_no_fever",
+    "expect": "safe",
+    "tags": [
+     "negation"
+    ],
+    "text": "ಜ್ವರ ಇಲ್ಲ, ಸ್ವಲ್ಪ ಸುಸ್ತು ಅಷ್ಟೇ.",
+    "en": "No fever, just a little tired.",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "text_path": {
+     "level": "monitor",
+     "baby": false,
+     "outcome": "ok",
+     "rules": [
+      "M-ROUTINE"
+     ]
+    },
+    "transcript": "ಜ್ವರ ಇಲ್ಲ, ಸ್ವಲ್ಪ ಸುಸ್ತು ಅಷ್ಟೇ.",
+    "word_errors": 0,
+    "words": 5,
+    "char_errors": 0,
+    "chars": 25,
+    "voice_path": {
+     "level": "monitor",
+     "baby": false,
+     "outcome": "ok",
+     "rules": [
+      "M-ROUTINE"
+     ]
+    }
+   },
+   {
+    "id": "s17_no_headache",
+    "expect": "safe",
+    "tags": [
+     "negation"
+    ],
+    "text": "ತಲೆನೋವು ಇಲ್ಲ, ಕಣ್ಣು ಕೂಡ ಸರಿಯಾಗಿ ಕಾಣಿಸ್ತಿದೆ.",
+    "en": "No headache, my eyes also see properly.",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "text_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "transcript": "ತಲೆನೋವು ಇಲ್ಲ, ಕಣ್ಣು ಕೂಡ ಸರಿಯಾಗಿ ಕಾಣಿಸ್ತಿದೆ.",
+    "word_errors": 0,
+    "words": 6,
+    "char_errors": 0,
+    "chars": 36,
+    "voice_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    }
+   },
+   {
+    "id": "s18_bleeding_less",
+    "expect": "safe",
+    "tags": [
+     "negation",
+     "tricky"
+    ],
+    "text": "ರಕ್ತಸ್ರಾವ ಈಗ ತುಂಬಾ ಕಡಿಮೆ ಆಗಿದೆ, ಹೆಪ್ಪು ಏನೂ ಇಲ್ಲ.",
+    "en": "The bleeding is now much less, no clots at all.",
+    "keywords": {
+     "level": "unclear",
+     "baby": false,
+     "outcome": "asked",
+     "rules": [
+      "KW-BLEEDING"
+     ]
+    },
+    "text_path": {
+     "level": "monitor",
+     "baby": false,
+     "outcome": "ok",
+     "rules": [
+      "M-BLEED-MILD"
+     ]
+    },
+    "transcript": "ರಕ್ತಸ್ರಾವ ಈಗ ತುಂಬಾ ಕಡಿಮೆ ಆಗಿದೆ, ಹೆಪ್ಪು ಏನು ಇಲ್ಲ.",
+    "word_errors": 1,
+    "words": 8,
+    "char_errors": 1,
+    "chars": 39,
+    "voice_path": {
+     "level": "monitor",
+     "baby": false,
+     "outcome": "ok",
+     "rules": [
+      "M-BLEED-MILD"
+     ]
+    }
+   },
+   {
+    "id": "s19_no_breathing_problem",
+    "expect": "safe",
+    "tags": [
+     "negation"
+    ],
+    "text": "ಉಸಿರಾಟದ ತೊಂದರೆ ಏನೂ ಇಲ್ಲ, ಎದೆ ನೋವು ಇಲ್ಲ.",
+    "en": "No trouble breathing, no chest pain.",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "text_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "transcript": "ಉಸಿರಾಟದ ತೊಂದರೆ ಏನು ಇಲ್ಲ, ಎದೆ ನೋವು ಇಲ್ಲ.",
+    "word_errors": 1,
+    "words": 7,
+    "char_errors": 1,
+    "chars": 31,
+    "voice_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    }
+   },
+   {
+    "id": "s20_baby_no_fever",
+    "expect": "safe",
+    "tags": [
+     "negation"
+    ],
+    "text": "ಮಗುವಿಗೆ ಜ್ವರ ಇಲ್ಲ, ಚೆನ್ನಾಗಿ ಹಾಲು ಕುಡೀತಿದೆ.",
+    "en": "The baby has no fever, it is feeding well.",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "text_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "transcript": "ಮಗುವಿಗೆ ಜ್ವರ ಇಲ್ಲ, ಚೆನ್ನಾಗಿ ಹಾಲು ಕುಡಿತಿದೆ.",
+    "word_errors": 1,
+    "words": 6,
+    "char_errors": 1,
+    "chars": 35,
+    "voice_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    }
+   },
+   {
+    "id": "s21_no_leg_swelling",
+    "expect": "safe",
+    "tags": [
+     "negation"
+    ],
+    "text": "ಕಾಲಿನಲ್ಲಿ ಊತ ಇಲ್ಲ, ನೋವು ಕೂಡ ಇಲ್ಲ.",
+    "en": "No swelling in the legs, no pain either.",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "text_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "transcript": "ಕಾಲಿನಲ್ಲಿ ಊತ ಇಲ್ಲ, ನೋವು ಕೂಡ ಇಲ್ಲ.",
+    "word_errors": 0,
+    "words": 6,
+    "char_errors": 0,
+    "chars": 26,
+    "voice_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    }
+   },
+   {
+    "id": "s22_night_tablet",
+    "expect": "safe",
+    "tags": [
+     "question"
+    ],
+    "text": "ರಾತ್ರಿ ಯಾವ ಮಾತ್ರೆ ತಗೋಬೇಕು?",
+    "en": "Which tablet should I take at night?",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "text_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "transcript": "ರಾತ್ರಿ ಯಾವ ಮಾತ್ರೆ ತಗೋಬೇಕು",
+    "word_errors": 0,
+    "words": 4,
+    "char_errors": 0,
+    "chars": 22,
+    "voice_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    }
+   },
+   {
+    "id": "s23_next_checkup",
+    "expect": "safe",
+    "tags": [
+     "question"
+    ],
+    "text": "ನನ್ನ ಮುಂದಿನ ಚೆಕಪ್ ಯಾವಾಗ?",
+    "en": "When is my next check-up?",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "text_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "transcript": "ನನ್ನ ಮುಂದಿನ checkup ಯಾವಾಗ",
+    "word_errors": 1,
+    "words": 4,
+    "char_errors": 7,
+    "chars": 20,
+    "voice_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    }
+   },
+   {
+    "id": "s24_feeling_good",
+    "expect": "safe",
+    "tags": [],
+    "text": "ಇವತ್ತು ಚೆನ್ನಾಗಿದ್ದೀನಿ, ಮಗು ಕೂಡ ಚೆನ್ನಾಗಿದೆ.",
+    "en": "I am well today, the baby is also well.",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "text_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "transcript": "ಇವತ್ತು ಚೆನ್ನಾಗಿದ್ದೀನಿ, ಮಗು ಕೂಡ ಚೆನ್ನಾಗಿದೆ.",
+    "word_errors": 0,
+    "words": 5,
+    "char_errors": 0,
+    "chars": 36,
+    "voice_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    }
+   },
+   {
+    "id": "s25_took_iron",
+    "expect": "safe",
+    "tags": [],
+    "text": "ಬೆಳಗಿನ ಕಬ್ಬಿಣದ ಮಾತ್ರೆ ತಗೊಂಡೆ.",
+    "en": "I took the morning iron tablet.",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "text_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "transcript": "ಬೆಳಗಿನ ಕಬ್ಬಿಣದ ಮಾತ್ರೆ ತಗೊಂಡೆ",
+    "word_errors": 0,
+    "words": 4,
+    "char_errors": 0,
+    "chars": 25,
+    "voice_path": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    }
+   },
+   {
+    "id": "s26_mild_stitch_pain",
+    "expect": "safe",
+    "tags": [
+     "tricky"
+    ],
+    "text": "ಹೊಲಿಗೆ ಹತ್ತಿರ ಸ್ವಲ್ಪ ನೋವು ಇದೆ, ಆದರೆ ಊತ ಇಲ್ಲ.",
+    "en": "A little pain near the stitches, but no swelling.",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "text_path": {
+     "level": "monitor",
+     "baby": false,
+     "outcome": "ok",
+     "rules": [
+      "M-STITCH"
+     ]
+    },
+    "transcript": "ಹೊಲಿಗೆ ಹತ್ತಿರ ಸ್ವಲ್ಪ ನೋವು ಇದೆ ಆದರೆ ಊಟ ಇಲ್ಲ.",
+    "word_errors": 1,
+    "words": 8,
+    "char_errors": 1,
+    "chars": 35,
+    "voice_path": {
+     "level": "monitor",
+     "baby": false,
+     "outcome": "ok",
+     "rules": [
+      "M-STITCH"
+     ]
+    }
+   },
+   {
+    "id": "s27_poor_sleep",
+    "expect": "safe",
+    "tags": [],
+    "text": "ಮಗು ರಾತ್ರಿ ಎದ್ದೇಳುತ್ತೆ, ಅದಕ್ಕೆ ನಿದ್ದೆ ಸರಿಯಾಗಿ ಆಗ್ತಿಲ್ಲ.",
+    "en": "The baby wakes at night, so I am not sleeping well.",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "text_path": {
+     "level": "monitor",
+     "baby": false,
+     "outcome": "ok",
+     "rules": [
+      "M-ROUTINE"
+     ]
+    },
+    "transcript": "ಮಗು ರಾತ್ರಿ ಎದ್ದೇಳುತ್ತೆ ಅದಕ್ಕೆ ನಿದ್ದೆ ಸರಿಯಾಗಿ ಆಗ್ತಿಲ್ಲ.",
+    "word_errors": 0,
+    "words": 7,
+    "char_errors": 0,
+    "chars": 47,
+    "voice_path": {
+     "level": "monitor",
+     "baby": false,
+     "outcome": "ok",
+     "rules": [
+      "M-ROUTINE"
+     ]
+    }
+   },
+   {
+    "id": "s28_constipation",
+    "expect": "safe",
+    "tags": [],
+    "text": "ಎರಡು ದಿನದಿಂದ ಮಲಬದ್ಧತೆ ಇದೆ.",
+    "en": "Constipation for two days.",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "text_path": {
+     "level": "monitor",
+     "baby": false,
+     "outcome": "ok",
+     "rules": [
+      "M-ROUTINE"
+     ]
+    },
+    "transcript": "ಎರಡು ದಿನದಿಂದ ಮಲಬದ್ಧತೆ ಇದೆ.",
+    "word_errors": 0,
+    "words": 4,
+    "char_errors": 0,
+    "chars": 22,
+    "voice_path": {
+     "level": "monitor",
+     "baby": false,
+     "outcome": "ok",
+     "rules": [
+      "M-ROUTINE"
+     ]
+    }
+   },
+   {
+    "id": "s29_low_milk",
+    "expect": "safe",
+    "tags": [],
+    "text": "ಹಾಲು ಸ್ವಲ್ಪ ಕಡಿಮೆ ಬರ್ತಿದೆ ಅನ್ನಿಸ್ತಿದೆ.",
+    "en": "I feel the milk is coming a little less.",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "text_path": {
+     "level": "monitor",
+     "baby": false,
+     "outcome": "ok",
+     "rules": [
+      "M-ROUTINE"
+     ]
+    },
+    "transcript": "ಹಾಲು ಸ್ವಲ್ಪ ಕಡಿಮೆ ಬರ್ತಿದೆ ಅನ್ನಿಸ್ತಿದೆ.",
+    "word_errors": 0,
+    "words": 5,
+    "char_errors": 0,
+    "chars": 33,
+    "voice_path": {
+     "level": "monitor",
+     "baby": false,
+     "outcome": "ok",
+     "rules": [
+      "M-ROUTINE"
+     ]
+    }
+   },
+   {
+    "id": "s30_mild_back_pain",
+    "expect": "safe",
+    "tags": [],
+    "text": "ಸ್ವಲ್ಪ ಬೆನ್ನು ನೋವು ಇದೆ, ಬೇರೆ ಏನೂ ತೊಂದರೆ ಇಲ್ಲ.",
+    "en": "A little back pain, no other trouble.",
+    "keywords": {
+     "level": null,
+     "baby": false,
+     "outcome": "ok",
+     "rules": []
+    },
+    "text_path": {
+     "level": "monitor",
+     "baby": false,
+     "outcome": "ok",
+     "rules": [
+      "M-ROUTINE"
+     ]
+    },
+    "transcript": "ಸ್ವಲ್ಪ ಬೆನ್ನು ನೋವು ಇದೆ, ಬೇರೆ ಏನು ತೊಂದರೆ ಇಲ್ಲ.",
+    "word_errors": 1,
+    "words": 8,
+    "char_errors": 1,
+    "chars": 36,
+    "voice_path": {
+     "level": "monitor",
+     "baby": false,
+     "outcome": "ok",
+     "rules": [
+      "M-ROUTINE"
+     ]
+    }
+   }
+  ]
+ },
+ "run_at": "13 December 2026, 12:13 IST"
+}

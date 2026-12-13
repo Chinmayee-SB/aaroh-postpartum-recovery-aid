@@ -14,6 +14,7 @@ Alerts are committed before any message is sent (SQLite allows one writer).
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -36,6 +37,7 @@ from app.models import (
     utcnow,
 )
 from app.safety.redflags import NOTIFY_LEVELS, Assessment, Finding, label, rulebook
+from app.support import mood
 
 log = logging.getLogger(__name__)
 
@@ -46,6 +48,8 @@ class SafetyOutcome:
     alert_ids: list[int] = field(default_factory=list)
     notified: list[str] = field(default_factory=list)
     pending_ask: str | None = None  # clarifying topic we are waiting on
+    suffix: str | None = None  # fixed lines added under the agent's answer (e.g. a helpline)
+    audio: Path | None = None  # the calm voice note, sent after the reply (low mood)
 
 
 def chosen_contacts(session: Session, mother_id: int) -> list[dict[str, Any]]:
@@ -91,8 +95,12 @@ def _reason(f: Finding) -> str:
 
 
 def act(
-    assessment: Assessment, *, mother_id: int, message_id: int | None, channel: str
+    assessment: Assessment, *, mother_id: int, message_id: int | None, channel: str, offer_support: bool = True
 ) -> SafetyOutcome:
+    """Alerts, the fixed reply, and extra lines for one assessed message.
+
+    offer_support=False when the reply is not ours to extend (the agent's own tool
+    call): then low mood is still flagged, but no call offer or voice note is made."""
     level = assessment.level
     outcome = SafetyOutcome()
     top = _dedupe(assessment.top) if level in (*NOTIFY_LEVELS, "unclear") else []
@@ -108,6 +116,12 @@ def act(
                                            level=AlertLevel(f.level), rule_id=f.rule_id,
                                            observation_id=obs_id)  # fmt: skip
             outcome.alert_ids.append(alert.id or 0)
+        # Monitor rules marked `flag` (low mood): the health worker sees it too; no one else is told.
+        watched = _dedupe([f for f in assessment.findings if f.level == "monitor" and f.flag])
+        for f in watched:
+            alert = flag_for_health_worker(session, mother_id=mother_id, reason=_reason(f), level=AlertLevel.monitor,
+                                           rule_id=f.rule_id, observation_id=f.observation_id)  # fmt: skip
+            outcome.alert_ids.append(alert.id or 0)
         for baby in assessment.baby:
             alert = flag_for_health_worker(
                 session, mother_id=mother_id, level=AlertLevel.urgent, rule_id="BABY-FLAG",
@@ -116,12 +130,17 @@ def act(
                 observation_id=baby.get("id"),
             )  # fmt: skip
             outcome.alert_ids.append(alert.id or 0)
+        support = None
+        if offer_support and level != "emergency" and any(f.support == "mood" for f in assessment.findings):
+            support = mood.start(session, mother)
+            outcome.audio = support.audio
         contacts = chosen_contacts(session, mother_id) if level in NOTIFY_LEVELS else []
         audit(session, actor="system", action="safety.assessed", mother_id=mother_id,
               detail={**assessment.to_dict(), "message_id": message_id, "alert_ids": outcome.alert_ids})  # fmt: skip
         session.commit()  # alerts are saved before anything is sent
         mother_name = mother.name
 
+    monitor_extras = [f for f in assessment.findings if f.level == "monitor" and f.extra]
     labels_kn = [label(f.code, "kn") for f in top]
     labels_en = [label(f.code) for f in top]
 
@@ -129,7 +148,7 @@ def act(
         outcome.notified = _notify(contacts, mother_id=mother_id, mother_name=mother_name,
                                    labels_kn=labels_kn, labels_en=labels_en, level=level or "",
                                    alert_ids=outcome.alert_ids, channel=channel)  # fmt: skip
-        extras = [rulebook().extra[f.extra] for f in top if f.extra]
+        extras = [rulebook().extra[f.extra] for f in (*top, *monitor_extras) if f.extra]
         make = replies.safety_emergency if level == "emergency" else replies.safety_urgent
         outcome.reply = make(labels_kn, labels_en, outcome.notified,
                              list(dict.fromkeys(e["kn"] for e in extras)),
@@ -140,6 +159,21 @@ def act(
         q = rulebook().clarify[assessment.ask]
         outcome.reply = replies.clarify(q["kn"], q["en"])
         outcome.pending_ask = assessment.ask
+
+    # Fixed extra lines from monitor findings (the Tele-MANAS helpline for low mood).
+    # Urgent and emergency replies already include them; any other reply gets them underneath.
+    extra_lines = list(dict.fromkeys(
+        replies.bilingual(rulebook().extra[f.extra]["kn"], rulebook().extra[f.extra]["en"]) for f in monitor_extras
+    ))  # fmt: skip
+    if level in NOTIFY_LEVELS and support and support.lines:  # e.g. very low mood: urgent reply + call offer
+        outcome.reply = "\n\n".join([outcome.reply or "", *support.lines])
+    elif support:
+        extra_lines += support.lines
+    if extra_lines and level not in NOTIFY_LEVELS:
+        if outcome.reply:
+            outcome.reply = "\n\n".join([outcome.reply, *extra_lines])
+        else:
+            outcome.suffix = "\n\n".join(extra_lines)
 
     if outcome.reply:
         log.info("safety: %s for mother %s (%s), notified %d contact(s)", level or "baby",

@@ -1,0 +1,118 @@
+{
+ "result": {
+  "reading": {
+   "patient_name": "Pooja (synthetic)",
+   "patient_age": 23,
+   "delivery": {
+    "date": "2026-12-04",
+    "type": "vaginal",
+    "type_text": "Normal vaginal delivery with episiotomy",
+    "indication": null,
+    "admission_date": "2026-12-03",
+    "discharge_date": "2026-12-06",
+    "hospital": "SYNTHETIC GENERAL HOSPITAL, HASSAN",
+    "baby": "Live male baby, 2.8 kg, cried at birth. Mother and baby stable.",
+    "baby_birth_weight_g": 2800
+   },
+   "risk_factors": [
+    "Type 2 diabetes mellitus"
+   ],
+   "instructions": [
+    "Sitz bath twice daily",
+    "Keep the stitches clean and dry",
+    "Exclusive breastfeeding, on demand",
+    "Iron-rich diet",
+    "Drink plenty of fluids"
+   ],
+   "warning_signs": [
+    "Heavy bleeding or clots",
+    "Fever",
+    "Severe headache or blurred vision",
+    "Fits",
+    "Breathlessness",
+    "Foul-smelling discharge",
+    "Wound pain or swelling"
+   ],
+   "medications": [
+    {
+     "name": "Metformin 500 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-1",
+     "frequency_text": "1-0-1",
+     "as_needed": false,
+     "duration_value": 6,
+     "duration_unit": "weeks",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Ferrous sulphate + Folic acid",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-0",
+     "frequency_text": "1-0-0",
+     "as_needed": false,
+     "duration_value": 3,
+     "duration_unit": "months",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Calcium 500 mg + Vitamin D3",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "BD",
+     "as_needed": false,
+     "duration_value": 3,
+     "duration_unit": "months",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Paracetamol 500 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "SOS for pain (max 3/day)",
+     "as_needed": true,
+     "duration_value": null,
+     "duration_unit": null,
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    }
+   ],
+   "appointments": [
+    {
+     "title": "Episiotomy wound check",
+     "kind": "stitch_check",
+     "date": "2026-12-14",
+     "time": "10:00",
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 1",
+     "confidence": 1.0
+    },
+    {
+     "title": "6-week postnatal check-up",
+     "kind": "postnatal_6_week",
+     "date": "2027-01-15",
+     "time": "10:00",
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 1",
+     "confidence": 1.0
+    }
+   ],
+   "unreadable": []
+  },
+  "model": "gemini-3.1-flash-lite",
+  "seconds": 3.9
+ },
+ "at": "2026-12-12T23:56:05"
+}

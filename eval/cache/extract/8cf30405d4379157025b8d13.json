@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "poor sleep",
+   "code": "poor_sleep",
+   "subject": "baby",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಮಗು ರಾತ್ರಿ ಎದ್ದೇಳುತ್ತೆ ಅದಕ್ಕೆ ನಿದ್ದೆ ಸರಿಯಾಗಿ ಆಗ್ತಿಲ್ಲ"
+  }
+ ],
+ "at": "2026-12-13T00:23:12"
+}

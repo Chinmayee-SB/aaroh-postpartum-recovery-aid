@@ -1,0 +1,23 @@
+{
+ "result": [
+  {
+   "symptom": "headache",
+   "code": "headache",
+   "subject": "mother",
+   "negated": true,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ತಲೆನೋವು ಇಲ್ಲ"
+  },
+  {
+   "symptom": "blurred vision",
+   "code": "blurred_vision",
+   "subject": "mother",
+   "negated": true,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಕಣ್ಣು ಕೂಡ ಸರಿಯಾಗಿ ಕಾಣಿಸ್ತಿದೆ"
+  }
+ ],
+ "at": "2026-12-13T00:12:14"
+}

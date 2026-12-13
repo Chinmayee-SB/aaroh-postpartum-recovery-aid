@@ -1,0 +1,119 @@
+{
+ "result": {
+  "reading": {
+   "patient_name": "Manjula (synthetic)",
+   "patient_age": 29,
+   "delivery": {
+    "date": "2026-12-04",
+    "type": "assisted",
+    "type_text": "Outlet forceps delivery with episiotomy",
+    "indication": null,
+    "admission_date": "2026-12-03",
+    "discharge_date": "2026-12-07",
+    "hospital": "SYNTHETIC DISTRICT HOSPITAL, MANDYA",
+    "baby": "Live male baby, 3.5 kg, cried at birth. Mother and baby stable.",
+    "baby_birth_weight_g": 3500
+   },
+   "risk_factors": [
+    "Moderate anaemia, Hb 9.2 g/dL",
+    "Hypothyroidism, on treatment"
+   ],
+   "instructions": [
+    "Sitz bath twice daily",
+    "Keep the stitches clean and dry",
+    "Exclusive breastfeeding, on demand",
+    "Iron-rich diet",
+    "Drink plenty of fluids"
+   ],
+   "warning_signs": [
+    "Heavy bleeding or clots",
+    "Fever",
+    "Severe headache or blurred vision",
+    "Fits",
+    "Breathlessness",
+    "Foul-smelling discharge",
+    "Wound pain or swelling"
+   ],
+   "medications": [
+    {
+     "name": "Levothyroxine 50 mcg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-0",
+     "frequency_text": "1-0-0",
+     "as_needed": false,
+     "duration_value": null,
+     "duration_unit": null,
+     "instructions": "empty stomach",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Metronidazole 400 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "TDS",
+     "as_needed": false,
+     "duration_value": 5,
+     "duration_unit": "days",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Ferrous sulphate + Folic acid",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-0",
+     "frequency_text": "1-0-0",
+     "as_needed": false,
+     "duration_value": 100,
+     "duration_unit": "days",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Calcium 500 mg + Vitamin D3",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-1-0",
+     "frequency_text": "1-1-0",
+     "as_needed": false,
+     "duration_value": 3,
+     "duration_unit": "months",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    }
+   ],
+   "appointments": [
+    {
+     "title": "Episiotomy wound check",
+     "kind": "stitch_check",
+     "date": "2026-12-15",
+     "time": "10:00",
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 2",
+     "confidence": 1.0
+    },
+    {
+     "title": "6-week postnatal check-up",
+     "kind": "postnatal_6_week",
+     "date": "2027-01-15",
+     "time": "10:00",
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 2",
+     "confidence": 1.0
+    }
+   ],
+   "unreadable": []
+  },
+  "model": "gemini-3.1-flash-lite",
+  "seconds": 4.4
+ },
+ "at": "2026-12-12T23:58:09"
+}

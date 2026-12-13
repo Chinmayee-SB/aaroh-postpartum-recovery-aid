@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "face and hand swelling",
+   "code": "face_hand_swelling",
+   "subject": "mother",
+   "negated": false,
+   "severity": "severe",
+   "confidence": 1.0,
+   "quote": "ಮುಖ ಮತ್ತು ಕೈ ತುಂಬಾ ಊದಿಕೊಂಡಿದೆ."
+  }
+ ],
+ "at": "2026-12-13T00:05:07"
+}

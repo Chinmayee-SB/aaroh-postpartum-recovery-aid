@@ -338,6 +338,8 @@ def build_draft(
         flag("delivery.discharge_date", "not found; medicine dates count from today")
     if d.type == "unknown":
         flag("delivery.type", "delivery type not clear")
+    if not d.hospital:
+        flag("delivery.hospital", "hospital not found on the papers")
     if delivery_date and discharge_date and discharge_date < delivery_date:
         flag("delivery.discharge_date", "discharge is before delivery")
     if delivery_date and delivery_date > today:

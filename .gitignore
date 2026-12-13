@@ -17,6 +17,9 @@ data/uploads/
 # Generated reports (health data) — never committed
 data/reports/
 
+# Your own test recordings (eval/try_clips.py) — never committed
+data/synthetic/voice/mine/
+
 # OS / editor
 .DS_Store
 .vscode/

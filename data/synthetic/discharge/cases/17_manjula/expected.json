@@ -1,0 +1,61 @@
+{
+  "mother": {
+    "name": "Manjula (synthetic)"
+  },
+  "delivery": {
+    "date": "2026-12-04",
+    "type": "assisted",
+    "discharge_date": "2026-12-07",
+    "hospital": "Synthetic District Hospital, Mandya",
+    "baby_birth_weight_g": 3500
+  },
+  "risk_factors": [
+    "Moderate anaemia, Hb 9.2 g/dL",
+    "Hypothyroidism, on treatment"
+  ],
+  "medications": [
+    {
+      "name": "Levothyroxine 50 mcg",
+      "times": [
+        "08:00"
+      ],
+      "end_date": null
+    },
+    {
+      "name": "Metronidazole 400 mg",
+      "times": [
+        "08:00",
+        "14:00",
+        "20:00"
+      ],
+      "end_date": "2026-12-11"
+    },
+    {
+      "name": "Ferrous sulphate + Folic acid",
+      "times": [
+        "08:00"
+      ],
+      "end_date": "2027-03-16"
+    },
+    {
+      "name": "Calcium 500 mg + Vitamin D3",
+      "times": [
+        "08:00",
+        "14:00"
+      ],
+      "end_date": "2027-03-06"
+    }
+  ],
+  "appointments": [
+    {
+      "title": "Episiotomy wound check",
+      "date": "2026-12-15",
+      "time": "10:00"
+    },
+    {
+      "title": "6-week postnatal check-up",
+      "date": "2027-01-15",
+      "time": "10:00"
+    }
+  ]
+}

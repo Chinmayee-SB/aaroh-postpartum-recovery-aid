@@ -1,0 +1,23 @@
+{
+ "result": [
+  {
+   "symptom": "bleeding",
+   "code": "bleeding",
+   "subject": "mother",
+   "negated": false,
+   "severity": "mild",
+   "confidence": 1.0,
+   "quote": "ರಕ್ತಸ್ರಾವ ಈಗ ತುಂಬಾ ಕಡಿಮೆ ಆಗಿದೆ"
+  },
+  {
+   "symptom": "blood clots",
+   "code": "heavy_bleeding",
+   "subject": "mother",
+   "negated": true,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಹೆಪ್ಪು ಏನು ಇಲ್ಲ"
+  }
+ ],
+ "at": "2026-12-13T12:10:38"
+}

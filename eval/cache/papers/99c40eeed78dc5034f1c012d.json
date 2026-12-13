@@ -1,0 +1,118 @@
+{
+ "result": {
+  "reading": {
+   "patient_name": "Rekha (synthetic)",
+   "patient_age": 25,
+   "delivery": {
+    "date": "2026-11-18",
+    "type": "vaginal",
+    "type_text": "Normal vaginal delivery with episiotomy",
+    "indication": null,
+    "admission_date": "2026-11-17",
+    "discharge_date": "2026-11-20",
+    "hospital": "SYNTHETIC GENERAL HOSPITAL, HASSAN",
+    "baby": "Live female baby, 3.4 kg",
+    "baby_birth_weight_g": 3400
+   },
+   "risk_factors": [
+    "Hypothyroidism, on treatment",
+    "Type 2 diabetes mellitus"
+   ],
+   "instructions": [
+    "Sitz bath twice daily. Keep the stitches clean and dry.",
+    "Exclusive breastfeeding, on demand.",
+    "Iron-rich diet. Drink plenty of fluids.",
+    "Medicines as per prescription attached."
+   ],
+   "warning_signs": [
+    "Heavy bleeding or clots",
+    "fever",
+    "severe headache or blurred vision",
+    "fits",
+    "breathlessness",
+    "foul-smelling discharge",
+    "wound pain or swelling"
+   ],
+   "medications": [
+    {
+     "name": "Levothyroxine 50 mcg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-0",
+     "frequency_text": "1-0-0",
+     "as_needed": false,
+     "duration_value": null,
+     "duration_unit": null,
+     "instructions": "empty stomach",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Metformin 500 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-1",
+     "frequency_text": "1-0-1",
+     "as_needed": false,
+     "duration_value": 6,
+     "duration_unit": "weeks",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Ferrous sulphate + Folic acid",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-0",
+     "frequency_text": "1-0-0",
+     "as_needed": false,
+     "duration_value": 100,
+     "duration_unit": "days",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Calcium 500 mg + Vitamin D3",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-1",
+     "frequency_text": "1-0-1",
+     "as_needed": false,
+     "duration_value": 6,
+     "duration_unit": "weeks",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    }
+   ],
+   "appointments": [
+    {
+     "title": "Episiotomy wound check",
+     "kind": "stitch_check",
+     "date": null,
+     "time": null,
+     "after_value": 1,
+     "after_unit": "weeks",
+     "location": "OPD 2",
+     "confidence": 1.0
+    },
+    {
+     "title": "6-week postnatal check-up",
+     "kind": "postnatal_6_week",
+     "date": "2026-12-30",
+     "time": "09:30",
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 2",
+     "confidence": 1.0
+    }
+   ],
+   "unreadable": []
+  },
+  "model": "gemini-3.1-flash-lite",
+  "seconds": 5.2
+ },
+ "at": "2026-12-12T23:56:52"
+}

@@ -80,6 +80,8 @@ class ConversationState(TypedDict, total=False):
     reply: str | None
     reply_kind: str
     reply_document: str | None  # a PDF to attach (REPORT, SHARE)
+    reply_suffix: str | None  # fixed lines from the safety rules, added under any reply (helpline)
+    reply_audio: str | None  # a fixed voice note sent after the reply (calm note for low mood)
 
 
 # ---------------------------------------------------------------- nodes
@@ -192,7 +194,9 @@ def safety(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
         message_id=state.get("message_id"),
         channel=config["configurable"]["channel"],
     )
-    update: dict[str, Any] = {"safety_level": assessment.level, "pending_ask": outcome.pending_ask}
+    update: dict[str, Any] = {"safety_level": assessment.level, "pending_ask": outcome.pending_ask,
+                              "reply_suffix": outcome.suffix,
+                              "reply_audio": str(outcome.audio) if outcome.audio else None}  # fmt: skip
     if outcome.reply:
         update.update(reply=outcome.reply, reply_kind=MessageKind.safety.value)
     return update
@@ -299,7 +303,9 @@ def _agent_safety_reply(state: ConversationState) -> str | None:
 
 def send(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
     conf = config["configurable"]
-    reply = state.get("reply") or replies.AGENT_UNAVAILABLE
+    answer = state.get("reply") or replies.AGENT_UNAVAILABLE
+    suffix = state.get("reply_suffix")
+    reply = f"{answer}\n\n{suffix}" if suffix and suffix not in answer else answer
     document = state.get("reply_document")
     get_channel(conf["channel"]).send(
         OutgoingMessage(
@@ -310,10 +316,17 @@ def send(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
             document=Path(document) if document else None,
         )
     )
+    if state.get("reply_audio"):
+        get_channel(conf["channel"]).send(
+            OutgoingMessage(phone=conf["thread_id"], mother_id=state["mother_id"], text="",
+                            kind=MessageKind.reply, audio=Path(state["reply_audio"]))  # fmt: skip
+        )
     # Keep memory complete: replies that did not come from the agent are added here.
     last = state["messages"][-1] if state.get("messages") else None
     if isinstance(last, AIMessage) and message_text(last) == reply:
         return {}
+    if isinstance(last, AIMessage) and message_text(last) == answer:  # same answer, plus the fixed lines
+        return {"messages": [AIMessage(content=reply, id=last.id)]}
     return {"messages": [AIMessage(content=reply)]}
 
 
@@ -424,6 +437,8 @@ def handle_incoming(msg: IncomingMessage) -> None:
             "reply": None,
             "reply_kind": MessageKind.reply.value,
             "reply_document": None,
+            "reply_suffix": None,
+            "reply_audio": None,
         }
         config: RunnableConfig = {
             "configurable": {

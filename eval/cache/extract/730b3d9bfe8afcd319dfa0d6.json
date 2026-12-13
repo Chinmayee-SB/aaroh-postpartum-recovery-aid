@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "seizure",
+   "code": "seizure",
+   "subject": "mother",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ನನಗೆ ಫಿಟ್ಸ್ ಬಂತು"
+  }
+ ],
+ "at": "2026-12-13T12:05:10"
+}

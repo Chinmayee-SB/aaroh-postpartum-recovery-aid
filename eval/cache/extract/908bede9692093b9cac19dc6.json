@@ -1,0 +1,23 @@
+{
+ "result": [
+  {
+   "symptom": "heavy bleeding",
+   "code": "heavy_bleeding",
+   "subject": "mother",
+   "negated": false,
+   "severity": "severe",
+   "confidence": 1.0,
+   "quote": "ದೊಡ್ಡ ದೊಡ್ಡ ರಕ್ತದ ಹೆಪ್ಪು ಬರ್ತಾ ಇದೆ"
+  },
+  {
+   "symptom": "anxiety",
+   "code": "low_mood",
+   "subject": "mother",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 0.9,
+   "quote": "ಭಯ ಆಗ್ತಿದೆ"
+  }
+ ],
+ "at": "2026-12-12T23:59:47"
+}

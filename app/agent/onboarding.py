@@ -167,14 +167,21 @@ def summary_for(session: Session, mother: Mother) -> str:
 
 
 def handle_answer(session: Session, mother: Mother, text: str | None) -> replies.Reply | None:
-    """If `text` answers the onboarding step, her SHARE choice or a pending check-in,
-    apply it and return the reply. Otherwise None. Caller commits."""
+    """If `text` answers the onboarding step, her SHARE choice, the call offer or a
+    pending check-in, apply it and return the reply. Otherwise None. Caller commits."""
     if mother.onboarding_step:
         reply = _onboarding(session, mother, text)
     elif mother.pending_action == "share":
         from app.reports.sharing import handle_share_answer  # local: avoids an import cycle
 
         return handle_share_answer(session, mother, text)
+    elif mother.pending_action == "call_offer":
+        from app.support.mood import handle_call_answer
+
+        answer = handle_call_answer(session, mother, text)
+        if answer is not None or mother.checkin_pending_at is None:
+            return answer
+        reply = _checkin(session, mother, text)  # not a call request: maybe a check-in answer
     elif mother.checkin_pending_at is not None:
         reply = _checkin(session, mother, text)
     else:

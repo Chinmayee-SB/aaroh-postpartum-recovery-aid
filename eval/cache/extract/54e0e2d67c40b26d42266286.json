@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "heavy bleeding",
+   "code": "heavy_bleeding",
+   "subject": "mother",
+   "negated": false,
+   "severity": "severe",
+   "confidence": 1.0,
+   "quote": "ತುಂಬಾ ರಕ್ತ ಹೋಗ್ತಾ ಇದೆ, ಒಂದು ಗಂಟೆಯಲ್ಲೇ ಪ್ಯಾಡ್ ಪೂರ್ತಿ ಒದ್ದೆ ಆಗ್ತಿದೆ."
+  }
+ ],
+ "at": "2026-12-13T12:04:27"
+}

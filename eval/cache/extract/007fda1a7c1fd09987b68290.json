@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "poor sleep",
+   "code": "poor_sleep",
+   "subject": "mother",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ನಿದ್ದೆ ಸರಿಯಾಗಿ ಆಗ್ತಿಲ್ಲ"
+  }
+ ],
+ "at": "2026-12-13T12:12:31"
+}

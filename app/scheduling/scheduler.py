@@ -1,4 +1,4 @@
-"""Reminders and check-ins. A background job runs `tick()` every minute.
+"""Reminders, check-ins and small support steps. A background job runs `tick()` every minute.
 
 For each mother who is active, has finished onboarding and has a verified plan:
   policies.due_messages()  -> what is due now (morning / evening reminder, check-in)
@@ -87,7 +87,8 @@ def _views(session: Session, mother: Mother) -> tuple[MotherView, list[MedView],
                                   Appointment.status == AppointmentStatus.scheduled)
     ).all()  # fmt: skip
     view = MotherView(mother.name, mother.morning_reminder_time, mother.evening_reminder_time,
-                      mother.checkin_enabled, mother.checkin_time, mother.checkin_every_days)  # fmt: skip
+                      mother.checkin_enabled, mother.checkin_time, mother.checkin_every_days,
+                      mother.support_from)  # fmt: skip
     return (
         view,
         [MedView(m.name, m.dose, tuple(m.times), m.instructions, m.start_date, m.end_date) for m in meds],

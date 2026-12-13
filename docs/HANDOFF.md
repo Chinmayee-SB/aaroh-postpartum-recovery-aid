@@ -53,4 +53,6 @@ docs/HANDOFF.md    this file
 - [x] Create the Meta developer app, add your number to the WhatsApp test number's recipients, and put the `META_*` values in `.env`.
 - [ ] Put all keys in `.env` yourself (never in chat).
 - [ ] Get the Kannada replies checked by someone who reads Kannada well (after Phase 1 writes them).
-- [ ] Start recording the 30 Kannada clips on Dec 11 (15 with danger signs, 15 safe, including negations and baby cases).
+- [x] 30 Kannada clips: made with the macOS Kannada voice (`data/synthetic/voice/`). Optional: record your own voice reading `clips.yaml` and save under the same names in `data/synthetic/voice/eval/`, then rerun `python -m eval.run --only voice`.
+- [ ] Check the Kannada in `data/synthetic/voice/clips.yaml` (the eval scripts).
+- [ ] Check the Kannada support texts at the end of `app/agent/replies.py` (call offer, voice script, 5 small steps). Then `python -m app.support.make_voice` to remake the voice note. Calm voice note now uses a person's recording (`data/synthetic/voice/mine/calm_voice.m4a`, gitignored); to replace it, `python -m app.support.make_voice <file>`.

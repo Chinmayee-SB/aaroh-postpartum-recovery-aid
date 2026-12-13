@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "seizure",
+   "code": "seizure",
+   "subject": "mother",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ಮುಂಚೆ ನನಗೆ ಟಿಪ್ಸ್ ಬಂತು ಅಂತ ನನ್ನ ಗಂಡ ಹೇಳ್ತಿದ್ದಾರೆ"
+  }
+ ],
+ "at": "2026-12-13T12:05:17"
+}

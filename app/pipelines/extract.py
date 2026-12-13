@@ -56,11 +56,17 @@ stitches, fever, breathing, mood, sleep, feeding, and anything about the baby's 
 Rules:
 - Only what she actually says. Never add, guess or diagnose.
 - A question with no symptom ("which tablet at night?") has no observations.
+- Only problems. Do not list what she says is fine or going well ("feeding well",
+  "sleeping well", "I am fine"): those are not observations.
 - Negation: "no fever", "jvara illa", "illa" after a symptom -> negated = true.
 - Subject: the messages come from the mother. Use "mother" when she speaks about herself
   ("I", "my") or about something only she can have after birth (stitches, wound, vaginal
   bleeding, breasts, milk supply, her mood). Use "baby" when she names the baby
-  ("magu", "maguvige", "baby"). Use "unclear" only when it could be either.
+  ("magu", "maguvige", "baby") as having the problem. Normal baby behaviour given only as the
+  reason for her own problem ("baby wakes at night, so I cannot sleep") is one observation
+  about the mother (poor sleep), not about the baby. Use "unclear" only when it could be either.
+- Feeling alone counts as low mood: "no one helps me", "yaaru help maadtilla", "no one
+  listens", "I am alone". If she is also tired, list both: tiredness AND low_mood.
 - Severity is how she describes it, not how serious you think it is.
   "a lot", "tumba", "jaasti", "very" -> severe; "a little", "swalpa" -> mild.
 - quote must be copied exactly from her message.

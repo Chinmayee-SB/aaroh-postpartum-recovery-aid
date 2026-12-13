@@ -1,0 +1,23 @@
+{
+ "result": [
+  {
+   "symptom": "leg pain",
+   "code": "leg_pain_swelling",
+   "subject": "mother",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಬಲಗಾಲಿನ ಮೀನಖಂಡ ನೋವು"
+  },
+  {
+   "symptom": "leg swelling and redness",
+   "code": "leg_pain_swelling",
+   "subject": "mother",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಒಂದೇ ಕಾಲು ಊದಿಕೊಂಡು ಕೆಂಪಾಗಿದೆ"
+  }
+ ],
+ "at": "2026-12-13T00:06:26"
+}

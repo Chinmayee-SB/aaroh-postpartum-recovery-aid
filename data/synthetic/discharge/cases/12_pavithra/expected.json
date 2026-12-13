@@ -1,0 +1,57 @@
+{
+  "mother": {
+    "name": "Pavithra (synthetic)"
+  },
+  "delivery": {
+    "date": "2026-12-01",
+    "type": "vaginal",
+    "discharge_date": "2026-12-03",
+    "hospital": "Synthetic General Hospital, Hassan",
+    "baby_birth_weight_g": 2700
+  },
+  "risk_factors": [
+    "Moderate anaemia, Hb 8.9 g/dL"
+  ],
+  "medications": [
+    {
+      "name": "Cefixime 200 mg",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2026-12-07"
+    },
+    {
+      "name": "Ferrous sulphate + Folic acid",
+      "times": [
+        "08:00"
+      ],
+      "end_date": "2027-03-02"
+    },
+    {
+      "name": "Calcium 500 mg + Vitamin D3",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2027-01-13"
+    },
+    {
+      "name": "Paracetamol 500 mg",
+      "times": [],
+      "end_date": null
+    }
+  ],
+  "appointments": [
+    {
+      "title": "Episiotomy wound check",
+      "date": "2026-12-08",
+      "time": null
+    },
+    {
+      "title": "6-week postnatal check-up",
+      "date": "2027-01-12",
+      "time": "10:00"
+    }
+  ]
+}

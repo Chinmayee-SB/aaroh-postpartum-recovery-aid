@@ -1,0 +1,128 @@
+{
+ "result": {
+  "reading": {
+   "patient_name": "Anitha (synthetic)",
+   "patient_age": 30,
+   "delivery": {
+    "date": "2026-12-02",
+    "type": "assisted",
+    "type_text": "Outlet forceps delivery with episiotomy",
+    "indication": null,
+    "admission_date": "2026-12-01",
+    "discharge_date": "2026-12-05",
+    "hospital": "SYNTHETIC DISTRICT HOSPITAL, MANDYA",
+    "baby": "Live female baby, 2.75 kg, cried at birth. Mother and baby stable.",
+    "baby_birth_weight_g": 2750
+   },
+   "risk_factors": [
+    "Gestational hypertension (BP 155/96)"
+   ],
+   "instructions": [
+    "Sitz bath twice daily",
+    "Keep the stitches clean and dry",
+    "Exclusive breastfeeding, on demand",
+    "Iron-rich diet",
+    "Drink plenty of fluids"
+   ],
+   "warning_signs": [
+    "Heavy bleeding or clots",
+    "Fever",
+    "Severe headache or blurred vision",
+    "Fits",
+    "Breathlessness",
+    "Foul-smelling discharge",
+    "Wound pain or swelling"
+   ],
+   "medications": [
+    {
+     "name": "Nifedipine 10 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-1",
+     "frequency_text": "1-0-1",
+     "as_needed": false,
+     "duration_value": 7,
+     "duration_unit": "days",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Metronidazole 400 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "TDS",
+     "as_needed": false,
+     "duration_value": 5,
+     "duration_unit": "days",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Ferrous sulphate + Folic acid",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "OD",
+     "as_needed": false,
+     "duration_value": 100,
+     "duration_unit": "days",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Calcium 500 mg + Vitamin D3",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-1-0",
+     "frequency_text": "1-1-0",
+     "as_needed": false,
+     "duration_value": 3,
+     "duration_unit": "months",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    }
+   ],
+   "appointments": [
+    {
+     "title": "Episiotomy wound check",
+     "kind": "stitch_check",
+     "date": null,
+     "time": null,
+     "after_value": 1,
+     "after_unit": "weeks",
+     "location": "OPD 3",
+     "confidence": 1.0
+    },
+    {
+     "title": "BP review",
+     "kind": "bp_check",
+     "date": "2026-12-09",
+     "time": "09:00",
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 3",
+     "confidence": 1.0
+    },
+    {
+     "title": "6-week postnatal check-up",
+     "kind": "postnatal_6_week",
+     "date": "2027-01-13",
+     "time": "10:00",
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 3",
+     "confidence": 1.0
+    }
+   ],
+   "unreadable": []
+  },
+  "model": "gemini-3.1-flash-lite",
+  "seconds": 4.6
+ },
+ "at": "2026-12-12T23:56:22"
+}

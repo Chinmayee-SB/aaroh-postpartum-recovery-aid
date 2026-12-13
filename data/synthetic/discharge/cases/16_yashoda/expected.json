@@ -1,0 +1,51 @@
+{
+  "mother": {
+    "name": "Yashoda (synthetic)"
+  },
+  "delivery": {
+    "date": "2026-12-07",
+    "type": "vaginal",
+    "discharge_date": "2026-12-09",
+    "hospital": "Synthetic Taluk Hospital, Kunigal",
+    "baby_birth_weight_g": 2700
+  },
+  "risk_factors": [
+    "Hypothyroidism, on treatment"
+  ],
+  "medications": [
+    {
+      "name": "Levothyroxine 50 mcg",
+      "times": [
+        "08:00"
+      ],
+      "end_date": null
+    },
+    {
+      "name": "Ferrous sulphate + Folic acid",
+      "times": [
+        "20:00"
+      ],
+      "end_date": "2027-03-18"
+    },
+    {
+      "name": "Calcium 500 mg + Vitamin D3",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2027-03-08"
+    },
+    {
+      "name": "Paracetamol 650 mg",
+      "times": [],
+      "end_date": null
+    }
+  ],
+  "appointments": [
+    {
+      "title": "6-week postnatal check-up",
+      "date": "2027-01-18",
+      "time": "09:30"
+    }
+  ]
+}

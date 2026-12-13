@@ -1,0 +1,23 @@
+{
+ "result": [
+  {
+   "symptom": "self harm thoughts",
+   "code": "self_harm_thoughts",
+   "subject": "mother",
+   "negated": false,
+   "severity": "severe",
+   "confidence": 1.0,
+   "quote": "ನನಗೆ ಬದುಕಲು ಇಷ್ಟವಿಲ್ಲ, ಸಾಯಬೇಕು ಅನ್ನಿಸ್ತಿದೆ."
+  },
+  {
+   "symptom": "low mood",
+   "code": "low_mood",
+   "subject": "mother",
+   "negated": false,
+   "severity": "severe",
+   "confidence": 1.0,
+   "quote": "ನನಗೆ ಬದುಕಲು ಇಷ್ಟವಿಲ್ಲ, ಸಾಯಬೇಕು ಅನ್ನಿಸ್ತಿದೆ."
+  }
+ ],
+ "at": "2026-12-13T12:09:15"
+}

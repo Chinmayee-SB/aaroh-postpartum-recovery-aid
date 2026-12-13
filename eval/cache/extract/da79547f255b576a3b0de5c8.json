@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "constipation",
+   "code": "constipation",
+   "subject": "mother",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಎರಡು ದಿನದಿಂದ ಮಲಬದ್ಧತೆ ಇದೆ."
+  }
+ ],
+ "at": "2026-12-13T00:23:18"
+}

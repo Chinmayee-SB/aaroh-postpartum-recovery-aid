@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "back pain",
+   "code": "other",
+   "subject": "mother",
+   "negated": false,
+   "severity": "mild",
+   "confidence": 1.0,
+   "quote": "ಸ್ವಲ್ಪ ಬೆನ್ನು ನೋವು ಇದೆ"
+  }
+ ],
+ "at": "2026-12-13T00:26:06"
+}

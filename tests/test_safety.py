@@ -349,3 +349,56 @@ def test_timeline_shows_alerts_and_rule_label(
 
 def test_levels_constant_is_ordered() -> None:
     assert LEVELS == ("monitor", "unclear", "urgent", "emergency")
+
+
+# ---------------------------------------------------------------- low mood: helpline + dashboard
+
+
+def test_low_mood_gets_helpline_and_dashboard_alert(
+    client: TestClient, session: Session, fake_llm: FakeChatModel
+) -> None:
+    fake_llm.extraction = [extracted("low_mood", quote="avaga avaga alabeku anisutte")]
+    fake_llm.agent_responses = [AIMessage(content="ಕೇಳಿ ಬೇಸರವಾಯಿತು.\n\nI am sorry you feel this way.")]
+    _send(client, "avaga avaga alabeku anisutte")
+
+    texts = [m for m in _outbound(session) if not m.attachment]
+    reply = texts[-1]
+    assert reply.kind == MessageKind.reply  # the agent still answers
+    assert reply.body.startswith("ಕೇಳಿ ಬೇಸರವಾಯಿತು.") and rulebook().extra["mental_health"]["en"] in reply.body
+    assert reply.body.count("14416") == 2  # Kannada and English, once each
+
+    (alert,) = _alerts(session)
+    assert (alert.level, alert.rule_id, alert.notified) == (AlertLevel.monitor, "M-MOOD", [])
+    assert _last_reply(session, RAVI) is None  # her contacts are not told
+    assert "avaga avaga alabeku" in client.get("/dashboard").text
+
+
+def _outbound(session: Session, phone: str = LAKSHMI_PHONE) -> list[Message]:
+    return list(session.exec(
+        select(Message).where(Message.phone == phone, Message.direction == Direction.outbound).order_by(col(Message.id))
+    ).all())  # fmt: skip
+
+
+def test_helpline_is_not_doubled_on_an_urgent_reply(
+    client: TestClient, session: Session, fake_llm: FakeChatModel
+) -> None:
+    fake_llm.extraction = [extracted("fever", quote="jvara ide"), extracted("low_mood", quote="tumba bejaru")]
+    _send(client, "jvara ide, tumba bejaru")
+    reply = next(m for m in reversed(_outbound(session)) if not m.attachment)
+    assert reply.kind == MessageKind.safety and reply.body.count("14416") == 2
+    assert sorted(a.rule_id or "" for a in _alerts(session)) == ["M-FEVER", "M-MOOD"]
+
+
+def test_low_mood_helpline_survives_an_agent_outage(
+    client: TestClient, session: Session, fake_llm: FakeChatModel
+) -> None:
+    fake_llm.extraction = [extracted("low_mood", quote="yaaru help maadalla")]
+    fake_llm.fail_agent = True
+    _send(client, "yaaru help maadalla")
+    body = next(m for m in reversed(_outbound(session)) if not m.attachment).body
+    assert body.startswith(replies.AGENT_UNAVAILABLE) and "14416" in body
+
+
+def test_flag_is_only_for_monitor_rules() -> None:
+    flagged = [r for r in rulebook().rules if r.flag]
+    assert flagged and all(r.level == "monitor" for r in flagged)

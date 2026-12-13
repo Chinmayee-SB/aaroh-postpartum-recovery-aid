@@ -1,0 +1,23 @@
+{
+ "result": [
+  {
+   "symptom": "baby not feeding",
+   "code": "feeding_difficulty",
+   "subject": "baby",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಮಗು ಬೆಳಗ್ಗೆಯಿಂದ ಹಾಲು ಕುಡಿತಿಲ್ಲ"
+  },
+  {
+   "symptom": "excessive sleep",
+   "code": "other",
+   "subject": "baby",
+   "negated": false,
+   "severity": "severe",
+   "confidence": 1.0,
+   "quote": "ತುಂಬಾ ನಿದ್ದೆ ಮಾಡ್ತಿದೆ"
+  }
+ ],
+ "at": "2026-12-13T00:50:06"
+}

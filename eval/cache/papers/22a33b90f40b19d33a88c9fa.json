@@ -1,0 +1,142 @@
+{
+ "result": {
+  "reading": {
+   "patient_name": "Asha (synthetic)",
+   "patient_age": 28,
+   "delivery": {
+    "date": "2026-11-27",
+    "type": "c_section",
+    "type_text": "Emergency LSCS",
+    "indication": "non-progress of labour",
+    "admission_date": "2026-11-26",
+    "discharge_date": "2026-12-01",
+    "hospital": "SYNTHETIC DISTRICT HOSPITAL, MANDYA",
+    "baby": "Live female baby, 2.6 kg, cried at birth. Mother and baby stable.",
+    "baby_birth_weight_g": 2600
+   },
+   "risk_factors": [
+    "Gestational hypertension (BP 150/97)",
+    "Term pregnancy"
+   ],
+   "instructions": [
+    "Keep the wound clean and dry.",
+    "Exclusive breastfeeding, on demand.",
+    "Iron-rich diet.",
+    "Drink plenty of fluids.",
+    "Medicines as per prescription attached."
+   ],
+   "warning_signs": [
+    "Heavy bleeding or clots",
+    "fever",
+    "severe headache or blurred vision",
+    "fits",
+    "breathlessness",
+    "foul-smelling discharge",
+    "wound pain or swelling"
+   ],
+   "medications": [
+    {
+     "name": "Nifedipine 10 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-1",
+     "frequency_text": "1-0-1",
+     "as_needed": false,
+     "duration_value": 7,
+     "duration_unit": "days",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Cefixime 200 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "BD",
+     "as_needed": false,
+     "duration_value": 5,
+     "duration_unit": "days",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Diclofenac 50 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-1",
+     "frequency_text": "1-0-1",
+     "as_needed": false,
+     "duration_value": 3,
+     "duration_unit": "days",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Ferrous sulphate + Folic acid",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-0",
+     "frequency_text": "1-0-0",
+     "as_needed": false,
+     "duration_value": 3,
+     "duration_unit": "months",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Calcium 500 mg + Vitamin D3",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-1",
+     "frequency_text": "1-0-1",
+     "as_needed": false,
+     "duration_value": 6,
+     "duration_unit": "weeks",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    }
+   ],
+   "appointments": [
+    {
+     "title": "Suture removal",
+     "kind": "stitch_check",
+     "date": "2026-12-05",
+     "time": null,
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 2",
+     "confidence": 1.0
+    },
+    {
+     "title": "BP review",
+     "kind": "bp_check",
+     "date": "2026-12-04",
+     "time": "09:00",
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 2",
+     "confidence": 1.0
+    },
+    {
+     "title": "6-week postnatal check-up",
+     "kind": "postnatal_6_week",
+     "date": "2027-01-08",
+     "time": null,
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 2",
+     "confidence": 1.0
+    }
+   ],
+   "unreadable": []
+  },
+  "model": "gemini-3.1-flash-lite",
+  "seconds": 8.0
+ },
+ "at": "2026-12-12T23:57:36"
+}

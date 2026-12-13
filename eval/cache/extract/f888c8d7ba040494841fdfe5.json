@@ -1,0 +1,23 @@
+{
+ "result": [
+  {
+   "symptom": "breathing difficulty",
+   "code": "breathing_difficulty",
+   "subject": "mother",
+   "negated": true,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಉಸಿರಾಟದ ತೊಂದರೆ ಏನು ಇಲ್ಲ"
+  },
+  {
+   "symptom": "chest pain",
+   "code": "chest_pain",
+   "subject": "mother",
+   "negated": true,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಎದೆ ನೋವು ಇಲ್ಲ"
+  }
+ ],
+ "at": "2026-12-13T12:10:49"
+}

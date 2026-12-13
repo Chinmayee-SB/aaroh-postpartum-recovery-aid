@@ -1,0 +1,65 @@
+{
+  "mother": {
+    "name": "Bhavya (synthetic)"
+  },
+  "delivery": {
+    "date": "2026-11-18",
+    "type": "vaginal",
+    "discharge_date": "2026-11-20",
+    "hospital": "Synthetic District Hospital, Chitradurga",
+    "baby_birth_weight_g": 3600
+  },
+  "risk_factors": [
+    "Type 2 diabetes mellitus"
+  ],
+  "medications": [
+    {
+      "name": "Metformin 500 mg",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2026-12-31"
+    },
+    {
+      "name": "Amoxicillin + Clavulanic acid 625 mg",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2026-11-24"
+    },
+    {
+      "name": "Ferrous sulphate + Folic acid",
+      "times": [
+        "20:00"
+      ],
+      "end_date": "2027-02-17"
+    },
+    {
+      "name": "Calcium 500 mg + Vitamin D3",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2027-02-17"
+    },
+    {
+      "name": "Paracetamol 650 mg",
+      "times": [],
+      "end_date": null
+    }
+  ],
+  "appointments": [
+    {
+      "title": "Episiotomy wound check",
+      "date": "2026-11-27",
+      "time": null
+    },
+    {
+      "title": "6-week postnatal check-up",
+      "date": "2026-12-30",
+      "time": "10:00"
+    }
+  ]
+}

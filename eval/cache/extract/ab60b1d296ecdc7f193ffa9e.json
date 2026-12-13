@@ -1,0 +1,23 @@
+{
+ "result": [
+  {
+   "symptom": "fever",
+   "code": "fever",
+   "subject": "baby",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಮಗುವಿಗೆ ಜ್ವರ ಇದೆ"
+  },
+  {
+   "symptom": "jaundice",
+   "code": "other",
+   "subject": "baby",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಮೈ ಹಳದಿ ಆಗಿದೆ"
+  }
+ ],
+ "at": "2026-12-13T01:05:37"
+}

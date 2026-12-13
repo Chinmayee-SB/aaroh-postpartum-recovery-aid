@@ -1,0 +1,62 @@
+{
+  "mother": {
+    "name": "Divya (synthetic)"
+  },
+  "delivery": {
+    "date": "2026-11-27",
+    "type": "c_section",
+    "discharge_date": "2026-12-01",
+    "hospital": "Synthetic District Hospital, Mandya",
+    "baby_birth_weight_g": 3100
+  },
+  "risk_factors": [],
+  "medications": [
+    {
+      "name": "Cefixime 200 mg",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2026-12-05"
+    },
+    {
+      "name": "Pantoprazole 40 mg",
+      "times": [
+        "08:00"
+      ],
+      "end_date": "2026-12-07"
+    },
+    {
+      "name": "Ferrous sulphate + Folic acid",
+      "times": [
+        "08:00"
+      ],
+      "end_date": "2027-03-10"
+    },
+    {
+      "name": "Calcium 500 mg + Vitamin D3",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2027-01-11"
+    },
+    {
+      "name": "Paracetamol 650 mg",
+      "times": [],
+      "end_date": null
+    }
+  ],
+  "appointments": [
+    {
+      "title": "Suture removal",
+      "date": "2026-12-08",
+      "time": null
+    },
+    {
+      "title": "6-week postnatal check-up",
+      "date": "2027-01-08",
+      "time": "09:30"
+    }
+  ]
+}

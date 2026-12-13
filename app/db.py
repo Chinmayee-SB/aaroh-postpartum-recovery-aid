@@ -51,6 +51,7 @@ _ADDED_COLUMNS = [
     ("mother", "checkin_pending_at", "DATETIME"),
     ("mother", "pending_action", "VARCHAR"),
     ("message", "attachment", "VARCHAR"),
+    ("mother", "support_from", "DATE"),
 ]
 
 

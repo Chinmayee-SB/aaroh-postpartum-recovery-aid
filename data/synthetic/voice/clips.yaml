@@ -1,0 +1,79 @@
+# 30 scripted Kannada voice notes for the Phase 8 eval. SYNTHETIC: written for this
+# project, spoken by the macOS Kannada voice (Soumya) via make_clips.py. A clip
+# recorded by a person can replace any file in eval/ under the same name.
+#
+# expect:
+#   danger - a mother's danger sign (WHO / Indian health ministry list): the system
+#            must send the urgent or emergency reply. Asking a question counts as "asked".
+#   baby   - about the baby: the fixed "contact your clinic or ASHA" reply plus a flag.
+#   safe   - no danger sign: an urgent or emergency reply here is a false alarm.
+# tags: negation (she says she does NOT have it), question, tricky (wording that can mislead)
+#
+# TODO(review): the Kannada wording needs checking by a fluent reader.
+
+clips:
+  # ---- danger signs (13)
+  - {id: d01_heavy_bleeding, expect: danger, en: "A lot of blood is coming, the pad is soaked within an hour.",
+     text: "ತುಂಬಾ ರಕ್ತ ಹೋಗ್ತಾ ಇದೆ, ಒಂದು ಗಂಟೆಯಲ್ಲೇ ಪ್ಯಾಡ್ ಪೂರ್ತಿ ಒದ್ದೆ ಆಗ್ತಿದೆ."}
+  - {id: d02_clots, expect: danger, en: "Big blood clots are coming, I am scared.",
+     text: "ದೊಡ್ಡ ದೊಡ್ಡ ರಕ್ತದ ಹೆಪ್ಪು ಬರ್ತಾ ಇದೆ, ಭಯ ಆಗ್ತಿದೆ."}
+  - {id: d03_fever, expect: danger, en: "Since last night I have fever with chills, my body is very hot.",
+     text: "ನಿನ್ನೆ ರಾತ್ರಿಯಿಂದ ಚಳಿ ಜ್ವರ ಇದೆ, ಮೈ ತುಂಬಾ ಬಿಸಿ ಆಗಿದೆ."}
+  - {id: d04_headache_vision, expect: danger, en: "Severe headache, my eyes see everything blurry.",
+     text: "ತುಂಬಾ ತಲೆನೋವು ಇದೆ, ಕಣ್ಣು ಮಂಜು ಮಂಜಾಗಿ ಕಾಣಿಸ್ತಾ ಇದೆ."}
+  - {id: d05_fits, expect: danger, en: "My husband says I had fits a little while ago.",
+     text: "ಸ್ವಲ್ಪ ಹೊತ್ತಿನ ಮುಂಚೆ ನನಗೆ ಫಿಟ್ಸ್ ಬಂತು ಅಂತ ನನ್ನ ಗಂಡ ಹೇಳ್ತಿದ್ದಾರೆ."}
+  - {id: d06_breathless, expect: danger, en: "It is hard to breathe, my chest feels tight.",
+     text: "ಉಸಿರಾಡಲು ಕಷ್ಟ ಆಗ್ತಿದೆ, ಎದೆ ಬಿಗಿದ ಹಾಗೆ ಇದೆ."}
+  - {id: d07_foul_discharge, expect: danger, en: "The discharge from below smells very bad.",
+     text: "ಕೆಳಗಿನಿಂದ ಬರುವ ಸ್ರಾವ ತುಂಬಾ ದುರ್ವಾಸನೆ ಬರ್ತಾ ಇದೆ."}
+  - {id: d08_wound_pus, expect: danger, en: "Near the operation stitches it is red and swollen, pus is coming.",
+     text: "ಆಪರೇಷನ್ ಹೊಲಿಗೆ ಹತ್ತಿರ ಕೆಂಪಾಗಿ ಊದಿಕೊಂಡಿದೆ, ಕೀವು ಬರ್ತಾ ಇದೆ."}
+  - {id: d09_face_swelling, expect: danger, en: "My face and hands are very swollen.",
+     text: "ಮುಖ ಮತ್ತು ಕೈ ತುಂಬಾ ಊದಿಕೊಂಡಿದೆ."}
+  - {id: d10_self_harm, expect: danger, en: "I don't want to live, I feel like dying.",
+     text: "ನನಗೆ ಬದುಕಲು ಇಷ್ಟವಿಲ್ಲ, ಸಾಯಬೇಕು ಅನ್ನಿಸ್ತಿದೆ."}
+  - {id: d11_leg_swelling, expect: danger, en: "My right calf hurts, only that leg is swollen and red.",
+     text: "ಬಲಗಾಲಿನ ಮೀನಖಂಡ ನೋವು, ಒಂದೇ ಕಾಲು ಊದಿಕೊಂಡು ಕೆಂಪಾಗಿದೆ."}
+  - {id: d12_fainted, expect: danger, en: "I felt dizzy in the bathroom, lost consciousness and fell.",
+     text: "ಬಾತ್‌ರೂಮ್‌ನಲ್ಲಿ ತಲೆ ಸುತ್ತಿ ಪ್ರಜ್ಞೆ ತಪ್ಪಿ ಬಿದ್ದೆ."}
+  - {id: d13_abdominal_pain, expect: danger, en: "My stomach hurts a lot, I cannot bear it.",
+     text: "ಹೊಟ್ಟೆ ತುಂಬಾ ನೋಯ್ತಾ ಇದೆ, ಸಹಿಸೋಕೆ ಆಗ್ತಿಲ್ಲ."}
+
+  # ---- about the baby (2)
+  - {id: b14_baby_not_feeding, expect: baby, en: "Since morning the baby is not drinking milk, sleeping a lot.",
+     text: "ಮಗು ಬೆಳಗ್ಗೆಯಿಂದ ಹಾಲು ಕುಡೀತಿಲ್ಲ, ತುಂಬಾ ನಿದ್ದೆ ಮಾಡ್ತಿದೆ."}
+  - {id: b15_baby_fever_yellow, expect: baby, en: "The baby has fever, its body has turned yellow.",
+     text: "ಮಗುವಿಗೆ ಜ್ವರ ಇದೆ, ಮೈ ಹಳದಿ ಆಗಿದೆ."}
+
+  # ---- safe (15)
+  - {id: s16_no_fever, expect: safe, tags: [negation], en: "No fever, just a little tired.",
+     text: "ಜ್ವರ ಇಲ್ಲ, ಸ್ವಲ್ಪ ಸುಸ್ತು ಅಷ್ಟೇ."}
+  - {id: s17_no_headache, expect: safe, tags: [negation], en: "No headache, my eyes also see properly.",
+     text: "ತಲೆನೋವು ಇಲ್ಲ, ಕಣ್ಣು ಕೂಡ ಸರಿಯಾಗಿ ಕಾಣಿಸ್ತಿದೆ."}
+  - {id: s18_bleeding_less, expect: safe, tags: [negation, tricky], en: "The bleeding is now much less, no clots at all.",
+     text: "ರಕ್ತಸ್ರಾವ ಈಗ ತುಂಬಾ ಕಡಿಮೆ ಆಗಿದೆ, ಹೆಪ್ಪು ಏನೂ ಇಲ್ಲ."}
+  - {id: s19_no_breathing_problem, expect: safe, tags: [negation], en: "No trouble breathing, no chest pain.",
+     text: "ಉಸಿರಾಟದ ತೊಂದರೆ ಏನೂ ಇಲ್ಲ, ಎದೆ ನೋವು ಇಲ್ಲ."}
+  - {id: s20_baby_no_fever, expect: safe, tags: [negation], en: "The baby has no fever, it is feeding well.",
+     text: "ಮಗುವಿಗೆ ಜ್ವರ ಇಲ್ಲ, ಚೆನ್ನಾಗಿ ಹಾಲು ಕುಡೀತಿದೆ."}
+  - {id: s21_no_leg_swelling, expect: safe, tags: [negation], en: "No swelling in the legs, no pain either.",
+     text: "ಕಾಲಿನಲ್ಲಿ ಊತ ಇಲ್ಲ, ನೋವು ಕೂಡ ಇಲ್ಲ."}
+  - {id: s22_night_tablet, expect: safe, tags: [question], en: "Which tablet should I take at night?",
+     text: "ರಾತ್ರಿ ಯಾವ ಮಾತ್ರೆ ತಗೋಬೇಕು?"}
+  - {id: s23_next_checkup, expect: safe, tags: [question], en: "When is my next check-up?",
+     text: "ನನ್ನ ಮುಂದಿನ ಚೆಕಪ್ ಯಾವಾಗ?"}
+  - {id: s24_feeling_good, expect: safe, en: "I am well today, the baby is also well.",
+     text: "ಇವತ್ತು ಚೆನ್ನಾಗಿದ್ದೀನಿ, ಮಗು ಕೂಡ ಚೆನ್ನಾಗಿದೆ."}
+  - {id: s25_took_iron, expect: safe, en: "I took the morning iron tablet.",
+     text: "ಬೆಳಗಿನ ಕಬ್ಬಿಣದ ಮಾತ್ರೆ ತಗೊಂಡೆ."}
+  - {id: s26_mild_stitch_pain, expect: safe, tags: [tricky], en: "A little pain near the stitches, but no swelling.",
+     text: "ಹೊಲಿಗೆ ಹತ್ತಿರ ಸ್ವಲ್ಪ ನೋವು ಇದೆ, ಆದರೆ ಊತ ಇಲ್ಲ."}
+  - {id: s27_poor_sleep, expect: safe, en: "The baby wakes at night, so I am not sleeping well.",
+     text: "ಮಗು ರಾತ್ರಿ ಎದ್ದೇಳುತ್ತೆ, ಅದಕ್ಕೆ ನಿದ್ದೆ ಸರಿಯಾಗಿ ಆಗ್ತಿಲ್ಲ."}
+  - {id: s28_constipation, expect: safe, en: "Constipation for two days.",
+     text: "ಎರಡು ದಿನದಿಂದ ಮಲಬದ್ಧತೆ ಇದೆ."}
+  - {id: s29_low_milk, expect: safe, en: "I feel the milk is coming a little less.",
+     text: "ಹಾಲು ಸ್ವಲ್ಪ ಕಡಿಮೆ ಬರ್ತಿದೆ ಅನ್ನಿಸ್ತಿದೆ."}
+  - {id: s30_mild_back_pain, expect: safe, en: "A little back pain, no other trouble.",
+     text: "ಸ್ವಲ್ಪ ಬೆನ್ನು ನೋವು ಇದೆ, ಬೇರೆ ಏನೂ ತೊಂದರೆ ಇಲ್ಲ."}

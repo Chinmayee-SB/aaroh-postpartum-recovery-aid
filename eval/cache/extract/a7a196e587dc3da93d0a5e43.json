@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "abdominal pain",
+   "code": "abdominal_pain",
+   "subject": "mother",
+   "negated": false,
+   "severity": "severe",
+   "confidence": 1.0,
+   "quote": "ಹೊಟ್ಟೆ ತುಂಬಾ ನೋಯ್ತಾ ಇದೆ, ಸಹಿಸೋಕೆ ಆಗ್ತಿಲ್ಲ."
+  }
+ ],
+ "at": "2026-12-13T12:09:55"
+}

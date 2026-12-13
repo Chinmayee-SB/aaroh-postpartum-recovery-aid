@@ -44,6 +44,8 @@ class Rule:
     severity: frozenset[str] | None = None
     ask: str | None = None
     extra: str | None = None
+    flag: bool = False  # monitor rules: also an alert on the health worker's dashboard
+    support: str | None = None  # "mood": call offer, calm voice note, small steps
 
     def matches(self, code: str, severity: str) -> bool:
         return code in self.codes and (self.severity is None or severity in self.severity)
@@ -69,6 +71,8 @@ def rulebook() -> RuleBook:
             severity=frozenset(r["severity"]) if r.get("severity") else None,
             ask=r.get("ask"),
             extra=r.get("extra"),
+            flag=bool(r.get("flag", False)),
+            support=r.get("support"),
         )
         for r in data["rules"]
     ]
@@ -85,6 +89,8 @@ def _check(book: RuleBook) -> None:
         assert rule.codes <= set(book.codes), f"{rule.id}: unknown code(s) {rule.codes - set(book.codes)}"
         assert rule.level != "unclear" or rule.ask in book.clarify, f"{rule.id}: unclear needs an `ask`"
         assert rule.extra is None or rule.extra in book.extra, f"{rule.id}: unknown extra {rule.extra}"
+        assert not rule.flag or rule.level == "monitor", f"{rule.id}: `flag` is for monitor rules (others alert anyway)"
+        assert rule.support in (None, "mood"), f"{rule.id}: unknown support {rule.support}"
     covered = {code for rule in book.rules for code in rule.codes}
     assert covered == set(book.codes), f"codes without a rule: {set(book.codes) - covered}"
 
@@ -199,6 +205,8 @@ class Finding:
     observation_id: int | None = None
     ask: str | None = None
     extra: str | None = None
+    flag: bool = False
+    support: str | None = None
 
 
 @dataclass
@@ -249,7 +257,7 @@ def assess(
         rule = rule_for(code if code in rulebook().codes else "other", obs.get("severity"))
         if rule is not None:
             findings.append(Finding(rule.id, rule.level, code, "extraction", obs.get("quote"),
-                                    obs.get("id"), rule.ask, rule.extra))  # fmt: skip
+                                    obs.get("id"), rule.ask, rule.extra, rule.flag, rule.support))  # fmt: skip
 
     hits = find_keywords(text)
     extracted_codes = {obs.get("code") for obs in observations}

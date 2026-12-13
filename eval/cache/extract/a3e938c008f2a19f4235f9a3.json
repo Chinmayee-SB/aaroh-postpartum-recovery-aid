@@ -1,0 +1,23 @@
+{
+ "result": [
+  {
+   "symptom": "fever",
+   "code": "fever",
+   "subject": "baby",
+   "negated": true,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಮಗುವಿಗೆ ಜ್ವರ ಇಲ್ಲ"
+  },
+  {
+   "symptom": "feeding well",
+   "code": "other",
+   "subject": "baby",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಚೆನ್ನಾಗಿ ಹಾಲು ಕುಡಿತಿದೆ"
+  }
+ ],
+ "at": "2026-12-13T00:16:16"
+}

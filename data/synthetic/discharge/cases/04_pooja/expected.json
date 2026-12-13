@@ -1,0 +1,57 @@
+{
+  "mother": {
+    "name": "Pooja (synthetic)"
+  },
+  "delivery": {
+    "date": "2026-12-04",
+    "type": "vaginal",
+    "discharge_date": "2026-12-06",
+    "hospital": "Synthetic General Hospital, Hassan",
+    "baby_birth_weight_g": 2800
+  },
+  "risk_factors": [
+    "Type 2 diabetes mellitus"
+  ],
+  "medications": [
+    {
+      "name": "Metformin 500 mg",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2027-01-16"
+    },
+    {
+      "name": "Ferrous sulphate + Folic acid",
+      "times": [
+        "08:00"
+      ],
+      "end_date": "2027-03-05"
+    },
+    {
+      "name": "Calcium 500 mg + Vitamin D3",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2027-03-05"
+    },
+    {
+      "name": "Paracetamol 500 mg",
+      "times": [],
+      "end_date": null
+    }
+  ],
+  "appointments": [
+    {
+      "title": "Episiotomy wound check",
+      "date": "2026-12-14",
+      "time": "10:00"
+    },
+    {
+      "title": "6-week postnatal check-up",
+      "date": "2027-01-15",
+      "time": "10:00"
+    }
+  ]
+}

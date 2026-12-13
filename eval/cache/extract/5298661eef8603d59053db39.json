@@ -1,0 +1,23 @@
+{
+ "result": [
+  {
+   "symptom": "fever",
+   "code": "fever",
+   "subject": "mother",
+   "negated": true,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಜ್ವರ ಇಲ್ಲ"
+  },
+  {
+   "symptom": "tiredness",
+   "code": "tiredness",
+   "subject": "mother",
+   "negated": false,
+   "severity": "mild",
+   "confidence": 1.0,
+   "quote": "ಸ್ವಲ್ಪ ಸುಸ್ತು ಅಷ್ಟೇ"
+  }
+ ],
+ "at": "2026-12-13T12:10:19"
+}

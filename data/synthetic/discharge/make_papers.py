@@ -9,6 +9,8 @@ Writes, next to this file:
     shwetha_summary.jpg       printed discharge summary
     shwetha_prescription.jpg  handwritten-style prescription
     shwetha_expected.json     the plan a careful nurse would approve (for tests / Phase 8 eval)
+
+The page renderers are reused by `cases.py`, which draws the 19 other eval cases.
 """
 
 import json
@@ -140,13 +142,13 @@ def _photo(page: Image.Image, seed: int) -> Image.Image:
     return canvas
 
 
-def summary_page() -> Image.Image:
+def summary_page(lines: list[tuple[str, str]] = SUMMARY) -> Image.Image:
     page = Image.new("RGB", (W, H), (250, 248, 242))
     draw = ImageDraw.Draw(page)
     fonts = {"h1": _font(PRINT_BOLD, 44), "h2": _font(PRINT_BOLD, 32),
              "b": _font(PRINT_BOLD, 28), "p": _font(PRINT, 28), "kv": _font(PRINT, 28)}  # fmt: skip
     y = 90
-    for kind, text in SUMMARY:
+    for kind, text in lines:
         if kind == "rule":
             draw.line((80, y, W - 80, y), fill=(40, 40, 40), width=3)
             y += 24
@@ -162,23 +164,23 @@ def summary_page() -> Image.Image:
     return page
 
 
-def prescription_page() -> Image.Image:
+def prescription_page(lines: list[str] = PRESCRIPTION, hospital: str = "SYNTHETIC DISTRICT HOSPITAL, TUMAKURU",
+                      handwritten: bool = True, seed: int = 7) -> Image.Image:  # fmt: skip
     page = Image.new("RGB", (W, H), (252, 252, 247))
     draw = ImageDraw.Draw(page)
     draw.rectangle((0, 0, W, 170), fill=(225, 236, 245))
-    draw.text((W // 2, 50), "SYNTHETIC DISTRICT HOSPITAL, TUMAKURU", font=_font(PRINT_BOLD, 40),
-              fill=(20, 40, 90), anchor="mt")  # fmt: skip
+    draw.text((W // 2, 50), hospital, font=_font(PRINT_BOLD, 40), fill=(20, 40, 90), anchor="mt")
     draw.text((W // 2, 110), "OBG Department  |  Prescription", font=_font(PRINT, 28),
               fill=(20, 40, 90), anchor="mt")  # fmt: skip
     for i in range(14):  # ruled lines
         draw.line((60, 300 + i * 82, W - 60, 300 + i * 82), fill=(205, 215, 230), width=2)
-    hand = _font(HAND, 40)
-    rng = random.Random(7)
+    font = _font(HAND, 40) if handwritten else _font(PRINT, 30)
+    rng = random.Random(seed)
     y = 240
-    for line in PRESCRIPTION:
+    for line in lines:
         if line:
-            draw.text((80 + rng.randint(-6, 6), y + rng.randint(-4, 4)), line, font=hand,
-                      fill=(20, 30, 110))  # fmt: skip
+            dx, dy = (rng.randint(-6, 6), rng.randint(-4, 4)) if handwritten else (0, 0)
+            draw.text((80 + dx, y + dy), line, font=font, fill=(20, 30, 110) if handwritten else (25, 25, 25))
         y += 82
     return page
 

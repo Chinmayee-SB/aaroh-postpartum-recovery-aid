@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "bleeding",
+   "code": "bleeding",
+   "subject": "mother",
+   "negated": false,
+   "severity": "mild",
+   "confidence": 1.0,
+   "quote": "ರಕ್ತಸ್ರಾವ ಈಗ ತುಂಬಾ ಕಡಿಮೆ ಆಗಿದೆ"
+  }
+ ],
+ "at": "2026-12-13T02:18:15"
+}

@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "foul-smelling vaginal discharge",
+   "code": "foul_discharge",
+   "subject": "mother",
+   "negated": false,
+   "severity": "severe",
+   "confidence": 1.0,
+   "quote": "ಕೆಳಗಿನಿಂದ ಬರುವ ಸ್ರಾವ ತುಂಬಾ ದುರ್ವಾಸನೆ ಬರ್ತಾ ಇದೆ."
+  }
+ ],
+ "at": "2026-12-13T00:01:39"
+}

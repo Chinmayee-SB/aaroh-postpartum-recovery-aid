@@ -1,0 +1,107 @@
+{
+ "result": {
+  "reading": {
+   "patient_name": "Yashoda (synthetic)",
+   "patient_age": 26,
+   "delivery": {
+    "date": "2026-12-07",
+    "type": "vaginal",
+    "type_text": "Normal vaginal delivery",
+    "indication": null,
+    "admission_date": "2026-12-06",
+    "discharge_date": "2026-12-09",
+    "hospital": "SYNTHETIC TALUK HOSPITAL, KUNIGAL",
+    "baby": "Live male baby, 2.7 kg, cried at birth. Mother and baby stable.",
+    "baby_birth_weight_g": 2700
+   },
+   "risk_factors": [
+    "Hypothyroidism, on treatment"
+   ],
+   "instructions": [
+    "Perineal hygiene, change pads often.",
+    "Exclusive breastfeeding, on demand.",
+    "Iron-rich diet. Drink plenty of fluids.",
+    "Medicines as per prescription attached."
+   ],
+   "warning_signs": [
+    "Heavy bleeding or clots",
+    "fever",
+    "severe headache or blurred vision",
+    "fits",
+    "breathlessness",
+    "foul-smelling discharge",
+    "wound pain or swelling"
+   ],
+   "medications": [
+    {
+     "name": "Levothyroxine 50 mcg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-0",
+     "frequency_text": "1-0-0",
+     "as_needed": false,
+     "duration_value": null,
+     "duration_unit": null,
+     "instructions": "empty stomach",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Ferrous sulphate + Folic acid",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "0-0-1",
+     "frequency_text": "0-0-1",
+     "as_needed": false,
+     "duration_value": 100,
+     "duration_unit": "days",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Calcium 500 mg + Vitamin D3",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "BD",
+     "as_needed": false,
+     "duration_value": 3,
+     "duration_unit": "months",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Paracetamol 650 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "SOS for pain (max 3/day)",
+     "as_needed": true,
+     "duration_value": null,
+     "duration_unit": null,
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    }
+   ],
+   "appointments": [
+    {
+     "title": "6-week postnatal check-up",
+     "kind": "postnatal_6_week",
+     "date": "2027-01-18",
+     "time": "09:30",
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 1",
+     "confidence": 1.0
+    }
+   ],
+   "unreadable": []
+  },
+  "model": "gemini-3.1-flash-lite",
+  "seconds": 4.5
+ },
+ "at": "2026-12-12T23:58:00"
+}

@@ -1,0 +1,167 @@
+{
+ "result": {
+  "reading": {
+   "patient_name": "Sowmya (synthetic)",
+   "patient_age": 32,
+   "delivery": {
+    "date": "2026-11-23",
+    "type": "c_section",
+    "type_text": "Elective LSCS",
+    "indication": "breech presentation",
+    "admission_date": "2026-11-22",
+    "discharge_date": "2026-11-27",
+    "hospital": "SYNTHETIC TALUK HOSPITAL, KUNIGAL",
+    "baby": "Live male baby, 3.2 kg",
+    "baby_birth_weight_g": 3200
+   },
+   "risk_factors": [
+    "Gestational hypertension (BP 152/100)",
+    "Moderate anaemia, Hb 10.1 g/dL"
+   ],
+   "instructions": [
+    "Keep the wound clean and dry",
+    "Exclusive breastfeeding, on demand",
+    "Iron-rich diet",
+    "Drink plenty of fluids"
+   ],
+   "warning_signs": [
+    "Heavy bleeding or clots",
+    "Fever",
+    "Severe headache or blurred vision",
+    "Fits",
+    "Breathlessness",
+    "Foul-smelling discharge",
+    "Wound pain or swelling"
+   ],
+   "medications": [
+    {
+     "name": "Labetalol 100 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-1",
+     "frequency_text": "1-0-1",
+     "as_needed": false,
+     "duration_value": 14,
+     "duration_unit": "days",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Amoxicillin + Clavulanic acid 625 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "BD",
+     "as_needed": false,
+     "duration_value": 5,
+     "duration_unit": "days",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Pantoprazole 40 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "OD",
+     "as_needed": false,
+     "duration_value": 7,
+     "duration_unit": "days",
+     "instructions": "before breakfast",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Diclofenac 50 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-1",
+     "frequency_text": "1-0-1",
+     "as_needed": false,
+     "duration_value": 3,
+     "duration_unit": "days",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Ferrous sulphate + Folic acid",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "0-0-1",
+     "frequency_text": "0-0-1",
+     "as_needed": false,
+     "duration_value": 100,
+     "duration_unit": "days",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Calcium 500 mg + Vitamin D3",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-1-0",
+     "frequency_text": "1-1-0",
+     "as_needed": false,
+     "duration_value": 6,
+     "duration_unit": "weeks",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Paracetamol 650 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "SOS for pain (max 3/day)",
+     "as_needed": true,
+     "duration_value": null,
+     "duration_unit": null,
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    }
+   ],
+   "appointments": [
+    {
+     "title": "Suture removal",
+     "kind": "stitch_check",
+     "date": null,
+     "time": null,
+     "after_value": 1,
+     "after_unit": "weeks",
+     "location": "OPD 3",
+     "confidence": 1.0
+    },
+    {
+     "title": "BP review",
+     "kind": "bp_check",
+     "date": "2026-11-30",
+     "time": "09:00",
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 3",
+     "confidence": 1.0
+    },
+    {
+     "title": "6-week postnatal check-up",
+     "kind": "postnatal_6_week",
+     "date": "2027-01-04",
+     "time": "09:30",
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 3",
+     "confidence": 1.0
+    }
+   ],
+   "unreadable": []
+  },
+  "model": "gemini-3.1-flash-lite",
+  "seconds": 8.3
+ },
+ "at": "2026-12-12T23:58:21"
+}

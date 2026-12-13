@@ -117,8 +117,8 @@ class WhatsAppChannel(Channel):
 
         return with_retry(call, what="WhatsApp send", retry_on=(_Retryable,))
 
-    def _upload(self, path: Path) -> str:
-        """Upload a PDF to WhatsApp's media store; returns its media id."""
+    def _upload(self, path: Path, mime: str = "application/pdf") -> str:
+        """Upload a PDF or voice note to WhatsApp's media store; returns its media id."""
         number_id = (get_settings().meta_wa_phone_number_id or "").strip()
         if not number_id:
             raise WhatsAppNotConfigured("META_WA_PHONE_NUMBER_ID is missing in .env")
@@ -126,8 +126,8 @@ class WhatsAppChannel(Channel):
         def call() -> str:
             try:
                 r = httpx.post(_graph(f"{number_id}/media"), headers=_headers(), timeout=30,
-                               data={"messaging_product": "whatsapp", "type": "application/pdf"},
-                               files={"file": (path.name, path.read_bytes(), "application/pdf")})  # fmt: skip
+                               data={"messaging_product": "whatsapp", "type": mime},
+                               files={"file": (path.name, path.read_bytes(), mime)})  # fmt: skip
             except httpx.TransportError as exc:
                 raise _Retryable(type(exc).__name__) from exc
             return str(_check(r, "WhatsApp media upload")["id"])
@@ -143,6 +143,8 @@ class WhatsAppChannel(Channel):
             media_id = self._upload(msg.document)
             ids = [self._post({**base, "type": "document", "document": {
                 "id": media_id, "filename": REPORT_FILENAME, "caption": msg.text[:MAX_CAPTION]}})]  # fmt: skip
+        elif msg.audio is not None:  # a voice note: WhatsApp allows no caption on audio
+            ids = [self._post({**base, "type": "audio", "audio": {"id": self._upload(msg.audio, "audio/ogg")}})]
         else:
             ids = [self._post({**base, "type": "text", "text": {"body": part, "preview_url": False}})
                    for part in split_body(msg.text)]  # fmt: skip

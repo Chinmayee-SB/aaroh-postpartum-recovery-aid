@@ -1,0 +1,23 @@
+{
+ "result": [
+  {
+   "symptom": "leg swelling",
+   "code": "leg_pain_swelling",
+   "subject": "mother",
+   "negated": true,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಕಾಲಿನಲ್ಲಿ ಊತ ಇಲ್ಲ"
+  },
+  {
+   "symptom": "leg pain",
+   "code": "leg_pain_swelling",
+   "subject": "mother",
+   "negated": true,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ನೋವು ಕೂಡ ಇಲ್ಲ"
+  }
+ ],
+ "at": "2026-12-13T02:31:48"
+}

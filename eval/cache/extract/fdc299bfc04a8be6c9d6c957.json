@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "stitch pain",
+   "code": "stitch_pain",
+   "subject": "mother",
+   "negated": false,
+   "severity": "mild",
+   "confidence": 1.0,
+   "quote": "ಹೊಲಿಗೆ ಹತ್ತಿರ ಸ್ವಲ್ಪ ನೋವು ಇದೆ"
+  }
+ ],
+ "at": "2026-12-13T12:12:24"
+}

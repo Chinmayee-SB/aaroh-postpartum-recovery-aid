@@ -293,7 +293,7 @@ def log_observations(observations: list[ObservationIn], config: RunnableConfig) 
         assessment = assess(logged, "")
         level = assessment.level
         if level not in (None, "monitor") or assessment.baby:
-            outcome = act(assessment, mother_id=mother_id, message_id=message_id,
+            outcome = act(assessment, mother_id=mother_id, message_id=message_id, offer_support=False,
                           channel=config.get("configurable", {}).get("channel", "simulator"))  # fmt: skip
             with Session(get_engine()) as session:
                 audit(session, actor="agent", action="tool.log_observations.safety", mother_id=mother_id,

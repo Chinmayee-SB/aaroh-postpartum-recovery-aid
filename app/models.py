@@ -66,6 +66,7 @@ class MessageKind(StrEnum):
     safety = "safety"  # fixed safety reply; always sent, even when paused
     reminder = "reminder"
     checkin = "checkin"
+    support = "support"  # a small step on the days after she said she feels low
     report = "report"
     consent = "consent"
     system = "system"
@@ -111,7 +112,8 @@ class Mother(SQLModel, table=True):
     channel: str = "simulator"  # where she last wrote from: "simulator" | "whatsapp"
     onboarding_step: str | None = None  # consent -> reminders -> checkins -> contact -> None
     checkin_pending_at: datetime | None = None  # a check-in question waiting for her answer
-    pending_action: str | None = None  # "share": waiting for her to pick what to share
+    pending_action: str | None = None  # "share" (what to share) | "call_offer" (send 1 for a call)
+    support_from: date | None = None  # she said she feels low: small steps on the days after
 
     # Preferences (IST wall-clock). Medicine reminders are grouped into these two.
     morning_reminder_time: time = time(8, 0)

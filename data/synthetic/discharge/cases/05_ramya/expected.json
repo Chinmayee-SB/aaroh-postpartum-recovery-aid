@@ -1,0 +1,78 @@
+{
+  "mother": {
+    "name": "Ramya (synthetic)"
+  },
+  "delivery": {
+    "date": "2026-11-30",
+    "type": "c_section",
+    "discharge_date": "2026-12-04",
+    "hospital": "Synthetic Taluk Hospital, Kunigal",
+    "baby_birth_weight_g": 2850
+  },
+  "risk_factors": [],
+  "medications": [
+    {
+      "name": "Metronidazole 400 mg",
+      "times": [
+        "08:00",
+        "14:00",
+        "20:00"
+      ],
+      "end_date": "2026-12-08"
+    },
+    {
+      "name": "Diclofenac 50 mg",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2026-12-06"
+    },
+    {
+      "name": "Ferrous sulphate + Folic acid",
+      "times": [
+        "08:00"
+      ],
+      "end_date": "2027-03-13"
+    },
+    {
+      "name": "Calcium 500 mg + Vitamin D3",
+      "times": [
+        "08:00",
+        "14:00"
+      ],
+      "end_date": "2027-01-14"
+    },
+    {
+      "name": "Paracetamol 650 mg",
+      "times": [],
+      "end_date": null
+    },
+    {
+      "name": "Lactulose 15 ml",
+      "times": [
+        "20:00"
+      ],
+      "end_date": "2026-12-10"
+    },
+    {
+      "name": "Vitamin B-complex",
+      "times": [
+        "14:00"
+      ],
+      "end_date": "2027-01-02"
+    }
+  ],
+  "appointments": [
+    {
+      "title": "Suture removal",
+      "date": "2026-12-11",
+      "time": "11:30"
+    },
+    {
+      "title": "6-week postnatal check-up",
+      "date": "2027-01-11",
+      "time": "10:00"
+    }
+  ]
+}

@@ -266,7 +266,7 @@ def test_acknowledge_and_resolve(client: TestClient, session: Session, lakshmi: 
 
 def test_coming_in_v2_items_are_disabled(client: TestClient) -> None:
     html = client.get("/dashboard").text
-    for item in ("Family support circle", "Baby danger signs", "ABHA integration", "Offline mode for ASHAs"):
+    for item in ("Family support circle (tells her family how to help)", "Baby danger signs", "ABHA integration", "Offline mode for ASHAs"):
         button = re.search(rf"<button[^>]*>{re.escape(item)}</button>", html)
         assert button and "disabled" in button.group(0), item
 

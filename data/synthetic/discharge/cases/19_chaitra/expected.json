@@ -1,0 +1,53 @@
+{
+  "mother": {
+    "name": "Chaitra (synthetic)"
+  },
+  "delivery": {
+    "date": "2026-12-04",
+    "type": "vaginal",
+    "discharge_date": "2026-12-06",
+    "hospital": "Synthetic Community Health Centre, Maddur",
+    "baby_birth_weight_g": 3250
+  },
+  "risk_factors": [
+    "Gestational hypertension (BP 143/96)",
+    "Moderate anaemia, Hb 9.6 g/dL"
+  ],
+  "medications": [
+    {
+      "name": "Nifedipine 10 mg",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2026-12-12"
+    },
+    {
+      "name": "Ferrous sulphate + Folic acid",
+      "times": [
+        "20:00"
+      ],
+      "end_date": "2027-03-05"
+    },
+    {
+      "name": "Calcium 500 mg + Vitamin D3",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2027-03-05"
+    }
+  ],
+  "appointments": [
+    {
+      "title": "BP review",
+      "date": "2026-12-09",
+      "time": "09:00"
+    },
+    {
+      "title": "6-week postnatal check-up",
+      "date": "2027-01-15",
+      "time": "10:00"
+    }
+  ]
+}

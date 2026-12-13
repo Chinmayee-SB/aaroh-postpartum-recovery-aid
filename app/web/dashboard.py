@@ -71,7 +71,7 @@ LEVEL_ORDER = {AlertLevel.emergency: 0, AlertLevel.urgent: 1, AlertLevel.unclear
 # Shown disabled and labelled; none of these pretends to work.
 COMING_IN_V2 = (
     "Nurse voice-note input",
-    "Family support circle",
+    "Family support circle (tells her family how to help)",
     "Kannada voice replies",
     "Baby danger signs",
     "More languages",

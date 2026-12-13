@@ -1,0 +1,157 @@
+{
+ "result": {
+  "reading": {
+   "patient_name": "Meghana (synthetic)",
+   "patient_age": 24,
+   "delivery": {
+    "date": "2026-11-23",
+    "type": "c_section",
+    "type_text": "Emergency LSCS",
+    "indication": "fetal distress",
+    "admission_date": "2026-11-22",
+    "discharge_date": "2026-11-27",
+    "hospital": "Synthetic General Hospital, Hassan",
+    "baby": "Live female baby, 2.85 kg",
+    "baby_birth_weight_g": 2850
+   },
+   "risk_factors": [
+    "Type 2 diabetes mellitus"
+   ],
+   "instructions": [
+    "Keep the wound clean and dry.",
+    "Exclusive breastfeeding, on demand.",
+    "Iron-rich diet.",
+    "Drink plenty of fluids.",
+    "Medicines as per prescription attached."
+   ],
+   "warning_signs": [
+    "Heavy bleeding or clots",
+    "fever",
+    "severe headache or blurred vision",
+    "fits",
+    "breathlessness",
+    "foul-smelling discharge",
+    "wound pain or swelling"
+   ],
+   "medications": [
+    {
+     "name": "Metformin 500 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-1",
+     "frequency_text": "1-0-1",
+     "as_needed": false,
+     "duration_value": 6,
+     "duration_unit": "weeks",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Amoxicillin + Clavulanic acid 625 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-1",
+     "frequency_text": "1-0-1",
+     "as_needed": false,
+     "duration_value": 5,
+     "duration_unit": "days",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Diclofenac 50 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-1",
+     "frequency_text": "1-0-1",
+     "as_needed": false,
+     "duration_value": 3,
+     "duration_unit": "days",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Ferrous sulphate + Folic acid",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "OD",
+     "as_needed": false,
+     "duration_value": 3,
+     "duration_unit": "months",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Calcium 500 mg + Vitamin D3",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-1-0",
+     "frequency_text": "1-1-0",
+     "as_needed": false,
+     "duration_value": 3,
+     "duration_unit": "months",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Paracetamol 500 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "SOS for pain (max 3/day)",
+     "as_needed": true,
+     "duration_value": null,
+     "duration_unit": null,
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Lactulose 15 ml",
+     "form": "syrup",
+     "dose": "15 ml",
+     "pattern": null,
+     "frequency_text": "HS",
+     "as_needed": false,
+     "duration_value": 7,
+     "duration_unit": "days",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    }
+   ],
+   "appointments": [
+    {
+     "title": "Suture removal",
+     "kind": "stitch_check",
+     "date": "2026-12-05",
+     "time": null,
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 3",
+     "confidence": 1.0
+    },
+    {
+     "title": "6-week postnatal check-up",
+     "kind": "postnatal_6_week",
+     "date": "2027-01-04",
+     "time": null,
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 3",
+     "confidence": 1.0
+    }
+   ],
+   "unreadable": []
+  },
+  "model": "gemini-3.1-flash-lite",
+  "seconds": 5.2
+ },
+ "at": "2026-12-12T23:57:01"
+}

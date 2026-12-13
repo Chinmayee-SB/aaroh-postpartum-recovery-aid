@@ -1,0 +1,23 @@
+{
+ "result": [
+  {
+   "symptom": "fever",
+   "code": "fever",
+   "subject": "mother",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಚಳಿ ಜ್ವರ ಇದೆ"
+  },
+  {
+   "symptom": "fever",
+   "code": "fever",
+   "subject": "mother",
+   "negated": false,
+   "severity": "severe",
+   "confidence": 1.0,
+   "quote": "ಮೈ ತುಂಬಾ ಬಿಸಿ ಆಗಿದೆ"
+  }
+ ],
+ "at": "2026-12-13T00:00:11"
+}

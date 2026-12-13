@@ -1,0 +1,23 @@
+{
+ "result": [
+  {
+   "symptom": "stitch pain",
+   "code": "stitch_pain",
+   "subject": "mother",
+   "negated": false,
+   "severity": "mild",
+   "confidence": 1.0,
+   "quote": "ಹೊಲಿಗೆ ಹತ್ತಿರ ಸ್ವಲ್ಪ ನೋವು ಇದೆ"
+  },
+  {
+   "symptom": "no appetite",
+   "code": "other",
+   "subject": "mother",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 0.8,
+   "quote": "ಊಟ ಇಲ್ಲ"
+  }
+ ],
+ "at": "2026-12-13T00:22:14"
+}

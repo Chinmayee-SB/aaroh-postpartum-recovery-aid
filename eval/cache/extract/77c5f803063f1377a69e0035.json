@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "fever",
+   "code": "fever",
+   "subject": "baby",
+   "negated": true,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಮಗುವಿಗೆ ಜ್ವರ ಇಲ್ಲ"
+  }
+ ],
+ "at": "2026-12-13T12:11:12"
+}

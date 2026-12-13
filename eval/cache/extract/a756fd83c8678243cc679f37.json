@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "low milk supply",
+   "code": "feeding_difficulty",
+   "subject": "mother",
+   "negated": false,
+   "severity": "mild",
+   "confidence": 1.0,
+   "quote": "ಹಾಲು ಸ್ವಲ್ಪ ಕಡಿಮೆ ಬರ್ತಿದೆ ಅನ್ನಿಸ್ತಿದೆ."
+  }
+ ],
+ "at": "2026-12-13T00:24:14"
+}

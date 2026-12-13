@@ -6,6 +6,8 @@ Messaging policy (docs/CLAUDE.md):
   evening message (doses from 5 PM), at her chosen reminder times. Visit reminders
   ride along: "today" in the morning message, "tomorrow" in the evening one.
 - Check-ins are optional, at her time, every `checkin_every_days` days.
+- After she says she feels low: one small step a day for a few days (app/support/mood.py),
+  the least important message when the daily limit bites.
 - Text comes from fixed templates filled from her VERIFIED plan, never from the
   model, so a reminder cannot invent a medicine or a time.
 """
@@ -54,6 +56,7 @@ class MotherView:
     checkin_enabled: bool
     checkin_time: time | None
     checkin_every_days: int
+    support_from: date | None = None
 
 
 @dataclass
@@ -175,6 +178,12 @@ def due_messages(
         if last_checkin_day is None or (today - last_checkin_day).days >= every:
             planned.append(Planned(key=f"checkin-{today}", kind=MessageKind.checkin, priority=3,
                                    text=replies.CHECKIN_QUESTION.format(name=mother.name)))  # fmt: skip
+
+    from app.support.mood import SUPPORT_TIME, tip_for  # local: mood imports the database layer
+
+    tip = tip_for(mother.support_from, today)
+    if tip and _within(SUPPORT_TIME, now):
+        planned.append(Planned(key=f"support-{today}", kind=MessageKind.support, priority=4, text=tip))
     return planned
 
 

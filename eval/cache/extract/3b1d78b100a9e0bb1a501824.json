@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "headache",
+   "code": "headache",
+   "subject": "mother",
+   "negated": true,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ತಲೆನೋವು ಇಲ್ಲ"
+  }
+ ],
+ "at": "2026-12-13T12:10:25"
+}

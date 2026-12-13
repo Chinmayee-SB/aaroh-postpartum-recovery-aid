@@ -1,0 +1,86 @@
+{
+  "mother": {
+    "name": "Sowmya (synthetic)"
+  },
+  "delivery": {
+    "date": "2026-11-23",
+    "type": "c_section",
+    "discharge_date": "2026-11-27",
+    "hospital": "Synthetic Taluk Hospital, Kunigal",
+    "baby_birth_weight_g": 3200
+  },
+  "risk_factors": [
+    "Gestational hypertension (BP 152/100)",
+    "Moderate anaemia, Hb 10.1 g/dL"
+  ],
+  "medications": [
+    {
+      "name": "Labetalol 100 mg",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2026-12-10"
+    },
+    {
+      "name": "Amoxicillin + Clavulanic acid 625 mg",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2026-12-01"
+    },
+    {
+      "name": "Pantoprazole 40 mg",
+      "times": [
+        "08:00"
+      ],
+      "end_date": "2026-12-03"
+    },
+    {
+      "name": "Diclofenac 50 mg",
+      "times": [
+        "08:00",
+        "20:00"
+      ],
+      "end_date": "2026-11-29"
+    },
+    {
+      "name": "Ferrous sulphate + Folic acid",
+      "times": [
+        "20:00"
+      ],
+      "end_date": "2027-03-06"
+    },
+    {
+      "name": "Calcium 500 mg + Vitamin D3",
+      "times": [
+        "08:00",
+        "14:00"
+      ],
+      "end_date": "2027-01-07"
+    },
+    {
+      "name": "Paracetamol 650 mg",
+      "times": [],
+      "end_date": null
+    }
+  ],
+  "appointments": [
+    {
+      "title": "Suture removal",
+      "date": "2026-12-04",
+      "time": null
+    },
+    {
+      "title": "BP review",
+      "date": "2026-11-30",
+      "time": "09:00"
+    },
+    {
+      "title": "6-week postnatal check-up",
+      "date": "2027-01-04",
+      "time": "09:30"
+    }
+  ]
+}

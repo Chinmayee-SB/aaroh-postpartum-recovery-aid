@@ -28,8 +28,11 @@ app/
   safety/      redflags.py, rules.yaml, keywords.yaml
   scheduling/  scheduler.py, policies.py
   reports/     report.py, sharing.py, templates/
+  support/     mood.py (call offer, calm voice note, small steps), make_voice.py, calm_kn.ogg (WhatsApp) + calm_kn.m4a (simulator)
   web/         dashboard.py, simulator.py, share.py, whatsapp_webhook.py, templates/
-data/synthetic/  eval/  tests/  docs/
+data/synthetic/  discharge/ (make_papers.py, cases.py, cases/), voice/ (clips.yaml, make_clips.py, eval/)
+eval/            run.py, metrics.py, cache/ (Gemini answers), results.md
+tests/  docs/
 ```
 
 ## Commands
@@ -38,6 +41,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 pytest -q
+python -m eval.run                # Phase 8 eval -> eval/results.md (cached; --report to rewrite only)
 cloudflared tunnel --url http://localhost:8000
 ```
 
@@ -94,6 +98,8 @@ Stack decisions:
 8. **Gemini model is `gemini-3.1-flash-lite`** (set in `app/config.py`, override with `GEMINI_MODEL`). Newer Flash models (3.5-flash-lite, 3.6 to 3.8) ignore `temperature`, and since 2026-12-01 Google serves `gemini-2.5-flash` with `3.5-flash-lite`, which also ignores it; `app/llm.py` refuses any model that would drop temperature 0. `gemini-3.5-flash` honours temperature but its free tier is only 20 requests/day per model, so we use 3.1-flash-lite (free, own quota, faster). Her verified plan is put in the agent prompt so a plan question costs 2 calls (extraction + agent), not 3. Discharge paper reading (one call per discharge) falls back to `gemini-3.5-flash` if 3.1-flash-lite fails (e.g. 503 "high demand", seen on Dec 11); the plan records which model read it.
 9. **One provider each for speech and WhatsApp (Dec 12).** Speech-to-text is Gemini audio only (Bhashini approval did not arrive). WhatsApp is Meta's Cloud API only: a Twilio trial account refused free-form WhatsApp text. Meta's free test number can message up to 5 verified numbers; webhook `/webhooks/whatsapp` (verify word + `X-Hub-Signature-256`). The temporary token lasts 24 hours; use a system-user token for demo day. If Meta locks the new business account (error 131031, seen Dec 12), the demo runs in the simulator, which uses the same code. Alternatives for production are listed in `docs/PRODUCTION.md`.
 10. **Reports and sharing (Dec 12).** The report has five parts: medicines, symptoms, mood, check-up visits and questions for the doctor. REPORT sends her own copy (every part) as a PDF. SHARE asks her to pick parts by number; her pick is the confirmation, and she gets a PDF with only those parts to forward to her doctor herself. A part she did not pick is never read from the database. No doctor web links: they need a fixed public address (see `docs/PRODUCTION.md`). Every report made is audited (never its contents).
+11. **Eval data (Dec 12).** 20 synthetic discharge cases (Shwetha + 19 from `cases.py`, fixed seed) and 30 scripted Kannada clips spoken by the macOS Kannada voice (Soumya), since there was no time to record real voices. A person's recording can replace any clip under the same file name. The eval runs the app's own code; Gemini answers are cached in `eval/cache/` (committed) so reruns cost no quota.
+12. **Low mood support (Dec 13).** Found by testing real recordings: ordinary low mood was only logged. Now a rule marked `flag` puts it on the dashboard, `extra` adds the Tele-MANAS 14416 line under any reply, and `support: mood` (not for emergencies) offers a call ("send 1"; read by code, never nags), sends a fixed 80-second Kannada calm voice note (recorded by a person reading `CALM_VOICE_SCRIPT`) (at most once a day) and schedules one small step a day for 5 days (lowest priority under the daily limit). All fixed, approved text; the model writes none of it. Telling her family how to help is v2 (family support circle). The voice note is kept twice: OGG/Opus for WhatsApp and M4A for the simulator (Safari cannot play OGG); `python -m app.support.make_voice <recording>` makes both from a person's recording (the raw file stays in the gitignored `mine/` folder). Low mood includes feeling alone or unsupported ("no one helps me").
 
 Product rules:
 - **Baby symptoms:** baby danger-sign rules are v2. When extraction tags `subject: baby`, send a fixed "please contact your clinic or ASHA" reply and call `flag_for_health_worker`. There is no rules logic for babies.

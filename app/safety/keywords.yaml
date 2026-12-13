@@ -53,8 +53,14 @@ topics:
   swelling:
     covers: [leg_pain_swelling, face_hand_swelling]
     ask: general
-    kn: ["ಕಾಲು ಊದ", "ಮುಖ ಊದ", "ಕೈ ಊದ", "ಕಾಲು ಬಾವು", "ಮುಖ ಬಾವು"]
-    latin: ["swollen", "swelling", "puffy", "kaalu baavu", "kalu bavu", "mukha baavu"]
+    # "ಊದಿಕೊಂಡಿದೆ" (has swollen) and "ಊತ" (swelling) also catch "face AND hands swollen".
+    kn: ["ಕಾಲು ಊದ", "ಮುಖ ಊದ", "ಕೈ ಊದ", "ಕಾಲು ಬಾವು", "ಮುಖ ಬಾವು", "ಊದಿಕೊ", "ಊತ"]
+    latin: ["swollen", "swelling", "puffy", "kaalu baavu", "kalu bavu", "mukha baavu", "udikond*"]
+  abdominal_pain:
+    covers: [abdominal_pain]
+    ask: abdominal_pain
+    kn: ["ಹೊಟ್ಟೆ ನೋವು", "ಹೊಟ್ಟೆ ನೋಯ", "ಹೊಟ್ಟೆ ತುಂಬಾ ನೋ"]
+    latin: ["hotte novu", "hotte noovu", "hotte noy*", "stomach pain", "abdominal pain", "belly pain", "tummy pain"]
 
 # Negation in the same clause. Kannada negation comes after the word, separate or joined
 # ("jvara illa", "ಜ್ವರವಿಲ್ಲ", "jvaravilla"): `after` is a substring check on the rest of the

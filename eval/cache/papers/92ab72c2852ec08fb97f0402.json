@@ -1,0 +1,118 @@
+{
+ "result": {
+  "reading": {
+   "patient_name": "Pavithra (synthetic)",
+   "patient_age": 22,
+   "delivery": {
+    "date": "2026-12-01",
+    "type": "vaginal",
+    "type_text": "Normal vaginal delivery with episiotomy",
+    "indication": null,
+    "admission_date": "2026-11-30",
+    "discharge_date": "2026-12-03",
+    "hospital": "SYNTHETIC GENERAL HOSPITAL, HASSAN",
+    "baby": "Live male baby, 2.7 kg",
+    "baby_birth_weight_g": 2700
+   },
+   "risk_factors": [
+    "Moderate anaemia",
+    "Hb 8.9 g/dL"
+   ],
+   "instructions": [
+    "Sitz bath twice daily. Keep the stitches clean and dry.",
+    "Exclusive breastfeeding, on demand.",
+    "Iron-rich diet. Drink plenty of fluids.",
+    "Medicines as per prescription attached."
+   ],
+   "warning_signs": [
+    "Heavy bleeding or clots",
+    "Fever",
+    "Severe headache or blurred vision",
+    "Fits",
+    "Breathlessness",
+    "Foul-smelling discharge",
+    "Wound pain or swelling"
+   ],
+   "medications": [
+    {
+     "name": "Cefixime 200 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "BD",
+     "as_needed": false,
+     "duration_value": 5,
+     "duration_unit": "days",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Ferrous sulphate + Folic acid",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "OD",
+     "as_needed": false,
+     "duration_value": 3,
+     "duration_unit": "months",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Calcium 500 mg + Vitamin D3",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-1",
+     "frequency_text": "1-0-1",
+     "as_needed": false,
+     "duration_value": 6,
+     "duration_unit": "weeks",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Paracetamol 500 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "SOS for pain (max 3/day)",
+     "as_needed": true,
+     "duration_value": null,
+     "duration_unit": null,
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    }
+   ],
+   "appointments": [
+    {
+     "title": "Episiotomy wound check",
+     "kind": "stitch_check",
+     "date": "2026-12-08",
+     "time": null,
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 1",
+     "confidence": 1.0
+    },
+    {
+     "title": "6-week postnatal check-up",
+     "kind": "postnatal_6_week",
+     "date": "2027-01-12",
+     "time": "10:00",
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 1",
+     "confidence": 1.0
+    }
+   ],
+   "unreadable": []
+  },
+  "model": "gemini-3.1-flash-lite",
+  "seconds": 8.6
+ },
+ "at": "2026-12-12T23:57:24"
+}

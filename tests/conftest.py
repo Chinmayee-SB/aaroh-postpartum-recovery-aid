@@ -150,9 +150,9 @@ def whatsapp(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, Any]]:
         sent.append(payload)
         return f"wamid.fake{len(sent)}"
 
-    def upload(self: WhatsAppChannel, path: Path) -> str:
-        assert path.exists() and path.suffix == ".pdf"
-        sent.append({"uploaded": path.name})
+    def upload(self: WhatsAppChannel, path: Path, mime: str = "application/pdf") -> str:
+        assert path.exists() and path.suffix in (".pdf", ".ogg")
+        sent.append({"uploaded": path.name, "mime": mime})
         return "media-fake"
 
     settings = get_settings()

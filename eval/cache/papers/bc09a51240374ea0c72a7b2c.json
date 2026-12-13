@@ -1,0 +1,141 @@
+{
+ "result": {
+  "reading": {
+   "patient_name": "Kavya (synthetic)",
+   "patient_age": 29,
+   "delivery": {
+    "date": "2026-11-21",
+    "type": "vaginal",
+    "type_text": "Normal vaginal delivery with episiotomy",
+    "indication": null,
+    "admission_date": "2026-11-20",
+    "discharge_date": "2026-11-23",
+    "hospital": null,
+    "baby": "Live female baby, 3.05 kg",
+    "baby_birth_weight_g": 3050
+   },
+   "risk_factors": [
+    "Gestational hypertension (BP 156/95)"
+   ],
+   "instructions": [
+    "Sitz bath twice daily",
+    "Keep the stitches clean and dry",
+    "Exclusive breastfeeding, on demand",
+    "Iron-rich diet",
+    "Drink plenty of fluids"
+   ],
+   "warning_signs": [
+    "Heavy bleeding or clots",
+    "Fever",
+    "Severe headache or blurred vision",
+    "Fits",
+    "Breathlessness",
+    "Foul-smelling discharge",
+    "Wound pain or swelling"
+   ],
+   "medications": [
+    {
+     "name": "Nifedipine 10 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": "1-0-1",
+     "frequency_text": "1-0-1",
+     "as_needed": false,
+     "duration_value": 7,
+     "duration_unit": "days",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Ferrous sulphate + Folic acid",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "OD",
+     "as_needed": false,
+     "duration_value": 100,
+     "duration_unit": "days",
+     "instructions": "after food",
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Calcium 500 mg + Vitamin D3",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "BD",
+     "as_needed": false,
+     "duration_value": 6,
+     "duration_unit": "weeks",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Paracetamol 500 mg",
+     "form": "tablet",
+     "dose": "1 tablet",
+     "pattern": null,
+     "frequency_text": "SOS for pain (max 3/day)",
+     "as_needed": true,
+     "duration_value": null,
+     "duration_unit": null,
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    },
+    {
+     "name": "Lactulose 15 ml",
+     "form": "syrup",
+     "dose": "15 ml",
+     "pattern": null,
+     "frequency_text": "HS",
+     "as_needed": false,
+     "duration_value": 7,
+     "duration_unit": "days",
+     "instructions": null,
+     "purpose": null,
+     "confidence": 1.0
+    }
+   ],
+   "appointments": [
+    {
+     "title": "Episiotomy wound check",
+     "kind": "stitch_check",
+     "date": null,
+     "time": null,
+     "after_value": 1,
+     "after_unit": "weeks",
+     "location": "OPD 3",
+     "confidence": 1.0
+    },
+    {
+     "title": "BP review",
+     "kind": "bp_check",
+     "date": "2026-11-28",
+     "time": "09:00",
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 3",
+     "confidence": 1.0
+    },
+    {
+     "title": "6-week postnatal check-up",
+     "kind": "postnatal_6_week",
+     "date": "2027-01-02",
+     "time": "10:00",
+     "after_value": null,
+     "after_unit": null,
+     "location": "OPD 3",
+     "confidence": 1.0
+    }
+   ],
+   "unreadable": []
+  },
+  "model": "gemini-3.1-flash-lite",
+  "seconds": 8.3
+ },
+ "at": "2026-12-12T23:55:45"
+}

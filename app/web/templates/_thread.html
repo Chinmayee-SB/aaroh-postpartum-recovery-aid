@@ -4,6 +4,7 @@
   <span class="kind">{{ m.kind.value }}</span>
 {% endif -%}
   {%- if m.media_type == "application/pdf" and m.attachment %}<a class="doc" href="/reports/{{ m.attachment }}" target="_blank" rel="noopener">📄 Aaroh-report.pdf</a>
+{% elif m.media_type == "audio/ogg" and m.direction.value == "outbound" and m.attachment %}<audio controls preload="none"><source src="/support/{{ m.attachment|replace('.ogg', '.m4a') }}" type="audio/mp4"><source src="/support/{{ m.attachment }}" type="audio/ogg"></audio>
 {% elif m.media_type and m.media_type.startswith("audio") %}🎤 Voice note{% if m.body %}
 {% endif %}{% elif m.media_type %}📎 {{ m.media_type }}{% if m.body %}
 {% endif %}{% endif -%}

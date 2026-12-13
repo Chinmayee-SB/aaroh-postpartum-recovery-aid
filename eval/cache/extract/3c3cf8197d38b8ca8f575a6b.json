@@ -1,0 +1,14 @@
+{
+ "result": [
+  {
+   "symptom": "wound problem",
+   "code": "wound_problem",
+   "subject": "mother",
+   "negated": false,
+   "severity": "unknown",
+   "confidence": 1.0,
+   "quote": "ಆಪರೇಷನ್ ಹೊಲಿಗೆ ಹತ್ತಿರ ಕೆಂಪಾಗಿ ಊದಿಕೊಂಡಿದೆ, ಕೀವು ಬರ್ತಾ ಇದೆ."
+  }
+ ],
+ "at": "2026-12-13T00:27:58"
+}
