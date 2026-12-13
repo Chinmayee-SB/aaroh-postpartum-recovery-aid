@@ -13,6 +13,7 @@ manage_sharing never shares by itself: it asks her, and code reads her answer.
 
 import json
 import logging
+import re
 from datetime import time, timedelta
 from typing import Any, Literal
 
@@ -34,6 +35,7 @@ from app.models import (
     CarePlan,
     DoctorQuestion,
     Medication,
+    Message,
     MessageKind,
     Mother,
     Observation,
@@ -51,6 +53,28 @@ NO_VERIFIED_PLAN = (
 
 
 # ---------------------------------------------------------------- helpers
+
+
+# Names of conditions. The model's note to the health worker says what she said, never what
+# she might have: Aaroh does not diagnose, not even on the dashboard or in her report.
+CONDITION_WORDS = re.compile(
+    r"depress|\bppd\b|psychos|anxiety disorder|baby blues|infect|sepsis|septic|mastitis|eclampsia|"
+    r"hypertensi|ha?emorrhag|anaemi|anemi|thrombo|\bdvt\b|embolism|diabet|endometritis|diagnos",
+    re.IGNORECASE,
+)
+
+
+def plain_reason(reason: str, her_words: str | None = None) -> str:
+    """The flag reason without condition names: drop a "(... depression)" aside; if a name
+    is still left, use a fixed sentence with her own words instead."""
+    reason = " ".join(reason.split())
+    if not CONDITION_WORDS.search(reason):
+        return reason
+    kept = re.sub(r"\s*\([^)]*\)", "", reason).strip()
+    if kept and not CONDITION_WORDS.search(kept):
+        return kept
+    words = " ".join((her_words or "").split())[:200]
+    return "Aaroh flagged her message for a follow-up." + (f' Her words: "{words}"' if words else "")
 
 
 def _ids(config: RunnableConfig) -> tuple[int, int | None]:
@@ -314,10 +338,14 @@ def flag_for_health_worker(reason: str, config: RunnableConfig) -> str:
     Symptoms are checked by the safety rules automatically; do not flag them here.
 
     Args:
-        reason: One sentence in English saying what the health worker should know.
+        reason: One sentence in English saying what she said or asked, e.g. "She says she
+            cries a lot and does not want to talk to anyone." Describe, never interpret:
+            no condition or diagnosis names (not "depression", "infection", "anaemia").
     """
-    mother_id, _ = _ids(config)
+    mother_id, message_id = _ids(config)
     with Session(get_engine()) as session:
+        said = session.get(Message, message_id) if message_id is not None else None
+        reason = plain_reason(reason, said.body if said else None)
         _audit_tool(session, mother_id, "flag_for_health_worker", {"reason": reason})
         alert = flag_actions(session, mother_id=mother_id, reason=reason, level=AlertLevel.monitor,
                              rule_id="AGENT-FLAG", actor="agent")  # fmt: skip

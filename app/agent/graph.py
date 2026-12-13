@@ -210,7 +210,7 @@ def agent(state: ConversationState, config: RunnableConfig) -> dict[str, Any]:
             f"{o['symptom']} ({o['subject']}{', negated' if o['negated'] else ''})"
             for o in state.get("observations", [])
         ]
-        system = build_system_prompt(mother, logged, verified_plan_json(session, mother.id))
+        system = build_system_prompt(mother, logged, verified_plan_json(session, mother.id), state.get("reply_suffix"))
 
     history = trim_messages(
         state["messages"],

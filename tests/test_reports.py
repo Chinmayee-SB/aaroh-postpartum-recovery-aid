@@ -260,8 +260,65 @@ def test_acknowledge_and_resolve(client: TestClient, session: Session, lakshmi: 
     assert response.headers["location"] == "/dashboard"
     session.refresh(alert)
     assert alert.status == AlertStatus.resolved and alert.resolved_at is not None
-    assert "urgent-reason" not in client.get("/dashboard").text
+    assert alert.resolution is None  # no outcome given (or not one of ours)
+    html = client.get("/dashboard").text
+    attention = html.split('id="attention"', 1)[1].split('id="resolved"', 1)[0]
+    assert "urgent-reason" not in attention  # gone from "needs attention"...
+    assert "urgent-reason" in html.split('id="resolved"', 1)[1]  # ...and listed as resolved
     assert client.post(f"/dashboard/alerts/{alert.id}/delete").status_code == 404
+
+
+def test_resolve_records_the_outcome(client: TestClient, session: Session, lakshmi: Mother) -> None:
+    from app.web.dashboard import RESOLUTIONS
+
+    alert = _alert(session, lakshmi.id or 0, AlertLevel.monitor, "low-mood-reason")
+    client.post(f"/dashboard/alerts/{alert.id}/resolve", data={"resolution": RESOLUTIONS[0]})
+    session.refresh(alert)
+    assert alert.resolution == RESOLUTIONS[0]
+    assert RESOLUTIONS[0] in client.get(f"/dashboard/mothers/{lakshmi.id}").text
+    entry = session.exec(select(AuditLog).where(AuditLog.action == "alert.resolved")).one()
+    assert entry.detail["resolution"] == RESOLUTIONS[0]
+
+
+def test_health_worker_messages_her_about_an_alert(client: TestClient, session: Session, lakshmi: Mother) -> None:
+    alert = _alert(session, lakshmi.id or 0, AlertLevel.urgent, "fever-reason")
+    page = client.get("/dashboard").text
+    assert "Message her" in page and replies.health_worker_hello("Lakshmi") in page  # prefilled, editable
+
+    r = client.post(f"/dashboard/alerts/{alert.id}/message",
+                    data={"text": "Hello Lakshmi, I will call you now.", "sender": " S. Kavya,  ASHA ",
+                          "next_page": "/dashboard#attention-section"}, follow_redirects=False)  # fmt: skip
+    assert r.headers["location"] == "/dashboard?contact=sent#attention-section"
+
+    sent = session.exec(select(Message).where(Message.kind == "health_worker")).one()
+    assert sent.direction == Direction.outbound and sent.phone == lakshmi.phone
+    assert sent.body == "Hello Lakshmi, I will call you now.\n\n– S. Kavya, ASHA"
+    assert not sent.service_initiated  # a person's message: not counted in the daily limit
+    session.refresh(alert)
+    assert alert.status == AlertStatus.acknowledged and alert.contacted_by == "S. Kavya, ASHA"
+    entry = session.exec(select(AuditLog).where(AuditLog.action == "alert.contacted")).one()
+    assert entry.detail["result"] == "sent" and "call you now" not in str(entry.detail)  # never the text
+    assert "messaged" in client.get("/dashboard").text
+    assert "Your health worker" in client.get("/simulator/thread", params={"phone": LAKSHMI_PHONE}).text
+
+
+def test_health_worker_message_needs_text_and_the_whatsapp_window(
+    client: TestClient, session: Session, lakshmi: Mother
+) -> None:
+    alert = _alert(session, lakshmi.id or 0, AlertLevel.urgent, "fever-reason")
+    empty = client.post(f"/dashboard/alerts/{alert.id}/message", data={"text": "  "}, follow_redirects=False)
+    assert empty.headers["location"] == "/dashboard?contact=empty"
+
+    lakshmi.channel = "whatsapp"  # and she has not written in the last 24 hours
+    session.add(lakshmi)
+    session.commit()
+    r = client.post(f"/dashboard/alerts/{alert.id}/message", data={"text": "Hello"}, follow_redirects=False)
+    assert r.headers["location"] == "/dashboard?contact=outside_window"
+    assert "within 24 hours" in client.get(r.headers["location"]).text
+    session.refresh(alert)
+    assert alert.status == AlertStatus.open and alert.contacted_at is None
+    assert session.exec(select(Message).where(Message.kind == "health_worker")).first() is None
+    assert client.post("/dashboard/alerts/999/message", data={"text": "Hi"}).status_code == 404
 
 
 def test_coming_in_v2_items_are_disabled(client: TestClient) -> None:
@@ -272,7 +329,7 @@ def test_coming_in_v2_items_are_disabled(client: TestClient) -> None:
 
 
 def test_mother_page_and_full_report(client: TestClient, session: Session, lakshmi: Mother) -> None:
-    assert "No reports yet" in client.get(f"/dashboard/mothers/{lakshmi.id}").text
+    assert "Nothing sent to her yet" in client.get(f"/dashboard/mothers/{lakshmi.id}").text
 
     report = client.post(f"/dashboard/mothers/{lakshmi.id}/report")
     assert report.status_code == 200 and report.content.startswith(b"%PDF")
@@ -282,3 +339,14 @@ def test_mother_page_and_full_report(client: TestClient, session: Session, laksh
     page = client.get(f"/dashboard/mothers/{lakshmi.id}").text
     assert f"/reports/{audit.detail['file']}" in page
     assert client.get("/dashboard/mothers/999").status_code == 404
+
+
+def test_her_report_shows_on_her_page(client: TestClient, session: Session, lakshmi: Mother) -> None:
+    page = client.get(f"/dashboard/mothers/{lakshmi.id}").text
+    assert f"/dashboard/mothers/{lakshmi.id}/report/view" in page  # embedded, live
+    view = client.get(f"/dashboard/mothers/{lakshmi.id}/report/view")
+    assert view.status_code == 200 and MARKERS["medications"] in view.text
+    assert view.headers["cache-control"] == "no-store"
+    entry = session.exec(select(AuditLog).where(AuditLog.action == "report.viewed")).one()
+    assert entry.actor == "health_worker" and entry.detail == {}
+    assert client.get("/dashboard/mothers/999/report/view").status_code == 404

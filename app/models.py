@@ -67,6 +67,7 @@ class MessageKind(StrEnum):
     reminder = "reminder"
     checkin = "checkin"
     support = "support"  # a small step on the days after she said she feels low
+    health_worker = "health_worker"  # written by a health worker on the dashboard (a person, not Aaroh)
     report = "report"
     consent = "consent"
     system = "system"
@@ -131,7 +132,7 @@ class Mother(SQLModel, table=True):
 class Consent(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     mother_id: int = Field(foreign_key="mother.id", index=True)
-    wording_version: str = "v1"
+    wording_version: str = "v1"  # which consent message she agreed to (replies.CONSENT_VERSION)
     given_at: datetime = Field(default_factory=utcnow)
     revoked_at: datetime | None = None
 
@@ -230,6 +231,9 @@ class Alert(SQLModel, table=True):
     notified: list[dict[str, Any]] = Field(default_factory=list, sa_type=JSON)
     status: AlertStatus = AlertStatus.open
     created_at: datetime = Field(default_factory=utcnow, index=True)
+    contacted_at: datetime | None = None  # a health worker messaged her about it (dashboard)
+    contacted_by: str | None = None
+    resolution: str | None = None  # the outcome picked when resolving, e.g. "spoke to her, she is okay"
     resolved_at: datetime | None = None
 
 

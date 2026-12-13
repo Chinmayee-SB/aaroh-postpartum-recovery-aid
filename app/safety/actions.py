@@ -86,6 +86,18 @@ def _keyword_observation(session: Session, mother_id: int, message_id: int | Non
     return obs.id
 
 
+def _named(session: Session, f: Finding) -> str:
+    """What to call a finding in a note: the rule label, or her own symptom for "other"."""
+    if f.code == "other" and f.observation_id is not None:
+        obs = session.get(Observation, f.observation_id)
+        if obs is not None and obs.symptom and obs.symptom.lower() != "other":
+            return obs.symptom.lower()
+        if f.quote:
+            return f'"{f.quote}"'
+
+    return label(f.code).lower()
+
+
 def _reason(f: Finding) -> str:
     if f.source == "keyword":
         return f"{label(f.code)}? Keyword '{f.quote}' in her message; extraction did not confirm it."
@@ -134,6 +146,13 @@ def act(
         if offer_support and level != "emergency" and any(f.support == "mood" for f in assessment.findings):
             support = mood.start(session, mother)
             outcome.audio = support.audio
+        # An everyday symptom (monitor level, nothing more serious, no low mood, not the baby):
+        # say plainly that it is noted where her health worker can see it, and offer a call.
+        noted = None
+        routine = [f for f in assessment.findings if f.level == "monitor" and not f.support]
+        if offer_support and level == "monitor" and routine and support is None and not assessment.baby:
+            about = ", ".join(dict.fromkeys(_named(session, f) for f in routine))
+            noted = replies.SYMPTOM_NOTED_CALL if mood.offer_call(session, mother, about) else replies.SYMPTOM_NOTED
         contacts = chosen_contacts(session, mother_id) if level in NOTIFY_LEVELS else []
         audit(session, actor="system", action="safety.assessed", mother_id=mother_id,
               detail={**assessment.to_dict(), "message_id": message_id, "alert_ids": outcome.alert_ids})  # fmt: skip
@@ -169,6 +188,8 @@ def act(
         outcome.reply = "\n\n".join([outcome.reply or "", *support.lines])
     elif support:
         extra_lines += support.lines
+    if noted:
+        extra_lines.append(noted)
     if extra_lines and level not in NOTIFY_LEVELS:
         if outcome.reply:
             outcome.reply = "\n\n".join([outcome.reply, *extra_lines])

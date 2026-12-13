@@ -1,7 +1,7 @@
 """Fixed reply texts: Kannada first, English underneath.
 
 TODO(review): every Kannada line here must be checked by someone who reads
-Kannada well before the demo (see docs/HANDOFF.md to-dos).
+Kannada well before real use.
 """
 
 
@@ -88,20 +88,27 @@ NOT_STARTED = bilingual(
 )
 
 
+CONSENT_VERSION = "v2"  # v2 (Dec 13): says her health worker sees what she tells Aaroh, her doctor only what she shares
+
+
 def consent_request(name: str, hospital: str | None) -> str:
-    """First message after a health worker approves her plan (wording v1).
-    Phase 6 handles her YES / NO reply."""
+    """First message after a health worker approves her plan (wording CONSENT_VERSION).
+    Phase 6 handles her YES / NO reply. Kannada pending review by a fluent reader."""
     where_kn = f"{hospital} ನಿಂದ " if hospital else ""
     where_en = f" from {hospital}" if hospital else ""
     return bilingual(
         f"ನಮಸ್ಕಾರ {name}, ನಾನು ಆರೋಹ್, {where_kn}ನಿಮ್ಮ ಹೆರಿಗೆಯ ನಂತರದ ಆರೈಕೆ ಸಹಾಯಕಿ. "
         "ನಿಮ್ಮ ಡಿಸ್ಚಾರ್ಜ್ ಯೋಜನೆಯನ್ನು ನರ್ಸ್ ಪರಿಶೀಲಿಸಿದ್ದಾರೆ. "
         "ನಾನು ಔಷಧಿ ಮತ್ತು ತಪಾಸಣೆಯ ಜ್ಞಾಪನೆಗಳನ್ನು ಕಳುಹಿಸಬಹುದು ಮತ್ತು ನಿಮ್ಮ ಯೋಜನೆಯ ಬಗ್ಗೆ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸಬಹುದು. "
+        "ನೀವು ನನಗೆ ಹೇಳುವುದನ್ನು ನಿಮ್ಮ ಆರೋಗ್ಯ ಕಾರ್ಯಕರ್ತೆ ನೋಡಬಹುದು, ಇದರಿಂದ ಅವರು ನಿಮಗೆ ಸಹಾಯ ಮಾಡಬಹುದು. "
+        "ನಿಮ್ಮ ವೈದ್ಯರು ನೀವು SHARE ಮೂಲಕ ಕಳುಹಿಸಲು ಆರಿಸಿದ್ದನ್ನು ಮಾತ್ರ ನೋಡುತ್ತಾರೆ. "
         "ನಾನು ವೈದ್ಯರಲ್ಲ. ಒಪ್ಪಿದರೆ YES ಎಂದು, ಬೇಡವಾದರೆ NO ಎಂದು ಉತ್ತರಿಸಿ. "
         "ತುರ್ತು ಪರಿಸ್ಥಿತಿಯಲ್ಲಿ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
         f"Hello {name}, I am Aaroh, your after-delivery care helper{where_en}. "
         "A nurse has checked your discharge plan. "
         "I can send you medicine and check-up reminders and answer questions about your plan. "
+        "Your health worker can see what you tell me, so they can help you. "
+        "Your doctor sees only what you choose to send with SHARE. "
         "I am not a doctor. Reply YES to agree, or NO if you do not want this. "
         "In an emergency, call 108.",
     )
@@ -235,6 +242,13 @@ ASK_CONTACT = bilingual(
     "(e.g. Ravi 98450 12345), or SKIP if you do not want anyone told.",
 )
 
+CONTACT_NUMBER_UNCLEAR = bilingual(
+    "ಈ ಫೋನ್ ಸಂಖ್ಯೆ ಸರಿಯಾಗಿ ಕಾಣುತ್ತಿಲ್ಲ. ಹೆಸರು ಮತ್ತು 10 ಅಂಕಿಯ ಫೋನ್ ಸಂಖ್ಯೆ ಕಳುಹಿಸಿ "
+    "(ಉದಾ: Ravi 98450 12345), ಅಥವಾ ಯಾರಿಗೂ ಬೇಡವಾದರೆ SKIP.",
+    "That phone number does not look right. Send their name and 10-digit phone number "
+    "(e.g. Ravi 98450 12345), or SKIP if you do not want anyone told.",
+)
+
 ASK_CONSENT_AGAIN = bilingual(
     "ಸಂದೇಶಗಳನ್ನು ಪ್ರಾರಂಭಿಸಲು YES ಎಂದು, ಬೇಡವಾದರೆ NO ಎಂದು ಉತ್ತರಿಸಿ.",
     "To start messages, reply YES. If you do not want them, reply NO.",
@@ -314,6 +328,30 @@ CALL_OFFER = bilingual(
     "Would you like to talk to someone? Send 1 and a health worker will call you.",
 )
 
+def health_worker_hello(name: str) -> str:
+    """The health worker's first message, prefilled on the dashboard (she can edit it).
+    Kannada pending review by a fluent reader."""
+    return bilingual(
+        f"ನಮಸ್ಕಾರ {name}. ನಾನು ನಿಮ್ಮ ಆರೋಗ್ಯ ಕಾರ್ಯಕರ್ತೆ. ನಿಮ್ಮ ಸಂದೇಶ ನೋಡಿದೆ. ನೀವು ಈಗ ಹೇಗಿದ್ದೀರಿ? "
+        "ನಾನು ಸ್ವಲ್ಪ ಹೊತ್ತಿನಲ್ಲಿ ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತೇನೆ.",
+        f"Hello {name}. This is your health worker. I saw your message. How are you now? I will call you shortly.",
+    )
+
+
+# Under the agent's reply when she mentions an everyday symptom (monitor level): honest,
+# fixed text. It never says anyone was alerted; sending 1 asks for a call (as for low mood).
+SYMPTOM_NOTED = bilingual(
+    "📝 ಇದನ್ನು ನಿಮ್ಮ ದಾಖಲೆಯಲ್ಲಿ ಬರೆದಿಟ್ಟಿದ್ದೇನೆ. ನಿಮ್ಮ ಆರೋಗ್ಯ ಕಾರ್ಯಕರ್ತೆ ಇದನ್ನು ನೋಡಬಹುದು.",
+    "📝 I have noted this in your record, and your health worker can see it.",
+)
+SYMPTOM_NOTED_CALL = bilingual(
+    "📝 ಇದನ್ನು ನಿಮ್ಮ ದಾಖಲೆಯಲ್ಲಿ ಬರೆದಿಟ್ಟಿದ್ದೇನೆ. ನಿಮ್ಮ ಆರೋಗ್ಯ ಕಾರ್ಯಕರ್ತೆ ಇದನ್ನು ನೋಡಬಹುದು. "
+    "ಅವರು ನಿಮಗೆ ಕರೆ ಮಾಡಬೇಕೆ? 1 ಎಂದು ಕಳುಹಿಸಿ.",
+    "📝 I have noted this in your record, and your health worker can see it. "
+    "Would you like them to call you? Send 1.",
+)
+
+
 CALL_REQUESTED = bilingual(
     "ಸರಿ. ಆರೋಗ್ಯ ಕಾರ್ಯಕರ್ತೆ ಶೀಘ್ರದಲ್ಲೇ ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತಾರೆ. ಅಲ್ಲಿಯವರೆಗೆ ಮಾತನಾಡಬೇಕು ಅನ್ನಿಸಿದರೆ, "
     "Tele-MANAS 14416 ಗೆ ಉಚಿತವಾಗಿ ಕರೆ ಮಾಡಿ.",
@@ -323,6 +361,10 @@ CALL_REQUESTED = bilingual(
 CALM_VOICE_INTRO = bilingual(
     "🎧 ನಿಮಗಾಗಿ ಒಂದು ಚಿಕ್ಕ ಧ್ವನಿ ಸಂದೇಶ: ಒಂದು ನಿಮಿಷ ನಿಧಾನವಾಗಿ ಉಸಿರಾಡೋಣ.",
     "🎧 A short voice note for you: one minute of slow breathing together.",
+)
+CALM_VOICE_AGAIN = bilingual(  # the voice note goes out at most once a day; after that, point back to it
+    "🎧 ಇಂದು ಕಳುಹಿಸಿದ ಉಸಿರಾಟದ ಧ್ವನಿ ಸಂದೇಶವನ್ನು ಮೇಲೆ ಯಾವಾಗ ಬೇಕಾದರೂ ಮತ್ತೆ ಕೇಳಬಹುದು.",
+    "🎧 You can play the breathing voice note from earlier today again, any time (just above).",
 )
 
 # What the calm voice note says (app/support/make_voice.py speaks it). [[slnc N]] = N ms of silence.
@@ -357,3 +399,26 @@ def support_tip(kn: str, en: str) -> str:
         f"🌱 ಇಂದಿನ ಒಂದು ಸಣ್ಣ ಹೆಜ್ಜೆ:\n{kn}\nಹೇಗಿದ್ದೀರಿ ಅಂತ ಯಾವಾಗ ಬೇಕಾದರೂ ಬರೆಯಿರಿ.",
         f"🌱 One small step for today:\n{en}\nWrite to me any time to tell me how you are.",
     )
+
+
+# ---------------------------------------------------------------- check-up visits (fixed text)
+
+# The evening before a visit, under the "tomorrow" line of her reminder.
+VISIT_REPORT_HINT_KN = "📄 ನಾಳೆಯ ತಪಾಸಣೆಗೆ: ನಿಮ್ಮ ಒಂದು ಪುಟದ ಸಾರಾಂಶಕ್ಕಾಗಿ REPORT ಕಳುಹಿಸಿ, ಅಥವಾ ವೈದ್ಯರು ಏನು ನೋಡಬೇಕು ಎಂದು ಆರಿಸಲು SHARE ಕಳುಹಿಸಿ."
+VISIT_REPORT_HINT_EN = "📄 For tomorrow's check-up: send REPORT for your one-page summary, or SHARE to choose what your doctor sees."
+
+# The morning after a visit date. {title} and {day} are from her verified plan.
+VISIT_ASK = bilingual(
+    "ನಮಸ್ಕಾರ {name}. ನೀವು {day_kn} ರಂದು ನಿಮ್ಮ ತಪಾಸಣೆಗೆ ({title}) ಹೋಗಿದ್ದಿರಾ?\n1 – ಹೌದು, ಹೋಗಿದ್ದೆ\n2 – ಇಲ್ಲ, ಹೋಗಲು ಆಗಲಿಲ್ಲ",
+    "Hello {name}. Did you go to your check-up ({title}) on {day_en}?\n1 – Yes, I went\n2 – No, I could not go",
+)
+VISIT_DONE = bilingual(
+    "ಧನ್ಯವಾದಗಳು! ನೀವು ತಪಾಸಣೆಗೆ ಹೋಗಿದ್ದನ್ನು ಬರೆದಿಟ್ಟಿದ್ದೇನೆ.",
+    "Thank you! I have noted that you went to your check-up.",
+)
+VISIT_MISSED = bilingual(
+    "ತಿಳಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು. ಹೊಸ ದಿನಾಂಕ ಪಡೆಯಲು ನಿಮ್ಮ ಆರೋಗ್ಯ ಕಾರ್ಯಕರ್ತೆ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುತ್ತಾರೆ. "
+    "ಆರೋಗ್ಯ ಸರಿಯಿಲ್ಲ ಅನ್ನಿಸಿದರೆ 108 ಗೆ ಕರೆ ಮಾಡಿ.",
+    "Thank you for telling me. Your health worker will contact you to help you get a new date. "
+    "If you feel unwell, call 108.",
+)

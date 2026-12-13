@@ -104,8 +104,20 @@ def test_full_onboarding(client: TestClient, session: Session, onboarding: Mothe
     assert (m.checkin_enabled, m.checkin_time, m.checkin_every_days) == (True, time(18), 1)
     (consent,) = session.exec(select(Consent)).all()
     assert consent.emergency_contacts == [{"name": "Ravi", "phone": "+919845012345", "relation": ""}]
+    assert consent.wording_version == replies.CONSENT_VERSION == "v2"
     assert "Calcium 500 mg + Vitamin D3" in summary and "9 AM" in summary
     assert fake_llm.agent_inputs == [] and fake_llm.extraction_calls == 0  # all read by code
+
+
+def test_a_mistyped_contact_number_is_asked_again(
+    client: TestClient, session: Session, onboarding: Mother, fake_llm: FakeChatModel
+) -> None:
+    _send(client, "yes"), _send(client, "2"), _send(client, "1")
+    assert _send(client, "Arun 000005000") == replies.CONTACT_NUMBER_UNCLEAR  # 9 digits
+    assert _reload(session, onboarding).onboarding_step == "contact"
+    assert fake_llm.agent_inputs == []  # the agent never pretends it was noted
+    _send(client, "Arun 98450 12345")
+    assert _reload(session, onboarding).status == MotherStatus.active
 
 
 def test_kannada_answers_and_skip(client: TestClient, session: Session, onboarding: Mother) -> None:
@@ -359,3 +371,9 @@ def test_demo_run_route(client: TestClient, session: Session) -> None:
     page = client.post("/dashboard/scheduler/run", data={"at": "08:00"})
     assert page.status_code == 200 and "med-morning-" in page.text and "sent" in page.text
     assert client.post("/dashboard/scheduler/run", data={"at": "nonsense"}).status_code == 400
+
+
+def test_consent_says_who_sees_what() -> None:
+    text = replies.consent_request("Lakshmi", None)
+    assert "Your health worker can see what you tell me" in text
+    assert "Your doctor sees only what you choose to send with SHARE" in text

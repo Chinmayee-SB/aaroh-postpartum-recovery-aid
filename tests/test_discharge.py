@@ -286,7 +286,7 @@ def test_approve_creates_plan_deletes_photos_and_asks_consent(
 
     (consent,) = _outbound_to(session, mother.phone)
     assert consent.kind == MessageKind.consent and consent.service_initiated
-    assert consent.body == replies.consent_request("Shwetha (synthetic)", "Synthetic District Hospital, Tumakuru")
+    assert consent.body == replies.consent_request("Shwetha", "Synthetic District Hospital, Tumakuru")
     assert "YES" in consent.body and "108" in consent.body
 
     assert verified_plan_json(session, mother.id) is not None  # now the agent may use it

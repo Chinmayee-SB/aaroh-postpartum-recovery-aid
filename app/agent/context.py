@@ -1,5 +1,6 @@
 """Small shared helpers for 'now' in her timezone and her place in recovery."""
 
+import re
 from datetime import date, datetime, time
 from zoneinfo import ZoneInfo
 
@@ -29,3 +30,8 @@ def time_slot(hhmm: str) -> str:
     if time(12, 0) <= t < time(17, 0):
         return "afternoon"
     return "night"
+
+
+def spoken_name(name: str) -> str:
+    """The name we greet her by: "Shwetha (synthetic)" -> "Shwetha". Records keep the full name."""
+    return re.sub(r"\s*\([^)]*\)", "", name).strip() or name

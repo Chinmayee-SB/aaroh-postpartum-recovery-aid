@@ -26,10 +26,10 @@ app/
   agent/       graph.py (conversation graph), discharge_graph.py, onboarding.py, tools.py, prompts.py, context.py
   pipelines/   asr.py, extract.py, discharge.py
   safety/      redflags.py, rules.yaml, keywords.yaml
-  scheduling/  scheduler.py, policies.py
+  scheduling/  scheduler.py, policies.py, visits.py ("did you go?" answers)
   reports/     report.py, sharing.py, templates/
   support/     mood.py (call offer, calm voice note, small steps), make_voice.py, calm_kn.ogg (WhatsApp) + calm_kn.m4a (simulator)
-  web/         dashboard.py, simulator.py, share.py, whatsapp_webhook.py, templates/
+  web/         dashboard.py, simulator.py, reports.py (PDF and voice-note files), evaluation.py ("How we tested" page), whatsapp_webhook.py, templates/
 data/synthetic/  discharge/ (make_papers.py, cases.py, cases/), voice/ (clips.yaml, make_clips.py, eval/)
 eval/            run.py, metrics.py, cache/ (Gemini answers), results.md
 tests/  docs/
@@ -100,6 +100,10 @@ Stack decisions:
 10. **Reports and sharing (Dec 12).** The report has five parts: medicines, symptoms, mood, check-up visits and questions for the doctor. REPORT sends her own copy (every part) as a PDF. SHARE asks her to pick parts by number; her pick is the confirmation, and she gets a PDF with only those parts to forward to her doctor herself. A part she did not pick is never read from the database. No doctor web links: they need a fixed public address (see `docs/PRODUCTION.md`). Every report made is audited (never its contents).
 11. **Eval data (Dec 12).** 20 synthetic discharge cases (Shwetha + 19 from `cases.py`, fixed seed) and 30 scripted Kannada clips spoken by the macOS Kannada voice (Soumya), since there was no time to record real voices. A person's recording can replace any clip under the same file name. The eval runs the app's own code; Gemini answers are cached in `eval/cache/` (committed) so reruns cost no quota.
 12. **Low mood support (Dec 13).** Found by testing real recordings: ordinary low mood was only logged. Now a rule marked `flag` puts it on the dashboard, `extra` adds the Tele-MANAS 14416 line under any reply, and `support: mood` (not for emergencies) offers a call ("send 1"; read by code, never nags), sends a fixed 80-second Kannada calm voice note (recorded by a person reading `CALM_VOICE_SCRIPT`) (at most once a day) and schedules one small step a day for 5 days (lowest priority under the daily limit). All fixed, approved text; the model writes none of it. Telling her family how to help is v2 (family support circle). The voice note is kept twice: OGG/Opus for WhatsApp and M4A for the simulator (Safari cannot play OGG); `python -m app.support.make_voice <recording>` makes both from a person's recording (the raw file stays in the gitignored `mine/` folder). Low mood includes feeling alone or unsupported ("no one helps me").
+
+13. **Consent v2 and the health worker's view (Dec 13).** The consent message now says her health worker can see what she tells Aaroh, and her doctor sees only what she sends with SHARE (`replies.CONSENT_VERSION`, recorded on her consent). Her page shows her live report, her schedule (read-only: only she changes it, in the chat) and "Copies she was sent". A health worker can message her about an alert (a person's message, not counted in the daily limit, audited without the text) and resolves alerts with an outcome.
+
+14. **Check-up visits, overdue alerts, plain alert notes (Dec 13).** The evening reminder before a visit adds a fixed line: send REPORT for her summary or SHARE to choose what her doctor sees. The morning after (retried up to 3 days if another question is waiting), one fixed question: did you go? 1 marks the visit done ("attended" in her report); 2 marks it missed, highlights it in red in every report PDF and adds a `VISIT-MISSED` monitor alert; anything else lapses. Read by code; no check-in is sent while that answer waits. An emergency/urgent alert nobody has opened shows "waiting N min" and goes to the top in red after 10/30 minutes (nobody else is messaged: escalation is v2). The agent's `flag_for_health_worker` note describes what she said and never names a condition: a code check drops "(... depression)" asides or falls back to a fixed line with her words. `/dashboard/evaluation` renders `eval/results.md`.
 
 Product rules:
 - **Baby symptoms:** baby danger-sign rules are v2. When extraction tags `subject: baby`, send a fixed "please contact your clinic or ASHA" reply and call `flag_for_health_worker`. There is no rules logic for babies.

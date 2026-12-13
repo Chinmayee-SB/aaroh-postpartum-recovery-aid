@@ -1,69 +1,153 @@
 {% extends "dashboard/base.html" %}
 {% block title %}Mothers{% endblock %}
-{% block main %}
-<div style="display:flex; align-items:center; gap:12px">
-  <div style="flex:1">
-    <h1>Mothers</h1>
-    <div class="sub">Plans read from discharge papers must be verified here before anything reaches the mother.</div>
+{% block body_class %}has-hero{% endblock %}
+
+{% block hero %}
+<section class="hero">
+  <div class="hero-in">
+    <p class="eyebrow">Postpartum care · Karnataka</p>
+    <h1 class="hero-title" aria-label="Aaroh">{% for ch in "Aaroh" %}<span style="--k:{{ loop.index0 }}" aria-hidden="true">{{ ch }}</span>{% endfor %}<span style="--k:5" aria-hidden="true"><i>.</i></span></h1>
+    <p class="hero-line">Her care plan, in her language, <em>on WhatsApp.</em></p>
+    <p class="hero-sub">Health-worker dashboard</p>
   </div>
-  <a class="btn" href="/dashboard/discharge/new">+ New discharge</a>
+  <a class="hero-arrow" href="#overview" aria-label="Open the dashboard">
+    <svg viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></svg><small>Open dashboard</small></a>
+</section>
+{% endblock %}
+
+{% block main %}
+{% set steps = {"consent": "waiting for her YES", "reminders": "choosing reminder times", "checkins": "choosing check-ins", "contact": "choosing a contact"} %}
+{% set stage_label = {"reading": "reading papers", "review": "needs review", "failed": "reading failed"} %}
+{% set oob = "#stats,#resolved,#people,#attention-count" %}
+
+<div id="overview" class="rise">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Overview · {{ rows | length }} mother{{ "s" if rows | length != 1 }}</p>
+      <h1>Mothers in your <em>care</em></h1>
+      <p class="lede">Every plan read from discharge papers is checked here before anything reaches a mother.</p>
+    </div>
+    <a class="btn" href="/dashboard/discharge/new">New discharge <span class="arrow">↗</span></a>
+  </header>
 </div>
 
-{% set steps = {"consent": "waiting for YES", "reminders": "choosing reminder times", "checkins": "choosing check-ins", "contact": "choosing a contact"} %}
+{% set serious = alerts | selectattr("level.value", "in", ["emergency", "urgent"]) | list | length %}
+{% set late = alerts | select("overdue") | list | length %}
+{% set calls = alerts | selectattr("rule_id", "equalto", "CALL-REQUEST") | list | length %}
+{% set to_review = rows | selectattr("stage", "equalto", "review") | list | length %}
+{% set active = rows | selectattr("mother.status.value", "equalto", "active") | list | length %}
+<section id="stats" class="stats rise">
+  <div class="card stat lift"><div class="n" data-count="{{ rows | length }}">{{ rows | length }}</div><div class="l">Mothers</div><div class="s">{{ active }} receiving messages</div></div>
+  <div class="card stat lift {{ 'hot' if serious }}"><div class="n" data-count="{{ alerts | length }}">{{ alerts | length }}</div><div class="l">Need attention</div><div class="s">{{ serious }} urgent or emergency{% if late %} · <b class="late">{{ late }} waiting too long</b>{% endif %}</div></div>
+  <div class="card stat lift {{ 'warm' if calls }}"><div class="n" data-count="{{ calls }}">{{ calls }}</div><div class="l">Calls requested</div><div class="s">she asked to talk to someone</div></div>
+  <div class="card stat lift {{ 'warm' if to_review }}"><div class="n" data-count="{{ to_review }}">{{ to_review }}</div><div class="l">Plans to review</div><div class="s">nothing is sent until approved</div></div>
+</section>
+
 {% if ran is not none %}
-<div class="alert ok"><strong>Reminders run as if it were {{ ran_at }} today.</strong>
-  {% if ran %}<ul style="margin:6px 0 0">{% for r in ran %}{% set who = (rows | selectattr("mother.id", "equalto", r.mother_id) | first) %}
-    <li>{{ who.mother.name if who else r.mother_id }}: {{ r.key }} → <strong>{{ r.result.replace("_", " ") }}</strong></li>{% endfor %}</ul>
-  {% else %}<span class="sub">Nothing due at that time (or already sent).</span>{% endif %}
+<div class="alert ok rise-one" style="margin-top:24px"><strong>Reminders run as if it were {{ ran_at }} today.</strong>
+  {% if ran %}<ul>{% for r in ran %}{% set who = (rows | selectattr("mother.id", "equalto", r.mother_id) | first) %}
+    <li>{{ who.mother.name if who else r.mother_id }}: <span class="mono">{{ r.key }}</span> → <strong>{{ r.result.replace("_", " ") }}</strong></li>{% endfor %}</ul>
+  {% else %}<span>Nothing due at that time (or already sent).</span>{% endif %}
 </div>
 {% endif %}
 
-<h2>Needs attention</h2>
-{% with back="/dashboard" %}{% include "dashboard/_alerts.html" %}{% endwith %}
-<p class="sub">Alert levels are set by fixed rules based on published WHO and Indian health ministry postpartum danger signs, pending clinician review. They do not catch every emergency.</p>
+<div class="board">
+  <div class="board-main">
+    <section id="attention-section">
+      <div class="rise">
+        <div class="board-head attention">
+          <span id="attention-count" class="count-badge {{ 'calm' if not alerts }}"><span class="live"></span>{{ alerts | length }} open</span>
+          <h2>Needs attention</h2>
+        </div>
+      </div>
+      {% with back="/dashboard#attention-section", oob=oob %}{% include "dashboard/_alerts.html" %}{% endwith %}
+      <p class="fine" style="margin-top:14px">Alert levels are set by fixed rules based on published WHO and Indian health ministry postpartum danger signs, pending clinician review. They do not catch every emergency.</p>
+    </section>
 
-<h2>All mothers</h2>
-<table class="card" style="padding:0; overflow:hidden">
-  <tr><th>Name</th><th>Phone</th><th>Messages</th><th>Care plan</th><th>Delivery</th><th></th></tr>
-  {% for row in rows %}
-  {% set m = row.mother %}
-  <tr>
-    <td><a href="/dashboard/mothers/{{ m.id }}"><strong>{{ m.name }}</strong></a>
-      {% if row.flags %}<div class="flags">⚑ {{ row.flags }} open alert{{ "s" if row.flags > 1 }}</div>{% endif %}</td>
-    <td>{{ m.phone }}</td>
-    <td><span class="pill {{ m.status.value }}">{{ m.status.value }}</span>
-      {% if m.onboarding_step %}<div class="sub">setup: {{ steps.get(m.onboarding_step, m.onboarding_step) }}</div>{% endif %}
-      <div class="sub">{{ "WhatsApp" if m.channel == "whatsapp" else "simulator" }}</div></td>
-    <td>
-      {% if row.plan %}
-      <span class="pill {{ row.stage }}">{{ {"reading": "reading papers", "review": "needs review", "failed": "reading failed"}.get(row.stage, row.stage) }}</span>
-      {% if row.plan.verified_by %}<div class="sub">by {{ row.plan.verified_by }}</div>{% endif %}
-      {% else %}<span class="sub">none</span>{% endif %}
-    </td>
-    <td>{% if m.delivery_date %}{{ m.delivery_date.strftime("%d %b %Y") }} · {{ m.delivery_type.value.replace("_", "-") if m.delivery_type }}{% else %}<span class="sub">—</span>{% endif %}</td>
-    <td style="white-space:nowrap">
-      {% if row.plan %}<a href="/dashboard/plans/{{ row.plan.id }}">{{ "Review plan" if row.stage == "review" else "Plan" }}</a> · {% endif %}
-      <a href="/timeline?phone={{ m.phone | urlencode }}">Timeline</a> ·
-      <a href="/simulator?phone={{ m.phone | urlencode }}" target="_blank">Chat ↗</a>
-    </td>
-  </tr>
-  {% else %}
-  <tr><td colspan="6" class="sub">No mothers yet.</td></tr>
-  {% endfor %}
-</table>
-<div class="card" style="margin-top:16px">
-  <strong>Demo: run reminders now</strong>
-  <p class="sub">Reminders and check-ins go out by themselves every minute. To show one without waiting, send whatever is due at a time today. The same rules apply: at most 3 a day, each slot once, WhatsApp 24-hour window.</p>
-  <form method="post" action="/dashboard/scheduler/run" style="display:flex; gap:8px; align-items:center">
-    <input type="time" name="at" value="08:00" required style="width:auto">
-    <button class="btn secondary" type="submit">Run as if it were this time</button>
-  </form>
-</div>
-<div class="card" style="margin-top:16px">
-  <strong>Coming in v2</strong>
-  <div class="v2list">{% for item in v2 %}
-    <button class="btn secondary small" type="button" disabled aria-disabled="true" title="Coming in v2">{{ item }}</button>{% endfor %}
+    <section class="section rise">
+      <div class="board-head quiet"><h3>Resolved recently</h3></div>
+      <div id="resolved" class="card flush quiet-card">
+        {% for a in resolved %}
+        <div class="resolved-item">
+          <span class="pill lvl {{ a.level.value }}">{{ a.level.value }}</span>
+          <div><a href="/dashboard/mothers/{{ a.mother_id }}" style="font-weight:600; text-decoration:none; color:var(--ink)">{{ names.get(a.mother_id, "") }}</a> · {{ a.reason }}
+            {% if a.resolution %}<div class="outcome">→ {{ a.resolution }}</div>{% endif %}</div>
+          <span class="mono when" style="color:var(--ink-3); white-space:nowrap">{% if a.resolved_at %}resolved {{ a.resolved_at | ist }}{% endif %}</span>
+        </div>
+        {% else %}
+        <div class="empty">Nothing resolved yet.</div>
+        {% endfor %}
+      </div>
+    </section>
   </div>
-  <p class="sub" style="margin-bottom:0">Not built yet. These are shown so the plan is clear; none of them works today.</p>
+
+  <aside class="board-side">
+    <section class="roster rise">
+      <div class="roster-card">
+        <div class="roster-head">
+          <div><p class="eyebrow">Your list</p><h2>All mothers</h2></div>
+        </div>
+        <div id="people">
+          {% for row in rows %}{% set m = row.mother %}
+          <div class="r-row">
+            <a class="avatar" href="/dashboard/mothers/{{ m.id }}" aria-hidden="true" tabindex="-1">{{ m.name[:1] | upper }}</a>
+            <div class="r-main">
+              <a class="name" href="/dashboard/mothers/{{ m.id }}">{{ m.name }}</a>{% if row.flags %}<span class="r-flag" title="open alerts">● {{ row.flags }}</span>{% endif %}
+              <div class="meta">{{ m.phone | phone }} · {{ "WhatsApp" if m.channel == "whatsapp" else "Simulator" }}{% if m.delivery_date %} · day {{ (today - m.delivery_date).days }}{% endif %}</div>
+              <div class="r-tags">
+                <span class="pill {{ m.status.value }}">{{ m.status.value }}</span>
+                {% if row.plan %}<span class="pill {{ row.stage }}">{{ stage_label.get(row.stage, row.stage) }}</span>{% else %}<span class="pill plain">no plan</span>{% endif %}
+              </div>
+              {% if m.onboarding_step %}<div class="meta" style="margin-top:6px">{{ steps.get(m.onboarding_step, m.onboarding_step) }}</div>{% endif %}
+            </div>
+            <div class="r-acts">
+              {% if row.plan and row.stage == "review" %}<a class="btn small" href="/dashboard/plans/{{ row.plan.id }}">Review plan</a>{% endif %}
+              <a class="btn small light" href="/simulator?phone={{ m.phone | urlencode }}" target="_blank" title="Open her chat">Chat ↗</a>
+            </div>
+          </div>
+          {% else %}
+          <div class="empty">No mothers yet. Start with <a href="/dashboard/discharge/new">a new discharge</a>.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </aside>
 </div>
+
+<section class="section rise" style="display:grid; gap:14px">
+  <details class="card" {{ "open" if ran is not none }}>
+    <summary><span><h3>Demo: run reminders now</h3><span class="sub">Each mother gets reminders at her own times. Pick one to send what is due then, without waiting.</span></span></summary>
+    {% set hm = "%H:%M" %}
+    <div class="clock-list">
+      {% for row in rows if row.mother.status.value == "active" and not row.mother.onboarding_step %}{% set m = row.mother %}
+      <div class="clock-row">
+        <span class="who">{{ m.name }}</span>
+        <button type="button" class="time-chip" data-at="{{ m.morning_reminder_time.strftime(hm) }}">{{ m.morning_reminder_time | clock }}<small>medicines</small></button>
+        <button type="button" class="time-chip" data-at="{{ m.evening_reminder_time.strftime(hm) }}">{{ m.evening_reminder_time | clock }}<small>medicines</small></button>
+        {% if m.checkin_enabled and m.checkin_time %}<button type="button" class="time-chip" data-at="{{ m.checkin_time.strftime(hm) }}">{{ m.checkin_time | clock }}<small>check-in</small></button>{% endif %}
+        {% if m.support_from %}<button type="button" class="time-chip" data-at="11:00">11:00 AM<small>small step</small></button>{% endif %}
+      </div>
+      {% else %}
+      <p class="sub">No mother is receiving messages yet.</p>
+      {% endfor %}
+    </div>
+    <form method="post" action="/dashboard/scheduler/run#overview" class="actions-row" id="run-form">
+      <input type="time" name="at" id="run-at" value="08:00" required style="width:auto">
+      <button class="btn secondary" type="submit">Run as if it were this time</button>
+    </form>
+    <p class="fine" style="margin:12px 0 0">The same rules apply as in real use: at most 3 a day, each slot once, the WhatsApp 24-hour window. A small step goes out at 11 AM on the days after she said she feels low, from the next day.</p>
+    <script>
+      document.querySelectorAll(".time-chip").forEach((chip) => chip.addEventListener("click", () => {
+        document.getElementById("run-at").value = chip.dataset.at;
+        document.getElementById("run-form").requestSubmit();
+      }));
+    </script>
+  </details>
+  <details class="card">
+    <summary><span><h3>Coming in v2</h3><span class="sub">Planned, not built. Shown so the roadmap is clear; none of these works today.</span></span></summary>
+    <div class="v2list">{% for item in v2 %}
+      <button class="btn secondary small" type="button" disabled aria-disabled="true" title="Coming in v2">{{ item }}</button>{% endfor %}
+    </div>
+  </details>
+</section>
 {% endblock %}

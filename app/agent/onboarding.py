@@ -16,7 +16,7 @@ from datetime import time
 from sqlmodel import Session, col, select
 
 from app.agent import replies
-from app.agent.context import today_local
+from app.agent.context import spoken_name, today_local
 from app.audit import audit
 from app.channels import get_channel
 from app.channels.base import OutgoingMessage, OutsideWindowError
@@ -88,7 +88,7 @@ def send_consent(plan_id: int) -> str:
         assert plan is not None and plan.status == PlanStatus.verified  # never before verification
         mother = session.get(Mother, plan.mother_id)
         assert mother is not None and mother.id is not None
-        text = replies.consent_request(mother.name, plan.delivery.get("hospital"))
+        text = replies.consent_request(spoken_name(mother.name), plan.delivery.get("hospital"))
         phone, mother_id, channel = mother.phone, mother.id, mother.channel
 
     try:
@@ -109,7 +109,7 @@ def send_consent(plan_id: int) -> str:
         if result == "sent":
             start_onboarding(session, mother)
         audit(session, actor="system", action=f"consent.{'requested' if result == 'sent' else 'not_sent'}",
-              mother_id=mother_id, detail={"plan_id": plan_id, "wording_version": "v1",
+              mother_id=mother_id, detail={"plan_id": plan_id, "wording_version": replies.CONSENT_VERSION,
                                            "channel": channel, "result": result})  # fmt: skip
         session.commit()
     return result
@@ -159,7 +159,7 @@ def summary_for(session: Session, mother: Mother) -> str:
     meds = session.exec(select(Medication).where(Medication.care_plan_id == plan.id)).all() if plan else []
     appts = session.exec(select(Appointment).where(Appointment.mother_id == mother.id)).all()
     return plan_summary(
-        mother.name,
+        spoken_name(mother.name),
         [MedView(m.name, m.dose, tuple(m.times), m.instructions, m.start_date, m.end_date) for m in meds if m.active],
         [ApptView(a.id or 0, a.title, a.scheduled_date, a.scheduled_time, a.location) for a in appts],
         today_local(), mother.morning_reminder_time, mother.evening_reminder_time,
@@ -167,8 +167,9 @@ def summary_for(session: Session, mother: Mother) -> str:
 
 
 def handle_answer(session: Session, mother: Mother, text: str | None) -> replies.Reply | None:
-    """If `text` answers the onboarding step, her SHARE choice, the call offer or a
-    pending check-in, apply it and return the reply. Otherwise None. Caller commits."""
+    """If `text` answers the onboarding step, her SHARE choice, the call offer, the
+    "did you go to your check-up?" question or a pending check-in, apply it and return
+    the reply. Otherwise None. Caller commits."""
     if mother.onboarding_step:
         reply = _onboarding(session, mother, text)
     elif mother.pending_action == "share":
@@ -182,6 +183,13 @@ def handle_answer(session: Session, mother: Mother, text: str | None) -> replies
         if answer is not None or mother.checkin_pending_at is None:
             return answer
         reply = _checkin(session, mother, text)  # not a call request: maybe a check-in answer
+    elif (mother.pending_action or "").startswith("visit:"):
+        from app.scheduling.visits import handle_visit_answer
+
+        answer = handle_visit_answer(session, mother, text)
+        if answer is not None or mother.checkin_pending_at is None:
+            return answer
+        reply = _checkin(session, mother, text)
     elif mother.checkin_pending_at is not None:
         reply = _checkin(session, mother, text)
     else:
@@ -197,7 +205,7 @@ def _onboarding(session: Session, mother: Mother, text: str | None) -> str | Non
 
     if step == "consent":
         if answer in YES:
-            session.add(Consent(mother_id=mother.id, wording_version="v1"))
+            session.add(Consent(mother_id=mother.id, wording_version=replies.CONSENT_VERSION))
             mother.onboarding_step, reply = "reminders", replies.ASK_REMINDER_TIMES
         elif answer in NO:
             mother.onboarding_step, mother.status, reply = None, MotherStatus.stopped, replies.CONSENT_DECLINED
@@ -222,6 +230,8 @@ def _onboarding(session: Session, mother: Mother, text: str | None) -> str | Non
                 session.add(consent)
             mother.onboarding_step, mother.status = None, MotherStatus.active
             reply = summary_for(session, mother)
+        elif len(re.findall(r"\d", text or "")) >= 6:  # she tried to send a number, but it is not one
+            reply = replies.CONTACT_NUMBER_UNCLEAR
 
     if reply is None:
         return None

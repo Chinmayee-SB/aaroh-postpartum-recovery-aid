@@ -4,65 +4,102 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Dashboard{% endblock %} · Aaroh</title>
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Noto+Sans+Kannada:wght@400;500;600&display=swap">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237a1f3d'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23f7ece6' font-family='Georgia,serif'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/aaroh.css">
   <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
-  <style>
-    :root {
-      --ink: #1f2328; --muted: #57606a; --line: #d8dee4; --bg: #f5f6f7;
-      --brand: #0b6e4f; --brand-soft: #e3f4ec; --warn: #fff4c2; --warn-line: #e3b400;
-      --err: #b42318; --err-soft: #fde8e6;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font: 14px/1.45 "Noto Sans", "Noto Sans Kannada", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
-    nav { background: var(--brand); color: #fff; display: flex; align-items: center; gap: 20px; padding: 10px 20px; }
-    nav .brand { font-weight: 700; font-size: 17px; letter-spacing: .02em; }
-    nav a { color: #fff; text-decoration: none; opacity: .9; }
-    nav a:hover { opacity: 1; text-decoration: underline; }
-    nav .right { margin-left: auto; font-size: 12px; opacity: .85; }
-    main { padding: 20px; max-width: 1400px; margin: 0 auto; }
-    h1 { font-size: 20px; margin: 0 0 4px; }
-    h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 22px 0 8px; }
-    .sub { color: var(--muted); font-size: 13px; }
-    .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
-    table { width: 100%; border-collapse: collapse; background: #fff; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { font-size: 12px; color: var(--muted); font-weight: 600; background: #f0f2f5; }
-    .btn { display: inline-block; background: var(--brand); color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font-size: 14px; cursor: pointer; text-decoration: none; }
-    .btn.secondary { background: #fff; color: var(--brand); border: 1px solid var(--brand); }
-    .btn.danger { background: #fff; color: var(--err); border: 1px solid var(--err); }
-    .btn:disabled, .btn[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
-    .pill { font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; background: #eaeef2; }
-    .pill.review, .pill.pending { background: var(--warn); }
-    .pill.verified, .pill.active { background: var(--brand-soft); color: var(--brand); }
-    .pill.failed, .pill.rejected, .pill.stopped { background: var(--err-soft); color: var(--err); }
-    .pill.reading { background: #ddf4ff; }
-    .btn.small { padding: 4px 10px; font-size: 12px; }
-    .pill.lvl.emergency { background: var(--err); color: #fff; }
-    .pill.lvl.urgent { background: var(--err-soft); color: var(--err); }
-    .pill.lvl.unclear { background: var(--warn); }
-    .pill.lvl.monitor { background: #ddf4ff; }
-    tr.lvl-emergency td:first-child { box-shadow: inset 4px 0 0 var(--err); }
-    .flags { color: var(--err); font-weight: 600; font-size: 12px; }
-    .v2list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .v2 { font-size: 11px; background: #eaeef2; color: var(--muted); border-radius: 999px; padding: 2px 8px; margin-left: 6px; }
-    .alert { border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
-    .alert.err { background: var(--err-soft); color: var(--err); }
-    .alert.warn { background: var(--warn); border: 1px solid var(--warn-line); }
-    .alert.ok { background: var(--brand-soft); color: var(--brand); }
-    input[type=text], input[type=tel], input[type=date], input[type=time], input[type=number], select, textarea {
-      width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: #fff;
-    }
-    textarea { min-height: 70px; resize: vertical; }
-  </style>
   {% block head %}{% endblock %}
 </head>
-<body>
-  <nav>
-    <span class="brand">Aaroh</span>
-    <a href="/dashboard">Mothers</a>
-    <a href="/dashboard/discharge/new">New discharge</a>
-    <a href="/simulator" target="_blank">Chat simulator ↗</a>
-    <span class="right">Health-worker dashboard · synthetic demo data</span>
-  </nav>
-  <main>{% block main %}{% endblock %}</main>
+<body class="{% block body_class %}{% endblock %}">
+  {% set path = request.url.path %}
+  <header class="masthead">
+    <div class="in">
+      <a class="brand" href="/dashboard"><b>Aaroh<i>.</i></b><small>Health worker</small></a>
+      <nav>
+        <a href="/dashboard#overview" {% if path == "/dashboard" or path.startswith("/dashboard/mothers") or path.startswith("/timeline") %}aria-current="page"{% endif %}>Mothers</a>
+        <a href="/dashboard/discharge/new" {% if path.startswith("/dashboard/discharge") or path.startswith("/dashboard/plans") %}aria-current="page"{% endif %}>New discharge</a>
+        <a href="/dashboard/evaluation" {% if path.startswith("/dashboard/evaluation") %}aria-current="page"{% endif %}>How we tested</a>
+      </nav>
+      <span class="demo pill plain">Synthetic demo data</span>
+    </div>
+  </header>
+  {% block hero %}{% endblock %}
+  <main class="page">{% block main %}{% endblock %}</main>
+  <script>
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Sections arrive as they scroll into view; children of a .rise block one after another.
+    // Numbers marked data-count count up when they arrive.
+    function countUp(el) {
+      const to = +el.dataset.count; if (still || !to) return;
+      const start = performance.now(), ms = 900;
+      const step = (now) => { const t = Math.min(1, (now - start) / ms); el.textContent = Math.round(to * (1 - Math.pow(1 - t, 4))); if (t < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }
+    const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in"); seen.unobserve(e.target);
+      e.target.querySelectorAll("[data-count]").forEach(countUp);
+    }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    function reveal(root) {
+      root.querySelectorAll(".rise:not(.in)").forEach((list) => {
+        [...list.children].forEach((el, k) => el.style.setProperty("--k", k));
+        seen.observe(list);
+      });
+    }
+    reveal(document);
+
+    // Home: the header floats over the hero and settles onto paper once you scroll past it;
+    // the hero's words drift up and fade a little as you leave.
+    const hero = document.querySelector(".hero");
+    if (hero) {
+      new IntersectionObserver(([e]) => document.body.classList.toggle("past-hero", !e.isIntersecting),
+        { rootMargin: "-80px 0px 0px 0px" }).observe(hero);
+      const words = hero.querySelector(".hero-in");
+      if (!still) addEventListener("scroll", () => requestAnimationFrame(() => {
+        const p = Math.min(1, scrollY / innerHeight);
+        words.style.transform = `translateY(${p * 90}px)`; words.style.opacity = 1 - p * 0.9;
+      }), { passive: true });
+    }
+
+    // Alert cards: "Message her" and "Resolve" open a panel in the card (one at a time).
+    document.addEventListener("click", (e) => {
+      const button = e.target.closest("[data-panel]"); if (!button) return;
+      const card = button.closest(".alert-item");
+      const panel = card.querySelector(`.panel[data-name="${button.dataset.panel}"]`);
+      const opening = panel.hidden;
+      card.querySelectorAll(".panel").forEach((p) => { p.hidden = true; });
+      panel.hidden = !opening;
+      if (opening) (panel.querySelector("textarea, input[type=radio]:checked, input") || panel).focus();
+    });
+    // Remember the health worker's name for her next message.
+    function remember(root) {
+      root.querySelectorAll("[data-remember]:not([data-ready])").forEach((input) => {
+        input.dataset.ready = "1";
+        if (!input.value) input.value = localStorage.getItem("aaroh." + input.dataset.remember) || "";
+        input.addEventListener("change", () => localStorage.setItem("aaroh." + input.dataset.remember, input.value.trim()));
+      });
+    }
+    remember(document);
+    // Content swapped in by HTMX (alert actions) gets the same treatment.
+    document.body.addEventListener("htmx:afterSettle", () => { reveal(document); remember(document); });
+
+    // Overdue clock: "waiting 12 min" keeps counting; red once past the level's limit.
+    const waited = (m) => m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h` + (m % 60 ? ` ${m % 60} min` : "")
+      : `${Math.floor(m / 1440)} day${m >= 2880 ? "s" : ""}`;
+    const tickWaiting = () => document.querySelectorAll(".waiting[data-created]").forEach((el) => {
+      const m = Math.max(0, Math.floor((Date.now() - Date.parse(el.dataset.created)) / 60000));
+      const late = m >= Number(el.dataset.late || 0);
+      el.textContent = `waiting ${waited(m)}`;
+      el.classList.toggle("late", late);
+      el.closest(".alert-item")?.classList.toggle("overdue", late);
+    });
+    tickWaiting();
+    setInterval(tickWaiting, 30000);
+    document.body.addEventListener("htmx:afterSettle", tickWaiting);
+  </script>
 </body>
 </html>

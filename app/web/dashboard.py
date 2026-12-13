@@ -15,14 +15,17 @@
     POST /dashboard/scheduler/run           demo: run reminders as if it were HH:MM today
     GET  /dashboard/mothers/{id}            her page: alerts and the reports made for her
     POST /dashboard/mothers/{id}/report     make her full report (audited) and open it
-    POST /dashboard/alerts/{id}/{action}    acknowledge / resolve an alert
+    GET  /dashboard/mothers/{id}/report/view her report, live, shown on her page (audited)
+    POST /dashboard/alerts/{id}/message     a health worker messages her about an alert (her channel)
+    POST /dashboard/alerts/{id}/{action}    acknowledge / resolve (with an outcome) an alert
 
 The home page lists open red flags first (emergency, urgent, unclear, monitor).
 """
 
 import io
+import logging
 import re
-from datetime import datetime, time
+from datetime import UTC, datetime, time
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any
@@ -37,7 +40,10 @@ from sqlmodel import Session, col, select
 from app.agent.discharge_graph import decide, start_reading
 from app.agent.discharge_graph import reject as reject_node
 from app.agent.context import today_local
+from app.agent import replies
 from app.agent.onboarding import consent_status, send_consent
+from app.channels import get_channel
+from app.channels.base import OutgoingMessage, OutsideWindowError
 from app.scheduling import scheduler
 from app.config import get_settings
 from app.audit import audit
@@ -48,6 +54,7 @@ from app.models import (
     AlertStatus,
     AuditLog,
     CarePlan,
+    MessageKind,
     Mother,
     MotherStatus,
     PlanStatus,
@@ -57,6 +64,8 @@ from app.pipelines.discharge import PlanDraft, errors_by_field
 from app.web.common import templates
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
+log = logging.getLogger(__name__)
+templates.env.globals["health_worker_hello"] = replies.health_worker_hello  # prefilled, editable
 
 _IMAGE_TYPES = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
 _MAX_PHOTO_BYTES = 10 * 1024 * 1024
@@ -67,7 +76,46 @@ SAMPLE_DIR = Path(__file__).resolve().parents[2] / "data" / "synthetic" / "disch
 SAMPLE_FILES = ("shwetha_summary.jpg", "shwetha_prescription.jpg")
 SAMPLE_MOTHER = ("Shwetha (synthetic)", "+910000000003")  # not a real number
 CHANNELS = {"simulator": "Chat simulator", "whatsapp": "WhatsApp"}
+# What a health worker can pick when she resolves an alert (shown on the alert afterwards).
+RESOLUTIONS = (
+    "Spoke to her: she is okay",
+    "Visited her at home",
+    "Referred her to the hospital",
+    "Already being cared for",
+    "Not needed (false alarm)",
+)
+MAX_HEALTH_WORKER_TEXT = 1000
 LEVEL_ORDER = {AlertLevel.emergency: 0, AlertLevel.urgent: 1, AlertLevel.unclear: 2, AlertLevel.monitor: 3}
+# An emergency or urgent alert no one has opened for this long is overdue: it goes to the
+# top, in red, with how long she has been waiting. (Nobody else is messaged: v2 escalation.)
+OVERDUE_AFTER_MIN = {AlertLevel.emergency: 10, AlertLevel.urgent: 30}
+
+
+def waiting_minutes(alert: Alert, now: datetime | None = None) -> int | None:
+    """Minutes an unopened emergency/urgent alert has waited; None if it is not watched."""
+    if alert.status != AlertStatus.open or AlertLevel(alert.level) not in OVERDUE_AFTER_MIN:
+        return None
+    created = alert.created_at if alert.created_at.tzinfo else alert.created_at.replace(tzinfo=UTC)
+    return max(0, int(((now or utcnow()) - created).total_seconds() // 60))
+
+
+def is_overdue(alert: Alert, now: datetime | None = None) -> bool:
+    minutes = waiting_minutes(alert, now)
+    return minutes is not None and minutes >= OVERDUE_AFTER_MIN[AlertLevel(alert.level)]
+
+
+def waited(minutes: int) -> str:
+    """47 -> '47 min', 125 -> '2 h 5 min', 3000 -> '2 days'."""
+    if minutes < 60:
+        return f"{minutes} min"
+    if minutes < 24 * 60:
+        return f"{minutes // 60} h {minutes % 60} min" if minutes % 60 else f"{minutes // 60} h"
+    return f"{minutes // (24 * 60)} day{'s' if minutes >= 48 * 60 else ''}"
+
+
+templates.env.tests["overdue"] = is_overdue
+templates.env.globals.update(waiting_minutes=waiting_minutes, is_overdue=is_overdue, waited=waited,
+                             overdue_after=lambda a: OVERDUE_AFTER_MIN.get(AlertLevel(a.level), 0))  # fmt: skip
 # Shown disabled and labelled; none of these pretends to work.
 COMING_IN_V2 = (
     "Nurse voice-note input",
@@ -276,17 +324,27 @@ def _home(request: Request, session: Session, ran: list[dict[str, Any]] | None =
     rows.sort(key=lambda r: worst.get(r["mother"].id, len(LEVEL_ORDER)))  # stable: newest first otherwise
     return templates.TemplateResponse(
         request, "dashboard/home.html",
-        {"rows": rows, "ran": ran, "ran_at": ran_at, "alerts": alerts, "names": names, "v2": COMING_IN_V2},
+        {"rows": rows, "ran": ran, "ran_at": ran_at, "alerts": alerts, "names": names, "v2": COMING_IN_V2,
+         "phones": {m.id: m.phone for m in mothers}, "resolved": recently_resolved(session),
+         "resolutions": RESOLUTIONS, "contact": request.query_params.get("contact"), "today": today_local()},
     )  # fmt: skip
 
 
+def recently_resolved(session: Session, mother_id: int | None = None, limit: int = 8) -> list[Alert]:
+    query = select(Alert).where(Alert.status == AlertStatus.resolved)
+    if mother_id is not None:
+        query = query.where(Alert.mother_id == mother_id)
+    return list(session.exec(query.order_by(col(Alert.resolved_at).desc(), col(Alert.id).desc()).limit(limit)).all())
+
+
 def needs_attention(session: Session, mother_id: int | None = None) -> list[Alert]:
-    """Alerts not yet resolved, most serious first, then newest."""
+    """Alerts not yet resolved: overdue first, then most serious, then newest."""
     query = select(Alert).where(Alert.status != AlertStatus.resolved)
     if mother_id is not None:
         query = query.where(Alert.mother_id == mother_id)
     alerts = session.exec(query.order_by(col(Alert.created_at).desc())).all()
-    return sorted(alerts, key=lambda a: LEVEL_ORDER[AlertLevel(a.level)])
+    now = utcnow()
+    return sorted(alerts, key=lambda a: (not is_overdue(a, now), LEVEL_ORDER[AlertLevel(a.level)]))
 
 
 def _new_form(request: Request, error: str | None, form: dict[str, str], status: int = 200) -> HTMLResponse:
@@ -520,16 +578,35 @@ def mother_page(mother_id: int, request: Request, session: Session = Depends(get
         select(CarePlan).where(CarePlan.mother_id == mother_id)
         .order_by(col(CarePlan.created_at).desc(), col(CarePlan.id).desc())
     ).first()  # fmt: skip
-    resolved = session.exec(
-        select(Alert).where(Alert.mother_id == mother_id, Alert.status == AlertStatus.resolved)
-        .order_by(col(Alert.created_at).desc()).limit(10)
-    ).all()  # fmt: skip
     return templates.TemplateResponse(
         request, "dashboard/mother.html",
         {"mother": mother, "plan": plan, "stage": plan_stage(plan) if plan else None,
-         "open_alerts": needs_attention(session, mother_id), "resolved": resolved, "reports": _reports_made(session, mother_id),
-         "verified": plan is not None and plan.status == PlanStatus.verified},
+         "open_alerts": needs_attention(session, mother_id), "resolved": recently_resolved(session, mother_id, 10),
+         "reports": _reports_made(session, mother_id), "resolutions": RESOLUTIONS,
+         "verified": plan is not None and plan.status == PlanStatus.verified,
+         "contact": request.query_params.get("contact")},
     )  # fmt: skip
+
+
+@router.get("/mothers/{mother_id}/report/view", response_class=HTMLResponse)
+def view_report(mother_id: int, session: Session = Depends(get_session)) -> HTMLResponse:
+    """Her full report as a page (the same template as the PDF), embedded on her dashboard
+    page. Only with a verified plan. Audited, never its contents."""
+    from app.reports.report import CATEGORIES, render_html, report_data
+    from app.web.reports import PRIVATE_HEADERS
+
+    _mother_or_404(session, mother_id)
+    plan = session.exec(
+        select(CarePlan).where(CarePlan.mother_id == mother_id, CarePlan.status == PlanStatus.verified)
+    ).first()
+    if plan is None:
+        raise HTTPException(404, "No verified care plan yet")
+    html = render_html(report_data(session, mother_id, list(CATEGORIES)))
+    html = html.replace("</head>", "<style>@media screen { body { background: transparent; padding: 0; } "
+                        ".page { border-radius: 0; } }</style></head>", 1)  # fmt: skip
+    audit(session, actor="health_worker", action="report.viewed", mother_id=mother_id, detail={})
+    session.commit()
+    return HTMLResponse(html, headers=PRIVATE_HEADERS)
 
 
 @router.post("/mothers/{mother_id}/report")
@@ -543,9 +620,65 @@ def make_report(mother_id: int, session: Session = Depends(get_session)) -> Redi
     return RedirectResponse(f"/reports/{path.name}", status_code=303)
 
 
+def _back(next_page: str, **query: str) -> str:
+    """Where to go after an alert action: only our own dashboard pages, never off-site."""
+    back = next_page if next_page.startswith("/dashboard") and not next_page.startswith("//") else "/dashboard"
+    if query:
+        path, _, fragment = back.partition("#")
+        path += ("&" if "?" in path else "?") + "&".join(f"{k}={v}" for k, v in query.items())
+        back = path + (f"#{fragment}" if fragment else "")
+    return back
+
+
+@router.post("/alerts/{alert_id}/message")
+def message_about_alert(
+    alert_id: int,
+    text: str = Form(""),
+    sender: str = Form(""),
+    next_page: str = Form("/dashboard"),
+    session: Session = Depends(get_session),
+) -> RedirectResponse:
+    """A health worker writes to her about an alert, on her own channel (simulator or WhatsApp).
+
+    A person's message, not Aaroh's: it does not count toward the daily limit, and the
+    alert becomes "acknowledged" with who wrote and when. WhatsApp allows it only within
+    24 hours of her last message. Audited without the text."""
+    alert = session.get(Alert, alert_id)
+    if alert is None:
+        raise HTTPException(404)
+    mother = _mother_or_404(session, alert.mother_id)
+    text, sender = text.strip()[:MAX_HEALTH_WORKER_TEXT], " ".join(sender.split())[:80]
+    if not text:
+        return RedirectResponse(_back(next_page, contact="empty"), status_code=303)
+    body = f"{text}\n\n– {sender}" if sender else text
+    try:
+        get_channel(mother.channel).send(
+            OutgoingMessage(phone=mother.phone, mother_id=mother.id, text=body, kind=MessageKind.health_worker)
+        )
+        result = "sent"
+    except OutsideWindowError:
+        result = "outside_window"
+    except Exception:
+        log.exception("health worker message not sent")
+        result = "failed"
+    if result == "sent":
+        alert.contacted_at, alert.contacted_by = utcnow(), sender or "health worker"
+        if alert.status == AlertStatus.open:
+            alert.status = AlertStatus.acknowledged
+        session.add(alert)
+    audit(session, actor="health_worker", action="alert.contacted", mother_id=mother.id,
+          detail={"alert": alert.id, "by": sender or None, "channel": mother.channel, "result": result})  # fmt: skip
+    session.commit()
+    return RedirectResponse(_back(next_page, contact=result), status_code=303)
+
+
 @router.post("/alerts/{alert_id}/{action}")
 def update_alert(
-    alert_id: int, action: str, next_page: str = Form("/dashboard"), session: Session = Depends(get_session)
+    alert_id: int,
+    action: str,
+    next_page: str = Form("/dashboard"),
+    resolution: str = Form(""),
+    session: Session = Depends(get_session),
 ) -> RedirectResponse:
     new_status = {"acknowledge": AlertStatus.acknowledged, "resolve": AlertStatus.resolved}.get(action)
     alert = session.get(Alert, alert_id)
@@ -554,9 +687,9 @@ def update_alert(
     alert.status = new_status
     if new_status == AlertStatus.resolved:
         alert.resolved_at = utcnow()
+        alert.resolution = resolution if resolution in RESOLUTIONS else None
     session.add(alert)
     audit(session, actor="health_worker", action=f"alert.{new_status.value}", mother_id=alert.mother_id,
-          detail={"alert": alert.id, "level": AlertLevel(alert.level).value})  # fmt: skip
+          detail={"alert": alert.id, "level": AlertLevel(alert.level).value, "resolution": alert.resolution})  # fmt: skip
     session.commit()
-    back = next_page if next_page.startswith("/dashboard") else "/dashboard"  # never redirect off-site
-    return RedirectResponse(back, status_code=303)
+    return RedirectResponse(_back(next_page), status_code=303)

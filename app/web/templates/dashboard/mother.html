@@ -1,52 +1,123 @@
 {% extends "dashboard/base.html" %}
 {% block title %}{{ mother.name }}{% endblock %}
 {% block main %}
-<p class="sub"><a href="/dashboard">← Mothers</a></p>
-<div style="display:flex; align-items:flex-start; gap:12px">
-  <div style="flex:1">
-    <h1>{{ mother.name }} <span class="pill {{ mother.status.value }}">{{ mother.status.value }}</span></h1>
-    <div class="sub">{{ mother.phone }}
-      {% if mother.delivery_date %} · delivered {{ mother.delivery_date.strftime("%d %b %Y") }}{% if mother.delivery_type %} ({{ mother.delivery_type.value.replace("_", "-") }}){% endif %}{% endif %}
-      {% if mother.delivery_hospital %} · {{ mother.delivery_hospital }}{% endif %}
-      · {{ "WhatsApp" if mother.channel == "whatsapp" else "simulator" }}</div>
-    <div class="sub">
-      {% if plan %}<a href="/dashboard/plans/{{ plan.id }}">Care plan</a> ({{ stage }}) · {% endif %}
-      <a href="/timeline?phone={{ mother.phone | urlencode }}">Timeline</a> ·
-      <a href="/simulator?phone={{ mother.phone | urlencode }}" target="_blank">Chat ↗</a></div>
-  </div>
-  <form method="post" action="/dashboard/mothers/{{ mother.id }}/report" target="_blank">
-    <button class="btn" {% if not verified %}disabled title="Needs a verified care plan"{% endif %}>📄 Full report (PDF)</button>
-  </form>
+<a class="back" href="/dashboard#overview">← All mothers</a>
+<div class="rise">
+  <header class="page-head" style="align-items:center">
+    <div style="display:flex; gap:20px; align-items:center">
+      <span class="avatar lg">{{ mother.name[:1] | upper }}</span>
+      <div>
+        <h1 style="font-size:clamp(32px,4vw,48px)">{{ mother.name }}</h1>
+        <div class="mono" style="color:var(--ink-3); margin-top:8px">
+          {{ mother.phone | phone }} · {{ "WhatsApp" if mother.channel == "whatsapp" else "Simulator" }}
+          {% if mother.delivery_date %} · delivered {{ mother.delivery_date.strftime("%d %b %Y") }}{% if mother.delivery_type %} ({{ mother.delivery_type.value.replace("_", "-") }}){% endif %}{% endif %}
+          {% if mother.delivery_hospital %} · {{ mother.delivery_hospital.title() if mother.delivery_hospital.isupper() else mother.delivery_hospital }}{% endif %}
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px">
+          <span class="pill {{ mother.status.value }}">messages {{ mother.status.value }}</span>
+          {% if plan %}<span class="pill {{ stage }}">plan {{ stage }}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="actions-row">
+      <a class="btn secondary" href="/simulator?phone={{ mother.phone | urlencode }}" target="_blank">Open chat <span class="arrow">↗</span></a>
+      <a class="btn secondary" href="/timeline?phone={{ mother.phone | urlencode }}">Timeline</a>
+      {% if plan %}<a class="btn secondary" href="/dashboard/plans/{{ plan.id }}">Care plan</a>{% endif %}
+    </div>
+  </header>
 </div>
 
-<h2>Needs attention</h2>
-{% with back="/dashboard/mothers/" ~ mother.id, names=None, alerts=open_alerts %}{% include "dashboard/_alerts.html" %}{% endwith %}
+<div class="board">
+  <div class="board-main">
+    <section id="attention-section">
+      <div class="rise"><div class="board-head attention"><span class="live"></span><h2>Needs attention</h2><span class="count-badge {{ 'calm' if not open_alerts }}"><span class="live"></span>{{ open_alerts | length }} open</span></div></div>
+      {% with back="/dashboard/mothers/" ~ mother.id ~ "#attention-section", names=None, phones=None, alerts=open_alerts, oob="#resolved" %}{% include "dashboard/_alerts.html" %}{% endwith %}
+    </section>
 
-{% if resolved %}
-<h2>Resolved recently</h2>
-<table class="card" style="padding:0; overflow:hidden">
-  <tr><th>Level</th><th>What happened</th><th>Raised</th><th>Resolved</th></tr>
-  {% for a in resolved %}
-  <tr><td><span class="pill lvl {{ a.level.value }}">{{ a.level.value }}</span></td><td>{{ a.reason }}</td>
-    <td>{{ a.created_at | ist }}</td><td>{{ a.resolved_at | ist if a.resolved_at }}</td></tr>
-  {% endfor %}
-</table>
-{% endif %}
+    <section class="section rise" id="report">
+      <div class="board-head"><h2>Her report</h2><span class="count">live · last 14 days · every part, as on her own copy</span>
+        {% if verified %}<form method="post" action="/dashboard/mothers/{{ mother.id }}/report" target="_blank">
+          <button class="btn small secondary" title="Makes a PDF here; nothing is sent to her">Print PDF <span class="arrow">↗</span></button></form>{% endif %}</div>
+      {% if verified %}
+      <div class="card flush doc-frame">
+        <iframe src="/dashboard/mothers/{{ mother.id }}/report/view" title="{{ mother.name }}'s report" loading="lazy"
+                onload="this.style.height = this.contentDocument.documentElement.scrollHeight + 'px'"></iframe>
+      </div>
+      {% else %}
+      <div class="card empty">Her report appears here once her care plan is verified.</div>
+      {% endif %}
+    </section>
+  </div>
 
-<h2>Reports</h2>
-<p class="sub">"Her doctor" copies hold only the parts she picked with SHARE; she forwards them herself.</p>
-<table class="card" style="padding:0; overflow:hidden">
-  <tr><th>Made</th><th>For</th><th>Shows</th><th>By</th><th></th></tr>
-  {% for r in reports %}
-  <tr>
-    <td style="white-space:nowrap">{{ r.at | ist }}</td>
-    <td>{% if r.purpose == "for her doctor" %}<span class="pill active">her doctor</span>{% else %}{{ r.purpose }}{% endif %}</td>
-    <td>{{ r.shows | join(", ") }}</td>
-    <td>{{ r.by.replace("_", " ") }}</td>
-    <td>{% if r.file %}<a href="/reports/{{ r.file }}" target="_blank" rel="noopener">Open ↗</a>{% endif %}</td>
-  </tr>
-  {% else %}
-  <tr><td colspan="5" class="sub">No reports yet.</td></tr>
-  {% endfor %}
-</table>
+  <aside class="board-side">
+    <section class="rise" style="margin-bottom:18px">
+      <div class="side-card card">
+        <div class="side-head"><h3>Her schedule</h3><span class="count">set by her</span></div>
+        {% if mother.onboarding_step in ("consent", "reminders") or mother.status.value == "pending" %}
+        <p class="sub" style="margin:4px 0 14px">Not chosen yet: she picks her times when she joins, in the chat.</p>
+        {% else %}
+        <div class="sched">
+          <div><span>Morning reminder</span><b>{{ mother.morning_reminder_time | clock }}</b></div>
+          <div><span>Evening reminder</span><b>{{ mother.evening_reminder_time | clock }}</b></div>
+          <div><span>Check-in</span><b>{% if mother.checkin_enabled %}{{ mother.checkin_time | clock }} · {{ "daily" if mother.checkin_every_days == 1 else "every " ~ mother.checkin_every_days ~ " days" }}{% else %}off{% endif %}</b></div>
+          {% if mother.status.value != "active" %}<div><span>Messages</span><b>{{ mother.status.value }}</b></div>{% endif %}
+        </div>
+        <p class="fine" style="margin:10px 0 14px">She chose these when she joined. She can change them any time by telling Aaroh in the chat, e.g. "remind me at 9 at night".</p>
+        {% endif %}
+      </div>
+    </section>
+    <section class="rise">
+      <div class="side-card card">
+        {% set sent = reports | rejectattr("purpose", "equalto", "dashboard") | list %}
+        {% set printed = reports | selectattr("purpose", "equalto", "dashboard") | list %}
+        <div class="side-head"><h3>Copies she was sent</h3><span class="count">{{ sent | length }}</span></div>
+        <p class="fine" style="margin:0 0 6px">Her own copy when she sends REPORT, or a copy for her doctor with only the parts she picked (SHARE), which she forwards herself.</p>
+        {% for r in sent %}
+        <div class="side-row">
+          <div>
+            {% if r.purpose == "for her doctor" %}<span class="pill active">for her doctor</span>
+            <div class="sub" style="margin-top:6px">only: {{ r.shows | join(", ") }}</div>
+            {% else %}<span class="pill plain">her own copy</span>
+            <div class="sub" style="margin-top:6px">{{ r.shows | join(", ") }}</div>{% endif %}
+            <div class="meta">{{ r.at | ist }}</div>
+          </div>
+          {% if r.file %}<a class="btn small secondary" href="/reports/{{ r.file }}" target="_blank" rel="noopener">Open <span class="arrow">↗</span></a>{% endif %}
+        </div>
+        {% else %}
+        <div class="empty" style="padding:16px 0">Nothing sent to her yet.</div>
+        {% endfor %}
+        {% if printed %}
+        <h3 class="mono" style="margin:14px 0 2px; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--ink-3)">Printed here · not sent to her</h3>
+        {% for r in printed %}
+        <div class="side-row">
+          <div class="meta" style="margin:0">{{ r.at | ist }} · by {{ r.by.replace("_", " ") }}</div>
+          {% if r.file %}<a class="btn small secondary" href="/reports/{{ r.file }}" target="_blank" rel="noopener">Open <span class="arrow">↗</span></a>{% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="rise" style="margin-top:18px">
+      <div class="side-card card">
+        <div class="side-head"><h3>Resolved</h3></div>
+        <div id="resolved">
+          {% for a in resolved %}
+          <div class="side-row">
+            <div>
+              <span class="pill lvl {{ a.level.value }}">{{ a.level.value }}</span>
+              <div style="margin-top:6px">{{ a.reason }}</div>
+              {% if a.contacted_at %}<div class="sub">messaged {{ a.contacted_at | ist }} by {{ a.contacted_by }}</div>{% endif %}
+              {% if a.resolution %}<div class="outcome">→ {{ a.resolution }}</div>{% endif %}
+              {% if a.resolved_at %}<div class="meta">resolved {{ a.resolved_at | ist }}</div>{% endif %}
+            </div>
+          </div>
+          {% else %}
+          <div class="empty" style="padding:16px 0">Nothing resolved yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </aside>
+</div>
 {% endblock %}

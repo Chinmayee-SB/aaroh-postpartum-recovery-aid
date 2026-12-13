@@ -2,26 +2,40 @@
 {% block title %}{{ mother.name }} · plan{% endblock %}
 {% block head %}
 <style>
-  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 18px; align-items: start; margin-top: 14px; }
-  .photos { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
-  .photos img { width: 100%; border-radius: 6px; border: 1px solid var(--line); margin-bottom: 10px; display: block; }
-  .photos .zoom { font-size: 12px; color: var(--muted); }
+  .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 22px; align-items: start; margin-top: 28px; }
+  .photos { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; }
+  .photos img { width: 100%; border-radius: 10px; border: 1px solid var(--rule); margin-top: 12px; display: block; transition: transform 0.6s var(--ease), box-shadow 0.6s var(--ease); }
+  .photos a:hover img { transform: scale(1.01); box-shadow: var(--shadow-lg); }
+  #panel h2 { font-size: 22px; margin: 30px 0 14px; }
+  #panel h2:first-child { margin-top: 0; }
+  #panel .f > span { font-size: 12px; font-weight: 500; color: var(--ink-3); margin-bottom: 5px; }
+  #panel .row { background: #fffdf9; border-color: var(--rule-2); border-radius: 12px; padding: 14px 16px 4px; margin-bottom: 12px; }
+  #panel .actions { margin-top: 20px; }
   @media (max-width: 900px) { .split { grid-template-columns: 1fr; } .photos { position: static; max-height: none; } }
 </style>
 {% endblock %}
 {% block main %}
-<h1>{{ mother.name }} <span class="pill {{ stage }}">{{ {"reading": "reading papers", "review": "needs review", "failed": "reading failed"}.get(stage, stage) }}</span></h1>
-<div class="sub">{{ mother.phone }} · plan #{{ plan.id }} · uploaded {{ plan.created_at | ist }} IST</div>
+{% set stage_label = {"reading": "reading papers", "review": "needs review", "failed": "reading failed"} %}
+<a class="back" href="/dashboard/mothers/{{ mother.id }}">← {{ mother.name }}</a>
+<header class="page-head rise" style="margin-bottom:0">
+  <div>
+    <p class="eyebrow">Care plan · check against the papers</p>
+    <h1 style="font-size:clamp(32px,4vw,48px)">{{ mother.name }} <span class="pill {{ stage }}" style="vertical-align:middle">{{ stage_label.get(stage, stage) }}</span></h1>
+    <div class="mono" style="color:var(--ink-3); margin-top:10px">{{ mother.phone | phone }} · plan #{{ plan.id }} · uploaded {{ plan.created_at | ist }} IST</div>
+  </div>
+</header>
 
 <div class="split">
   <section class="card photos">
-    <strong>Discharge papers</strong>
+    <h3>Discharge papers</h3>
     {% if plan.source_photos %}
-      <div class="zoom">Click a photo to open it full size.</div>
+      <div class="sub">Click a photo to open it full size.</div>
       {% for _ in plan.source_photos %}
       <a href="/dashboard/plans/{{ plan.id }}/photos/{{ loop.index0 }}" target="_blank">
         <img src="/dashboard/plans/{{ plan.id }}/photos/{{ loop.index0 }}" alt="Discharge paper photo {{ loop.index }}"></a>
       {% endfor %}
+    {% elif not draft %}
+      <p class="sub">No photos: this plan was added for the demo, not read from papers.</p>
     {% else %}
       <p class="sub">Photos were deleted when the plan was {{ "approved" if stage == "verified" else "closed" }} (kept only until verification).</p>
     {% endif %}

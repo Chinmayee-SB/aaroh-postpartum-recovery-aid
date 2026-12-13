@@ -1,0 +1,31 @@
+{% extends "dashboard/base.html" %}
+{% block title %}How we tested{% endblock %}
+{% block main %}
+<div class="rise">
+  <header class="page-head">
+    <div>
+      <div class="eyebrow">Evaluation{% if run_at %} · run {{ run_at }}{% endif %}</div>
+      <h1>How we <em>tested</em> it</h1>
+      <p class="lede">The app's own code, run on 20 synthetic discharge cases and 30 scripted Kannada voice notes.
+        Synthetic data only, so read the limits at the end before quoting a number.</p>
+    </div>
+  </header>
+</div>
+
+{% if cards %}
+<section class="stats eval-stats rise">
+  {% for c in cards %}
+  <div class="card stat"><div class="n">{{ c.n }}</div><div class="l">{{ c.l }}</div><div class="s">{{ c.s }}</div></div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% for s in sections %}
+<section class="section rise eval-section">
+  {% if s.title %}<h2>{{ s.title }}</h2>{% endif %}
+  <div class="card prose">{{ s.html }}</div>
+</section>
+{% else %}
+<div class="card empty">No results yet. Run <code>python -m eval.run</code>.</div>
+{% endfor %}
+{% endblock %}

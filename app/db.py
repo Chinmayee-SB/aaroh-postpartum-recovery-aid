@@ -52,6 +52,9 @@ _ADDED_COLUMNS = [
     ("mother", "pending_action", "VARCHAR"),
     ("message", "attachment", "VARCHAR"),
     ("mother", "support_from", "DATE"),
+    ("alert", "contacted_at", "DATETIME"),
+    ("alert", "contacted_by", "VARCHAR"),
+    ("alert", "resolution", "VARCHAR"),
 ]
 
 

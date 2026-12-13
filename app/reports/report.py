@@ -123,11 +123,20 @@ def _medications(session: Session, mother_id: int) -> list[dict[str, Any]]:
             for m in data["medications"]]  # fmt: skip
 
 
+VISIT_STATUS = {"done": "attended", "missed": "missed", "rescheduled": "rescheduled", "cancelled": "cancelled"}
+
+
 def _appointments(session: Session, mother_id: int) -> list[dict[str, Any]]:
+    """Her visits. A past visit she did not confirm says so; a missed one is highlighted."""
     data = appointments_data(session, mother_id) or {"appointments": []}
-    return [{"title": a["title"], "date": day_en(a["date"]), "time": hm(a["time"]) if a["time"] else "",
-             "location": a["location"] or "", "status": a["status"], "upcoming": a["days_from_today"] >= 0}
-            for a in data["appointments"]]  # fmt: skip
+    rows = []
+    for a in data["appointments"]:
+        upcoming = a["days_from_today"] >= 0
+        status = VISIT_STATUS.get(a["status"]) or ("scheduled" if upcoming else "not confirmed")
+        rows.append({"title": a["title"], "date": day_en(a["date"]), "time": hm(a["time"]) if a["time"] else "",
+                     "location": a["location"] or "", "status": status, "missed": a["status"] == "missed",
+                     "upcoming": upcoming and a["status"] == "scheduled"})  # fmt: skip
+    return rows
 
 
 def _questions(session: Session, mother_id: int) -> list[dict[str, str]]:

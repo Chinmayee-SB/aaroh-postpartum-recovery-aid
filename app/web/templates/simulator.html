@@ -2,202 +2,259 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chat simulator · Aaroh</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ mother.name }} · chat · Aaroh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Noto+Sans+Kannada:wght@400;500;600&display=swap">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237a1f3d'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23f7ece6' font-family='Georgia,serif'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/aaroh.css">
   <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
   <style>
     :root {
-      --wa-header: #075e54;
-      --wa-bg: #ece5dd;
-      --wa-out: #dcf8c6;
+      --wa-head: #0d6b63;
+      --wa-wall: #efe7dc;
+      --wa-out: #d9f4dc;
       --wa-in: #ffffff;
-      --muted: #667781;
+      --wa-meta: #7b8a86;
+      --wa-tick: #34a3d9;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Noto Sans Kannada", "Noto Sans", system-ui, sans-serif;
-      background: #d1d7db;
-      display: flex;
-      justify-content: center;
-    }
+    body { min-height: 100vh; display: grid; place-items: center; padding: 24px; gap: 56px; grid-template-columns: auto; }
+    @media (min-width: 1040px) { body { grid-template-columns: 340px 410px; justify-content: center; align-items: center; } }
+
+    /* --------------------------------------------------- the note beside the phone */
+    .aside { max-width: 340px; display: none; }
+    @media (min-width: 1040px) { .aside { display: block; } }
+    .aside h1 { font-size: 44px; margin-top: 4px; }
+    .aside p { color: var(--ink-2); }
+    .aside .actions-row { margin-top: 24px; }
+    .aside dl { margin: 28px 0 0; padding-top: 18px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 13.5px; }
+    .aside dt { font: 500 12px/1.5 var(--mono); color: var(--ink); }
+    .aside dd { margin: 0; color: var(--ink-3); }
+
+    /* --------------------------------------------------- the phone */
     .phone {
-      width: 100%;
-      max-width: 480px;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background: var(--wa-bg);
-      box-shadow: 0 0 24px rgba(0, 0, 0, .15);
+      width: min(410px, 100vw - 32px); height: min(860px, calc(100vh - 48px));
+      display: flex; flex-direction: column; overflow: hidden; position: relative;
+      background: var(--wa-wall); border-radius: 44px; border: 10px solid var(--ink);
+      box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+      animation: rise 1s var(--ease) both;
     }
-    header {
-      background: var(--wa-header);
-      color: #fff;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    @media (max-width: 520px) {
+      body { padding: 0; }
+      .phone { width: 100vw; height: 100dvh; border: 0; border-radius: 0; }
     }
-    header .who { flex: 1; line-height: 1.25; }
-    header .who strong { display: block; font-size: 16px; }
-    header .who small { opacity: .8; font-size: 12px; }
+
+    header.chat-head {
+      background: var(--wa-head); color: #fff; display: flex; align-items: center; gap: 10px;
+      padding: 18px 14px 12px 8px; flex: none;
+    }
+    .chat-head .back { color: #fff; margin: 0; padding: 6px; border-radius: 50%; display: grid; place-items: center; transition: background 0.3s var(--ease); }
+    .chat-head .back:hover { background: rgba(255, 255, 255, 0.12); }
+    .chat-head .back svg { width: 22px; height: 22px; fill: currentColor; }
+    .chat-head .avatar { width: 40px; height: 40px; background: #e7f3ef; color: var(--accent-deep); font-size: 18px; }
+    .chat-head .who { flex: 1; min-width: 0; line-height: 1.25; }
+    .chat-head .who strong { display: block; font: 600 16px/1.25 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-head .who small { font: 400 12.5px/1.3 var(--mono); opacity: 0.8; }
     .badge {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: .04em;
+      font: 600 10.5px/1 var(--mono); padding: 6px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.06em;
+      background: rgba(255, 255, 255, 0.16); color: #fff; transition: background 0.4s var(--ease);
     }
-    .badge.active  { background: #25d366; color: #053b1f; }
-    .badge.paused  { background: #ffcc00; color: #4a3b00; }
-    .badge.stopped { background: #e53935; color: #fff; }
-    .badge.pending { background: #cfd8dc; color: #263238; }
-    .switch { font-size: 12px; border-radius: 6px; border: 0; padding: 2px 4px; max-width: 150px; }
-    .note {
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-      padding: 6px 12px;
-      background: #fff8c5;
+    .badge::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: #7ee2b8; }
+    .badge.paused::before { background: #ffd166; }
+    .badge.stopped::before { background: #ff8a80; }
+    .badge.pending::before { background: #cfd8dc; }
+
+    /* --------------------------------------------------- the chat */
+    #scroll {
+      flex: 1; overflow-y: auto; padding: 10px 12px 14px; overscroll-behavior: contain;
+      background-color: var(--wa-wall);
+      background-image: radial-gradient(rgba(13, 107, 99, 0.07) 1px, transparent 1.2px), radial-gradient(rgba(28, 27, 24, 0.045) 1px, transparent 1.2px);
+      background-size: 22px 22px, 22px 22px; background-position: 0 0, 11px 11px;
     }
-    #thread {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    #scroll::-webkit-scrollbar { width: 6px; }
+    #scroll::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.15); border-radius: 3px; }
+    .notice {
+      margin: 6px auto 10px; max-width: 86%; text-align: center; font-size: 12px; line-height: 1.45;
+      background: #fbf1cf; color: #5c4b14; padding: 7px 12px; border-radius: 8px; box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.08);
     }
+    #thread { display: flex; flex-direction: column; gap: 3px; }
+    .day { text-align: center; margin: 12px 0 8px; }
+    .day span { font: 500 11.5px/1 var(--sans); background: #fff; color: var(--wa-meta); padding: 6px 12px; border-radius: 8px; box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.1); text-transform: uppercase; letter-spacing: 0.03em; }
     .msg {
-      max-width: 82%;
-      padding: 6px 9px 4px;
-      border-radius: 8px;
-      white-space: pre-wrap;
-      word-wrap: break-word;
-      font-size: 14.5px;
-      line-height: 1.4;
-      box-shadow: 0 1px .5px rgba(0, 0, 0, .13);
+      position: relative; max-width: 82%; padding: 6px 9px 6px 10px; border-radius: 10px;
+      font: 400 14.5px/1.42 var(--sans); color: #111b21; word-wrap: break-word;
+      box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
     }
-    .msg.inbound  { align-self: flex-end; background: var(--wa-out); }
+    .msg.first { margin-top: 7px; }
+    .msg.inbound { align-self: flex-end; background: var(--wa-out); }
     .msg.outbound { align-self: flex-start; background: var(--wa-in); }
-    .msg .meta {
-      display: block;
-      text-align: right;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
+    .msg.first.inbound { border-top-right-radius: 0; }
+    .msg.first.outbound { border-top-left-radius: 0; }
+    .msg.first::before { content: ""; position: absolute; top: 0; width: 9px; height: 13px; }
+    .msg.first.inbound::before { right: -8px; background: var(--wa-out); clip-path: polygon(0 0, 100% 0, 0 100%); }
+    .msg.first.outbound::before { left: -8px; background: var(--wa-in); clip-path: polygon(0 0, 100% 0, 100% 100%); }
+    .msg .text { white-space: pre-wrap; }
+    .msg .text.said { font-style: italic; color: #3b4a54; }
+    .msg .meta { float: right; margin: 6px 0 -4px 12px; font: 400 11px/1 var(--sans); color: var(--wa-meta); display: inline-flex; align-items: center; gap: 3px; }
+    .msg .ticks { width: 16px; height: 10px; fill: none; stroke: var(--wa-tick); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .msg .kind { display: block; font: 600 11.5px/1.2 var(--sans); color: var(--accent); margin-bottom: 3px; }
+    .msg.safety { box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13), inset 3px 0 0 #d33a2c; }
+    .msg.safety .kind { color: #c0362a; }
+    .msg.support .kind { color: #8a6100; }
+    .msg.health_worker { background: #fff7f8; box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13), inset 3px 0 0 #9b2242; }
+    .msg.first.outbound.health_worker::before { background: #fff7f8; }
+    .msg.health_worker .kind { color: #9b2242; }
+    .heard { display: flex; align-items: center; gap: 5px; font: 500 12px/1.2 var(--sans); color: #54656f; margin-bottom: 3px; }
+    .heard svg { width: 14px; height: 14px; fill: var(--accent); }
+    .empty-chat { margin: 40% auto 0; text-align: center; color: var(--wa-meta); font-size: 14px; background: rgba(255, 255, 255, 0.7); padding: 12px 18px; border-radius: 10px; }
+    .msg.pop { animation: pop 0.5s var(--ease) both; }
+    .msg.inbound.pop { transform-origin: right bottom; }
+    .msg.outbound.pop { transform-origin: left bottom; }
+    @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+
+    /* PDF and voice note inside a bubble */
+    .docbox { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; background: #f5f6f6; border-radius: 8px; padding: 10px 12px; margin: 2px 0 4px; min-width: 230px; }
+    .docbox:hover { background: #eceff0; }
+    .docicon { font: 700 10px/1 var(--mono); color: #fff; background: #d33a2c; border-radius: 4px; padding: 9px 6px; }
+    .docbox b { display: block; font: 500 13.5px/1.3 var(--sans); }
+    .docbox small { font-size: 11.5px; color: var(--wa-meta); }
+    .vn { display: flex; align-items: center; gap: 10px; min-width: 230px; padding: 4px 2px 2px; }
+    .vn audio { display: none; }
+    .vn-play { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer; background: var(--accent); position: relative; transition: transform 0.3s var(--ease); }
+    .vn-play:hover { transform: scale(1.06); }
+    .vn-play::before { content: ""; position: absolute; left: 14px; top: 11px; border-left: 11px solid #fff; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+    .vn.playing .vn-play::before { left: 12px; top: 11px; width: 4px; height: 14px; border: 0; background: #fff; box-shadow: 8px 0 0 #fff; }
+    .vn-track { flex: 1; height: 4px; border-radius: 2px; background: #d5dcd9; position: relative; cursor: pointer; }
+    .vn-track i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); border-radius: 2px; }
+    .vn-track i::after { content: ""; position: absolute; right: -6px; top: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+    .vn-time { font: 400 11.5px/1 var(--mono); color: var(--wa-meta); min-width: 30px; }
+
+    /* typing indicator */
+    #typing { align-self: flex-start; display: none; margin-top: 8px; background: #fff; border-radius: 10px; border-top-left-radius: 0; padding: 12px 14px; box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13); width: fit-content; }
+    #typing.on { display: flex; gap: 4px; animation: pop 0.4s var(--ease) both; }
+    #typing i { width: 7px; height: 7px; border-radius: 50%; background: #9aa6a3; animation: blink 1.2s infinite; }
+    #typing i:nth-child(2) { animation-delay: 0.15s; } #typing i:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes blink { 0%, 60%, 100% { opacity: 0.3; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+
+    /* --------------------------------------------------- composer */
+    .bottom { flex: none; background: #f0ebe3; padding: 8px 8px 12px; border-top: 1px solid rgba(0, 0, 0, 0.04); }
+    .quick { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 88%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); }
+    .quick::-webkit-scrollbar { display: none; }
+    .quick button {
+      flex: none; border: 1px solid rgba(13, 107, 99, 0.25); background: #fff; color: var(--accent-deep); cursor: pointer;
+      font: 600 11.5px/1 var(--mono); letter-spacing: 0.05em; padding: 8px 12px; border-radius: 999px;
+      transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.2s var(--ease);
     }
-    .msg .kind {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: .05em;
-      color: var(--wa-header);
-      font-weight: 700;
+    .quick button:hover { background: var(--accent); color: #fff; }
+    .quick button:active { transform: scale(0.95); }
+    form.composer { display: flex; align-items: flex-end; gap: 6px; margin: 0; }
+    .box { flex: 1; display: flex; align-items: center; gap: 2px; background: #fff; border-radius: 24px; padding: 4px 6px 4px 6px; min-height: 46px; box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.08); }
+    .box input[type=text] { flex: 1; border: 0; background: transparent; box-shadow: none; padding: 8px 6px; font: 400 15px/1.3 var(--sans); }
+    .box input[type=text]:focus { box-shadow: none; }
+    .icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; color: #6b7a77; cursor: pointer; border: 0; background: transparent; flex: none; transition: background 0.3s var(--ease); }
+    .icon:hover { background: #f0f2f1; }
+    .icon svg { width: 22px; height: 22px; fill: currentColor; }
+    .round {
+      flex: none; width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
+      background: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(13, 107, 99, 0.35);
+      transition: transform 0.3s var(--ease), background 0.3s var(--ease);
     }
-    .msg.safety { border-left: 4px solid #e53935; }
-    .msg .doc { display: inline-block; margin-bottom: 4px; font-weight: 600; }
-    .empty { margin: auto; color: var(--muted); font-size: 14px; text-align: center; }
-    form {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 8px;
-      background: #f0f2f5;
-    }
-    .row { display: flex; gap: 6px; }
-    input[type=text] {
-      flex: 1;
-      padding: 10px 14px;
-      border: none;
-      border-radius: 20px;
-      font-size: 15px;
-      font-family: inherit;
-    }
-    button {
-      background: var(--wa-header);
-      color: #fff;
-      border: none;
-      border-radius: 20px;
-      padding: 0 18px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    button:disabled { opacity: .5; cursor: default; }
-    .audio-row { font-size: 12px; color: var(--muted); align-items: center; }
-    .audio-row input { font-size: 12px; }
-    #rec { padding: 4px 12px; font-size: 12px; }
-    #rec.on { background: #d93025; }
-    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chip {
-      background: #fff;
-      color: var(--wa-header);
-      border: 1px solid #cfd8dc;
-      padding: 4px 10px;
-      font-size: 12px;
-    }
+    .round:hover { transform: scale(1.05); background: var(--accent-deep); }
+    .round:disabled { opacity: 0.6; transform: none; }
+    .round svg { width: 22px; height: 22px; fill: currentColor; }
+    form.composer .send { display: none; }
+    form.composer.has-text .send { display: grid; animation: pop 0.3s var(--ease); }
+    form.composer.has-text #rec { display: none; }
+    .recording { display: none; flex: 1; align-items: center; gap: 10px; padding: 0 10px; font: 500 14px/1 var(--sans); color: #3b4a54; }
+    .recording .dot { width: 10px; height: 10px; border-radius: 50%; background: #e53935; animation: pulse 1s infinite; }
+    .recording .time { font-family: var(--mono); }
+    form.composer.rec .box > :not(.recording) { display: none; }
+    form.composer.rec .recording { display: flex; }
+    form.composer.rec #rec { background: #e53935; box-shadow: 0 2px 8px rgba(229, 57, 53, 0.4); }
   </style>
 </head>
 <body>
+  <aside class="aside rise">
+    <p class="eyebrow">Chat simulator</p>
+    <h1>{{ mother.name }}'s <em>phone</em></h1>
+    <p>You are typing as {{ mother.name }}. Every message runs through the same code as WhatsApp: speech to text, the fixed safety rules and the agent.</p>
+    <div class="actions-row">
+      <a class="btn secondary small" href="/dashboard/mothers/{{ mother.id }}">Her dashboard ↗</a>
+      <a class="btn secondary small" href="/timeline?phone={{ mother.phone | urlencode }}">Timeline ↗</a>
+    </div>
+    <dl>
+      <dt>HELP</dt><dd>what she can send</dd>
+      <dt>PAUSE · RESUME</dt><dd>stop and restart reminders</dd>
+      <dt>STOP</dt><dd>no more messages</dd>
+      <dt>REPORT</dt><dd>her one-page PDF</dd>
+      <dt>SHARE</dt><dd>pick parts for her doctor</dd>
+      <dt>🎙</dt><dd>record a Kannada voice note</dd>
+    </dl>
+    <p class="fine" style="margin-top:22px">Synthetic demo data only.</p>
+  </aside>
+
   <div class="phone">
-    <header>
-      <div class="who">
-        <strong>{{ mother.name }}</strong>
-        <small>{{ mother.phone }} · simulator ·
-          <a href="/timeline?phone={{ mother.phone | urlencode }}" target="_blank" style="color:#fff">timeline ↗</a> ·
-          <a href="/dashboard" target="_blank" style="color:#fff">dashboard ↗</a></small>
-      </div>
-      {% if mothers | length > 1 %}
-      <select class="switch" title="Switch mother" onchange="location.href='/simulator?phone=' + encodeURIComponent(this.value)">
-        {% for m in mothers %}<option value="{{ m.phone }}" {{ "selected" if m.id == mother.id }}>{{ m.name }}</option>{% endfor %}
-      </select>
-      {% endif %}
+    <header class="chat-head">
+      <a class="back" href="/dashboard/mothers/{{ mother.id }}" title="Back to the dashboard"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2Z"/></svg></a>
+      <span class="avatar">{{ mother.name[:1] | upper }}</span>
+      <div class="who"><strong>{{ mother.name }}</strong><small>{{ mother.phone | phone }}</small></div>
       <span id="status-badge" class="badge {{ mother.status.value }}">{{ mother.status.value }}</span>
     </header>
-    <div class="note">Synthetic demo data · you are typing as {{ mother.name }}</div>
 
-    <div id="thread"
-         hx-get="/simulator/thread?phone={{ mother.phone | urlencode }}"
-         hx-trigger="load, every 1s, thread-refresh from:body"
-         hx-swap="innerHTML">
+    <div id="scroll">
+      <div class="notice">🔒 Simulator with synthetic data. Messages go through the same code as WhatsApp.</div>
+      <div id="thread"
+           hx-get="/simulator/thread?phone={{ mother.phone | urlencode }}"
+           hx-trigger="load, every 1s, thread-refresh from:body"
+           hx-swap="innerHTML"></div>
+      <div id="typing" aria-label="Aaroh is typing"><i></i><i></i><i></i></div>
     </div>
 
-    <form id="composer"
-          hx-post="/simulator/send"
-          hx-encoding="multipart/form-data"
-          hx-swap="none"
-          hx-disabled-elt="find button[type=submit]"
-          hx-on::after-request="if (event.detail.successful) this.reset()">
-      <input type="hidden" name="phone" value="{{ mother.phone }}">
-      <div class="chips">
+    <div class="bottom">
+      <div class="quick" role="group" aria-label="Commands">
         {% for cmd in ["HELP", "PAUSE", "RESUME", "STOP", "REPORT", "SHARE"] %}
-        <button type="button" class="chip"
-                onclick="const f=document.getElementById('composer'); f.text.value='{{ cmd }}'; f.requestSubmit();">{{ cmd }}</button>
+        <button type="button" data-cmd="{{ cmd }}">{{ cmd }}</button>
         {% endfor %}
       </div>
-      <div class="row">
-        <input type="text" name="text" placeholder="Type a message" autocomplete="off" autofocus>
-        <button type="submit">Send</button>
-      </div>
-      <div class="row audio-row">
-        <span>Voice note:</span>
-        <button type="button" id="rec" title="Record with your microphone">🎙 Record</button>
-        <span>or</span>
-        <input type="file" name="audio" accept="audio/*">
-      </div>
-    </form>
+      <form id="composer" class="composer"
+            hx-post="/simulator/send"
+            hx-encoding="multipart/form-data"
+            hx-swap="none"
+            hx-disabled-elt="find button.send">
+        <input type="hidden" name="phone" value="{{ mother.phone }}">
+        <div class="box">
+          <label class="icon" title="Send an audio file as a voice note">
+            <svg viewBox="0 0 24 24"><path d="M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6h-1.5Z"/></svg>
+            <input type="file" name="audio" accept="audio/*" hidden>
+          </label>
+          <input type="text" name="text" placeholder="Message" autocomplete="off" autofocus>
+          <div class="recording"><span class="dot"></span><span class="time">0:00</span><span>Recording… tap ■ to send</span>
+            <button type="button" class="icon" id="discard" title="Discard"><svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12ZM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4Z"/></svg></button></div>
+        </div>
+        <button type="submit" class="round send" title="Send"><svg viewBox="0 0 24 24"><path d="M3.4 20.4 20.85 12.9a1 1 0 0 0 0-1.8L3.4 3.6a.99.99 0 0 0-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91Z"/></svg></button>
+        <button type="button" class="round" id="rec" title="Record a voice note"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z"/></svg></button>
+      </form>
+    </div>
   </div>
 
   <script>
-    // Keep the newest message in view, unless she has scrolled up to read.
+    const scroll = document.getElementById("scroll");
     const thread = document.getElementById("thread");
+    const typing = document.getElementById("typing");
+    const composer = document.getElementById("composer");
+    const text = composer.querySelector("input[name=text]");
+    const file = composer.querySelector("input[name=audio]");
+
+    // Keep the newest message in view, unless she has scrolled up to read.
     let stick = true;
-    thread.addEventListener("scroll", () => {
-      stick = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 40;
-    });
+    scroll.addEventListener("scroll", () => { stick = scroll.scrollHeight - scroll.scrollTop - scroll.clientHeight < 60; });
+    const toBottom = () => { scroll.scrollTop = scroll.scrollHeight; };
+
     // The thread is fetched every second. Redraw it only when it changed, and never while a
     // voice note is playing: a redraw replaces the player and stops the sound.
-    let lastThread = null;
+    let lastThread = null, seen = 0, lastOut = 0;
+    const ids = (sel) => [...thread.querySelectorAll(sel)].map((m) => +m.dataset.id);
     document.body.addEventListener("htmx:beforeSwap", (e) => {
       if (e.detail.target !== thread) return;
       const playing = [...thread.querySelectorAll("audio")].some((a) => !a.paused && !a.ended);
@@ -205,36 +262,91 @@
       lastThread = e.detail.serverResponse;
     });
     document.body.addEventListener("htmx:afterSwap", (e) => {
-      if (e.detail.target === thread && stick) thread.scrollTop = thread.scrollHeight;
+      if (e.detail.target !== thread) return;
+      const all = ids(".msg"), newestOut = Math.max(0, ...ids(".msg.outbound"));
+      if (seen) {  // not the first load: animate what is new, and stop "typing" once Aaroh answered
+        thread.querySelectorAll(".msg").forEach((m) => { if (+m.dataset.id > seen) m.classList.add("pop"); });
+        if (newestOut > lastOut) typing.classList.remove("on");
+      }
+      lastOut = newestOut; seen = Math.max(seen, ...all, 1);
+      if (stick) toBottom();
     });
 
+    // "Aaroh is typing…" from the moment she sends until a reply arrives (or 45 s).
+    let typingTimer;
+    function waitForReply() {
+      typing.classList.add("on"); stick = true; toBottom();
+      clearTimeout(typingTimer); typingTimer = setTimeout(() => typing.classList.remove("on"), 45000);
+      htmx.trigger(document.body, "thread-refresh");
+    }
+
+    // Send button when there is text, microphone when the box is empty (as on WhatsApp).
+    const sync = () => composer.classList.toggle("has-text", text.value.trim() !== "");
+    text.addEventListener("input", sync);
+    composer.addEventListener("htmx:afterRequest", (e) => {
+      if (!e.detail.successful) return;
+      composer.reset(); sync(); text.focus(); waitForReply();
+    });
+    composer.addEventListener("htmx:beforeRequest", (e) => { if (!text.value.trim() && !file.files.length) e.preventDefault(); });
+    file.addEventListener("change", () => { if (file.files.length) composer.requestSubmit(); });
+    document.querySelectorAll(".quick button").forEach((b) => b.addEventListener("click", () => {
+      text.value = b.dataset.cmd; sync(); composer.requestSubmit();
+    }));
+
     // Record a voice note in the browser (localhost counts as secure, so the mic works).
-    // Click once to start, again to stop and send. ffmpeg on the server converts WebM/Opus.
+    // Tap the mic to start, tap again to send; the bin discards it. ffmpeg on the server converts it.
     const rec = document.getElementById("rec");
-    let recorder = null, chunks = [];
+    const clock = composer.querySelector(".recording .time");
+    let recorder = null, chunks = [], discard = false, started = 0, tick;
+    document.getElementById("discard").addEventListener("click", () => { discard = true; recorder && recorder.stop(); });
     rec.addEventListener("click", async () => {
       if (recorder && recorder.state === "recording") { recorder.stop(); return; }
       let stream;
       try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
       catch (err) { alert("Microphone not available: " + err.message); return; }
-      chunks = [];
+      chunks = []; discard = false;
       recorder = new MediaRecorder(stream);
       recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
       recorder.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
-        rec.classList.remove("on"); rec.textContent = "🎙 Record";
+        clearInterval(tick); composer.classList.remove("rec"); rec.title = "Record a voice note";
+        if (discard || !chunks.length) return;
         const type = recorder.mimeType || "audio/webm";
         const ext = type.includes("ogg") ? "ogg" : type.includes("mp4") ? "m4a" : "webm";
         const form = new FormData();
         form.append("phone", "{{ mother.phone }}");
         form.append("audio", new Blob(chunks, { type }), "voice-note." + ext);
         const res = await fetch("/simulator/send", { method: "POST", body: form });
-        if (!res.ok) alert("Could not send the voice note (" + res.status + ")");
-        htmx.trigger(document.body, "thread-refresh");
+        if (!res.ok) { alert("Could not send the voice note (" + res.status + ")"); return; }
+        waitForReply();
       };
       recorder.start();
-      rec.classList.add("on"); rec.textContent = "■ Stop and send";
+      started = Date.now(); clock.textContent = "0:00";
+      tick = setInterval(() => { const s = Math.floor((Date.now() - started) / 1000); clock.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 250);
+      composer.classList.add("rec"); rec.title = "Stop and send";
     });
+
+    // Voice-note player in the bubbles: play/pause, progress and time.
+    const fmt = (t) => isFinite(t) ? Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0") : "0:00";
+    thread.addEventListener("click", (e) => {
+      const vn = e.target.closest(".vn"); if (!vn) return;
+      const audio = vn.querySelector("audio");
+      if (e.target.closest(".vn-track") && audio.duration) {
+        const r = vn.querySelector(".vn-track").getBoundingClientRect();
+        audio.currentTime = audio.duration * Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); return;
+      }
+      if (!e.target.closest(".vn-play")) return;
+      thread.querySelectorAll("audio").forEach((a) => { if (a !== audio) a.pause(); });
+      audio.paused ? audio.play() : audio.pause();
+    });
+    const update = (audio) => {
+      const vn = audio.closest(".vn"); if (!vn) return;
+      vn.classList.toggle("playing", !audio.paused && !audio.ended);
+      vn.querySelector(".vn-track i").style.width = (audio.duration ? (audio.currentTime / audio.duration) * 100 : 0) + "%";
+      vn.querySelector(".vn-time").textContent = fmt(audio.paused && !audio.currentTime ? audio.duration : audio.currentTime);
+    };
+    ["timeupdate", "play", "pause", "ended", "loadedmetadata"].forEach((ev) =>
+      document.addEventListener(ev, (e) => { if (e.target.tagName === "AUDIO") update(e.target); }, true));
   </script>
 </body>
 </html>

@@ -6,116 +6,201 @@
 <meta name="robots" content="noindex, nofollow">
 <title>{{ r.name }} · Aaroh report</title>
 <style>
-  @page { size: A4; margin: 12mm 13mm; }
-  body { font-family: "Noto Sans Kannada", "Noto Sans", "Helvetica Neue", Arial, sans-serif; font-size: 9.5pt;
-         color: #1f2328; line-height: 1.35; margin: 0; }
-  .page { max-width: 760px; margin: 0 auto; }
-  header { border-bottom: 2px solid #0f766e; padding-bottom: 6px; margin-bottom: 8px; display: flex;
-           justify-content: space-between; align-items: flex-end; gap: 12px; }
-  h1 { font-size: 15pt; margin: 0; color: #0f766e; }
-  .facts { font-size: 9pt; color: #444; }
-  .brand { text-align: right; font-size: 8.5pt; color: #57606a; }
-  h2 { font-size: 10.5pt; margin: 10px 0 4px; color: #0f766e; border-bottom: 1px solid #d0d7de; padding-bottom: 2px; }
-  h2 .kn { font-weight: 400; color: #57606a; font-size: 9pt; }
+  @page { size: A4; margin: 11mm 12mm 13mm;
+          @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 7.5pt "Helvetica Neue", Arial, sans-serif; color: #8a857b; } }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", "Noto Sans Kannada", Arial, sans-serif; font-size: 8.8pt; line-height: 1.38; color: #1c1b18; margin: 0; }
+  .kn, .quote { font-family: "Noto Sans Kannada", "Helvetica Neue", sans-serif; }
+  .page { max-width: 800px; margin: 0 auto; }
+
+  /* header */
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 7px; border-bottom: 2px solid #0d6b63; }
+  .eyebrow { font-size: 7.5pt; letter-spacing: 0.12em; text-transform: uppercase; color: #0d6b63; font-weight: 700; }
+  h1 { font-family: Georgia, serif; font-weight: 400; font-size: 20pt; line-height: 1.05; margin: 3px 0 0; letter-spacing: -0.01em; }
+  .made { text-align: right; font-size: 8pt; color: #6a655b; line-height: 1.5; }
+  .made b { color: #1c1b18; }
+
+  /* facts strip */
+  .facts { display: flex; gap: 6px; margin: 8px 0 0; }
+  .fact { flex: 1; background: #f6f2ea; border-radius: 5px; padding: 4px 8px; }
+  .fact .k { font-size: 7pt; letter-spacing: 0.08em; text-transform: uppercase; color: #6a655b; }
+  .fact .v { font-size: 9.2pt; font-weight: 600; margin-top: 0; }
+
+  /* at a glance */
+  .glance { margin: 8px 0 2px; border: 1px solid #e2dbcd; border-radius: 6px; padding: 5px 10px; }
+  .glance .eyebrow { margin-bottom: 2px; }
+  .glance ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 22px; }
+  .glance li { font-size: 8.8pt; }
+  .glance li b { font-weight: 700; }
+  .glance .warn { color: #b42318; }
+
+  /* sections */
+  section { margin-top: 10px; }
+  h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 3px; padding-bottom: 2px; border-bottom: 1px solid #e2dbcd;
+       font-family: Georgia, serif; font-weight: 400; font-size: 12pt; color: #08524b; }
+  h2 .kn { font-size: 9pt; color: #8a857b; font-weight: 400; }
+  h3 { font-size: 7.5pt; letter-spacing: 0.08em; text-transform: uppercase; color: #6a655b; margin: 6px 0 1px; font-weight: 700; }
+
   table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 2.5px 5px; border-bottom: 1px solid #eaeef2; vertical-align: top; }
-  th { font-size: 8pt; color: #57606a; font-weight: 600; }
-  .muted { color: #57606a; }
-  .quote { color: #57606a; font-style: italic; }
-  .lvl { font-size: 7.5pt; font-weight: 700; padding: 0 5px; border-radius: 8px; text-transform: uppercase; }
-  .lvl.emergency { background: #b42318; color: #fff; }
-  .lvl.urgent { background: #f79009; color: #fff; }
-  .lvl.unclear { background: #fff4c2; }
-  .lvl.monitor { background: #eaeef2; }
-  .empty { color: #57606a; font-style: italic; }
-  footer { margin-top: 12px; border-top: 1px solid #d0d7de; padding-top: 5px; font-size: 7.5pt; color: #57606a; }
-  .chosen { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 6px; padding: 4px 8px; margin: 0 0 8px; font-size: 8.5pt; }
-  @media screen { body { padding: 12px; font-size: 14px; background: #f5f6f7; } .page { background: #fff; padding: 18px 22px; border-radius: 10px; } }
+  th { text-align: left; font-size: 7.3pt; letter-spacing: 0.06em; text-transform: uppercase; color: #8a857b; font-weight: 700; padding: 2px 8px 2px 0; }
+  td { padding: 3px 8px 3px 0; border-top: 1px solid #efeae0; vertical-align: top; }
+  tr { page-break-inside: avoid; }
+  td.name { font-weight: 600; }
+  td.n { white-space: nowrap; }
+  .muted, tr.muted td { color: #8a857b; }
+  tr.missed td { background: #fbeae7; color: #7a1d14; }
+  tr.missed td.name { border-left: 3px solid #b42318; }
+  .quote { color: #403d36; }
+  .note { font-size: 7.8pt; color: #6a655b; margin-top: 3px; }
+  .empty { color: #8a857b; font-style: italic; padding: 2px 0; }
+
+  /* alert lines */
+  .alerts { margin: 2px 0 6px; }
+  .al { display: flex; gap: 8px; align-items: baseline; padding: 3px 0; border-top: 1px solid #efeae0; page-break-inside: avoid; }
+  .al:first-child { border-top: 0; }
+  .al .what { flex: 1; }
+  .al .when { color: #6a655b; font-size: 8.3pt; white-space: nowrap; }
+  .tag { display: inline-block; font-size: 6.8pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 1.5px 6px; border-radius: 9px; white-space: nowrap; }
+  .tag.emergency { background: #b42318; color: #fff; }
+  .tag.urgent { background: #f8e3d4; color: #b4470f; }
+  .tag.unclear { background: #f5e7c4; color: #8a6100; }
+  .tag.monitor { background: #e2e9ee; color: #3f5d73; }
+  .st { font-size: 7.6pt; color: #6a655b; white-space: nowrap; }
+  .st.open { color: #b42318; font-weight: 700; }
+
+  .checkins { display: flex; gap: 6px; margin: 2px 0 2px; }
+  .checkins .fact { flex: 0 0 auto; min-width: 110px; }
+
+  ol.qs { margin: 2px 0 0; padding: 0; list-style: none; counter-reset: q; }
+  ol.qs li { counter-increment: q; display: flex; gap: 10px; padding: 3px 0; border-top: 1px solid #efeae0; page-break-inside: avoid; }
+  ol.qs li:first-child { border-top: 0; }
+  ol.qs li::before { content: counter(q); flex: none; width: 17px; height: 17px; border-radius: 50%; background: #e6f0ee; color: #08524b; font-size: 8pt; font-weight: 700; text-align: center; line-height: 17px; }
+  ol.qs .when { margin-left: auto; color: #8a857b; font-size: 8pt; white-space: nowrap; }
+
+  .chosen { background: #e6f0ee; border-left: 3px solid #0d6b63; padding: 5px 9px; margin: 0 0 8px; font-size: 8.6pt; }
+  footer { margin-top: 10px; padding-top: 5px; border-top: 1px solid #e2dbcd; font-size: 7.4pt; color: #8a857b; line-height: 1.45; }
+
+  @media screen {
+    body { padding: 18px; font-size: 14px; background: #f1ece2; }
+    .page { background: #fff; padding: 30px 34px; border-radius: 12px; box-shadow: 0 1px 2px rgba(60, 45, 20, 0.08), 0 20px 40px -24px rgba(60, 45, 20, 0.3); }
+    h1 { font-size: 34px; } h2 { font-size: 20px; } .fact .v { font-size: 14px; }
+  }
 </style>
 </head>
 <body>
 <div class="page">
 {% if for_doctor %}
   <div class="chosen">{{ r.name }} chose to share only these parts with her doctor:
-    {% for key, en, kn in r.categories %}{{ en }}{{ ", " if not loop.last }}{% endfor %}.
+    <b>{% for key, en, kn in r.categories %}{{ en }}{{ ", " if not loop.last }}{% endfor %}</b>.
     Other parts of her record are left out.</div>
 {% endif %}
 
-<header>
+<div class="top">
   <div>
+    <div class="eyebrow">Aaroh · postpartum summary</div>
     <h1>{{ r.name }}</h1>
-    <div class="facts">
-      {% if r.age %}{{ r.age }} years · {% endif %}
-      Delivered {{ r.delivery_date or "date not recorded" }}{% if r.delivery_type %} ({{ r.delivery_type }}){% endif %}
-      {% if r.day is not none %}· day {{ r.day }} after delivery{% endif %}
-      {% if r.hospital %}<br>{{ r.hospital }}{% endif %}
-    </div>
   </div>
-  <div class="brand"><strong>Aaroh</strong> postpartum summary<br>{{ r.generated }}<br>Last {{ r.window_days }} days</div>
-</header>
+  <div class="made"><b>{{ r.generated }}</b><br>Covers the last {{ r.window_days }} days</div>
+</div>
+
+<div class="facts">
+  <div class="fact"><div class="k">Since delivery</div><div class="v">{% if r.day is not none %}Day {{ r.day }}{% else %}—{% endif %}</div></div>
+  <div class="fact"><div class="k">Delivered</div><div class="v">{{ r.delivery_date or "not recorded" }}</div></div>
+  <div class="fact" style="flex:1.4"><div class="k">Delivery</div><div class="v">{{ r.delivery_type or "—" }}</div></div>
+  {% if r.age %}<div class="fact" style="flex:0.6"><div class="k">Age</div><div class="v">{{ r.age }}</div></div>{% endif %}
+</div>
+{% if r.hospital %}<div class="note">{{ r.hospital.title() if r.hospital.isupper() else r.hospital }}</div>{% endif %}
+
+{#- At a glance: only from the parts included in this copy. -#}
+{%- set keys = r.categories | map(attribute=0) | list -%}
+{%- set ns = namespace(open=0, serious=0) -%}
+{%- for k in ("symptoms", "mood") if k in keys -%}{%- for a in r[k].alerts if a.status != "resolved" -%}
+  {%- set ns.open = ns.open + 1 -%}{%- if a.level in ("emergency", "urgent") %}{% set ns.serious = ns.serious + 1 %}{% endif -%}
+{%- endfor -%}{%- endfor -%}
+{%- set next_visit = (r.appointments | selectattr("upcoming") | first) if "appointments" in keys else none -%}
+{%- set missed_visits = (r.appointments | selectattr("missed") | list) if "appointments" in keys else [] -%}
+{% if keys %}
+<div class="glance">
+  <div class="eyebrow">At a glance</div>
+  <ul>
+    {% if "symptoms" in keys or "mood" in keys %}<li class="{{ 'warn' if ns.serious }}"><b>{{ ns.open }}</b> open safety alert{{ "s" if ns.open != 1 }}{% if ns.serious %} ({{ ns.serious }} urgent or emergency){% endif %}</li>{% endif %}
+    {% if "mood" in keys %}<li>Check-ins: <b>{{ r.mood.good }}</b> good, <b>{{ r.mood.not_good }}</b> not so good</li>{% endif %}
+    {% if missed_visits %}<li class="warn"><b>{{ missed_visits | length }}</b> missed check-up{{ "s" if missed_visits | length != 1 }}: {{ missed_visits | map(attribute="title") | join(", ") }}</li>{% endif %}
+    {% if "appointments" in keys %}<li>Next visit: <b>{% if next_visit %}{{ next_visit.title }}, {{ next_visit.date }}{% else %}none booked{% endif %}</b></li>{% endif %}
+    {% if "questions" in keys %}<li><b>{{ r.questions | length }}</b> question{{ "s" if r.questions | length != 1 }} for the doctor</li>{% endif %}
+    {% if "medications" in keys %}<li><b>{{ r.medications | selectattr("running") | list | length }}</b> medicine{{ "s" if r.medications | selectattr("running") | list | length != 1 }} running</li>{% endif %}
+  </ul>
+</div>
+{% endif %}
+
+{% macro alert_lines(alerts) -%}
+<div class="alerts">
+  {% for a in alerts %}<div class="al"><span class="tag {{ a.level }}">{{ a.level }}</span><span class="what">{{ a.reason }}</span>
+    <span class="when">{{ a.when }}</span><span class="st {{ a.status }}">{{ a.status }}</span></div>{% endfor %}
+</div>
+{%- endmacro %}
 
 {% for key, en, kn in r.categories %}
-  <h2>{{ en }} <span class="kn">· {{ kn }}</span></h2>
+<section>
+  <h2>{{ en }} <span class="kn">{{ kn }}</span></h2>
 
   {% if key == "medications" %}
     {% if r.medications %}
     <table>
-      <tr><th>Medicine</th><th>Dose</th><th>Times</th><th>Until</th><th>Notes</th></tr>
+      <tr><th style="width:34%">Medicine</th><th style="width:12%">Dose</th><th style="width:18%">Times</th><th style="width:13%">Until</th><th>How to take</th></tr>
       {% for m in r.medications %}
-      <tr{% if not m.running %} class="muted"{% endif %}><td>{{ m.name }}</td><td>{{ m.dose }}</td><td>{{ m.times }}</td>
-        <td>{{ m.until }}{% if not m.running %} (not running today){% endif %}</td><td>{{ m.instructions or "" }}</td></tr>
+      <tr{% if not m.running %} class="muted"{% endif %}><td class="name">{{ m.name }}</td><td>{{ m.dose }}</td><td>{{ m.times }}</td>
+        <td class="n">{{ m.until }}{% if not m.running %}<br><span class="st">not running today</span>{% endif %}</td><td>{{ m.instructions or "" }}</td></tr>
       {% endfor %}
     </table>
-    <div class="muted">From her verified discharge plan{% if r.verified_by %}, checked by {{ r.verified_by }}{% endif %}.</div>
+    <div class="note">From her verified discharge plan{% if r.verified_by %}, checked by {{ r.verified_by }}{% endif %}.</div>
     {% else %}<div class="empty">No verified medicines.</div>{% endif %}
 
   {% elif key == "symptoms" %}
     {% set s = r.symptoms %}
-    {% if s.alerts %}
-    <table>
-      <tr><th>Safety alert</th><th>When</th><th>Status</th></tr>
-      {% for a in s.alerts %}<tr><td><span class="lvl {{ a.level }}">{{ a.level }}</span> {{ a.reason }}</td><td>{{ a.when }}</td><td>{{ a.status }}</td></tr>{% endfor %}
-    </table>
-    {% endif %}
+    {% if s.alerts %}<h3>Safety alerts</h3>{{ alert_lines(s.alerts) }}{% endif %}
     {% if s.reported %}
+    <h3>What she reported</h3>
     <table>
-      <tr><th>She reported</th><th>Times</th><th>First – last</th><th>Severity</th><th>Her words (latest)</th></tr>
-      {% for x in s.reported %}<tr><td>{{ x.name }}</td><td>{{ x.times }}</td><td>{{ x.first }}{% if x.last != x.first %} – {{ x.last }}{% endif %}</td>
-        <td>{{ x.severity or "" }}</td><td class="quote">{{ x.quote or "" }}</td></tr>{% endfor %}
+      <tr><th style="width:22%">Symptom</th><th style="width:8%">Times</th><th style="width:24%">First – last</th><th style="width:11%">Severity</th><th>Her words (latest)</th></tr>
+      {% for x in s.reported %}<tr><td class="name">{{ x.name }}</td><td>{{ x.times }}×</td><td>{{ x.first }}{% if x.last != x.first %} – {{ x.last }}{% endif %}</td>
+        <td>{{ x.severity or "" }}</td><td class="quote">{% if x.quote %}“{{ x.quote }}”{% endif %}</td></tr>{% endfor %}
     </table>
     {% else %}<div class="empty">No symptoms reported.</div>{% endif %}
-    {% if s.absent %}<div class="muted">She said she did not have: {% for x in s.absent %}{{ x.name | lower }} ({{ x.when }}){% if not loop.last %}, {% endif %}{% endfor %}.</div>{% endif %}
+    {% if s.absent %}<div class="note">She said she did <b>not</b> have: {% for x in s.absent %}{{ x.name | lower }} ({{ x.when }}){% if not loop.last %}, {% endif %}{% endfor %}.</div>{% endif %}
 
   {% elif key == "mood" %}
     {% set m = r.mood %}
-    {% if m.alerts %}
+    <div class="checkins">
+      <div class="fact"><div class="k">Check-ins "good"</div><div class="v">{{ m.good }}</div></div>
+      <div class="fact"><div class="k">"Not so good"</div><div class="v">{{ m.not_good }}</div></div>
+      {% if m.recent %}<div class="fact" style="flex:1"><div class="k">Latest</div><div class="v" style="font-weight:400; font-size:9pt">{% for a in m.recent %}{{ a.when }}: {{ "good" if a.answer == "good" else "not so good" }}{% if not loop.last %} · {% endif %}{% endfor %}</div></div>{% endif %}
+    </div>
+    {% if m.alerts %}<h3>Safety alerts</h3>{{ alert_lines(m.alerts) }}{% endif %}
+    {% set in_alerts = m.alerts | map(attribute="reason") | join(" ") %}
+    {% set notes = [] %}{% for n in m.notes if not (n.quote and n.quote in in_alerts) %}{% set _ = notes.append(n) %}{% endfor %}
+    {% if notes %}
+    <h3>{{ "Also said" if m.alerts else "What she said" }}</h3>
     <table>
-      <tr><th>Safety alert</th><th>When</th><th>Status</th></tr>
-      {% for a in m.alerts %}<tr><td><span class="lvl {{ a.level }}">{{ a.level }}</span> {{ a.reason }}</td><td>{{ a.when }}</td><td>{{ a.status }}</td></tr>{% endfor %}
-    </table>
-    {% endif %}
-    <div>Check-ins: <strong>{{ m.good }}</strong> "good", <strong>{{ m.not_good }}</strong> "not so good"
-      {% if m.recent %}<span class="muted">(latest: {% for a in m.recent %}{{ a.when }} {{ "good" if a.answer == "good" else "not good" }}{% if not loop.last %}; {% endif %}{% endfor %})</span>{% endif %}</div>
-    {% if m.notes %}
-    <table>
-      <tr><th>She mentioned</th><th>When</th><th>Her words</th></tr>
-      {% for n in m.notes %}<tr><td>{{ n.name }}</td><td>{{ n.when }}</td><td class="quote">{{ n.quote or "" }}</td></tr>{% endfor %}
+      <tr><th style="width:26%">She mentioned</th><th style="width:18%">When</th><th>Her words</th></tr>
+      {% for n in notes %}<tr><td class="name">{{ n.name }}</td><td class="n">{{ n.when }}</td><td class="quote">{% if n.quote %}“{{ n.quote }}”{% endif %}</td></tr>{% endfor %}
     </table>
     {% endif %}
 
   {% elif key == "appointments" %}
     {% if r.appointments %}
     <table>
-      <tr><th>Visit</th><th>Date</th><th>Time</th><th>Where</th><th>Status</th></tr>
-      {% for a in r.appointments %}<tr{% if not a.upcoming %} class="muted"{% endif %}><td>{{ a.title }}</td><td>{{ a.date }}</td><td>{{ a.time }}</td><td>{{ a.location }}</td><td>{{ a.status }}</td></tr>{% endfor %}
+      <tr><th style="width:30%">Visit</th><th style="width:16%">Date</th><th style="width:10%">Time</th><th>Where</th><th style="width:12%">Status</th></tr>
+      {% for a in r.appointments %}<tr{% if a.missed %} class="missed"{% elif not a.upcoming %} class="muted"{% endif %}><td class="name">{{ a.title }}</td><td class="n">{{ a.date }}</td><td class="n">{{ a.time }}</td><td>{{ a.location }}</td><td>{% if a.missed %}<span class="tag emergency">missed</span>{% else %}<span class="st">{{ a.status }}</span>{% endif %}</td></tr>{% endfor %}
     </table>
     {% else %}<div class="empty">No visits in her plan.</div>{% endif %}
 
   {% elif key == "questions" %}
     {% if r.questions %}
-    <ol>{% for q in r.questions %}<li>{{ q.question }} <span class="muted">({{ q.when }})</span></li>{% endfor %}</ol>
+    <ol class="qs">{% for q in r.questions %}<li><span>{{ q.question }}</span><span class="when">{{ q.when }}</span></li>{% endfor %}</ol>
     {% else %}<div class="empty">No open questions.</div>{% endif %}
   {% endif %}
+</section>
 {% else %}
   <p class="empty">Nothing was shared.</p>
 {% endfor %}

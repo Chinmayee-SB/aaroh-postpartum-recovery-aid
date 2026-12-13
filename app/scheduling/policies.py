@@ -8,6 +8,10 @@ Messaging policy (docs/CLAUDE.md):
 - Check-ins are optional, at her time, every `checkin_every_days` days.
 - After she says she feels low: one small step a day for a few days (app/support/mood.py),
   the least important message when the daily limit bites.
+- Check-up visits: the evening before, the reminder adds how to get her report (REPORT /
+  SHARE). The morning after, one question: did she go? (1 yes / 2 no, read by code; "no"
+  alerts her health worker and her report shows the visit as missed). While that answer is
+  awaited, no check-in is sent, so a "1" can only mean one thing.
 - Text comes from fixed templates filled from her VERIFIED plan, never from the
   model, so a reminder cannot invent a medicine or a time.
 """
@@ -21,6 +25,7 @@ from app.models import MessageKind
 EVENING_FROM = time(17, 0)  # doses from 5 PM go in the evening message
 GRACE = timedelta(minutes=60)  # a slot missed by up to an hour (restart) still goes out
 GOOD_STREAK_FOR_LESS_OFTEN = 5
+VISIT_ASK_DAYS = 3  # ask "did you go?" up to this many days after the visit date
 
 MONTHS_KN = ["ಜನವರಿ", "ಫೆಬ್ರವರಿ", "ಮಾರ್ಚ್", "ಏಪ್ರಿಲ್", "ಮೇ", "ಜೂನ್", "ಜುಲೈ", "ಆಗಸ್ಟ್", "ಸೆಪ್ಟೆಂಬರ್",
              "ಅಕ್ಟೋಬರ್", "ನವೆಂಬರ್", "ಡಿಸೆಂಬರ್"]  # fmt: skip
@@ -65,6 +70,7 @@ class Planned:
     kind: MessageKind
     text: str
     priority: int  # lower is more important when the daily limit bites
+    pending: str | None = None  # her answer to this message is read by code ("visit:<id>")
 
 
 # ---------------------------------------------------------------- formatting
@@ -132,6 +138,9 @@ def reminder_text(name: str, doses: list[tuple[str, list[MedView]]], appts: list
         line_kn, line_en = _appt_line(appt, when_kn, when_en)
         kn.append(line_kn)
         en.append(line_en)
+    if evening and appts:  # the visit is tomorrow: how to take her report along
+        kn.append(replies.VISIT_REPORT_HINT_KN)
+        en.append(replies.VISIT_REPORT_HINT_EN)
     kn.append("ತೊಂದರೆ ಇದ್ದರೆ ಯಾವಾಗ ಬೇಕಾದರೂ ಬರೆಯಿರಿ.")
     en.append("Message me any time if something is wrong.")
     return replies.bilingual("\n".join(kn), "\n".join(en))
@@ -151,9 +160,20 @@ def due_messages(
     appts: list[ApptView],
     now: datetime,  # local (IST) time
     last_checkin_day: date | None,
+    awaiting_answer: bool = False,  # a question of ours (visit, call offer, share) waits for her answer
+    visit_pending: bool = False,  # the "did you go?" answer in particular
 ) -> list[Planned]:
     today = now.date()
     planned: list[Planned] = []
+
+    # The morning after a visit (or up to 3 days later, if something else was waiting): did she go?
+    past = sorted((a for a in appts if today - timedelta(days=VISIT_ASK_DAYS) <= a.day < today), key=lambda a: a.day)
+    if past and not awaiting_answer and _within(mother.morning, now):
+        a = past[0]
+        planned.append(Planned(
+            key=f"visit-{a.id}", kind=MessageKind.reminder, priority=1, pending=f"visit:{a.id}",
+            text=replies.VISIT_ASK.format(name=mother.name, title=a.title, day_kn=day_kn(a.day), day_en=day_en(a.day)),
+        ))  # fmt: skip
 
     if _within(mother.morning, now):
         doses = _doses(meds, today, evening=False)
@@ -173,7 +193,7 @@ def due_messages(
                 text=reminder_text(mother.name, doses, tomorrows, evening=True),
             ))  # fmt: skip
 
-    if mother.checkin_enabled and mother.checkin_time and _within(mother.checkin_time, now):
+    if mother.checkin_enabled and mother.checkin_time and not visit_pending and _within(mother.checkin_time, now):
         every = max(1, mother.checkin_every_days)
         if last_checkin_day is None or (today - last_checkin_day).days >= every:
             planned.append(Planned(key=f"checkin-{today}", kind=MessageKind.checkin, priority=3,

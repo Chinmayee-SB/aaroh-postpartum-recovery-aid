@@ -3,7 +3,10 @@
 SYNTHETIC DATA ONLY: no real patient, phone number or hospital record.
 
     python -m data.synthetic.seed          # add Lakshmi if missing
-    python -m data.synthetic.seed --reset  # wipe the app DB and re-seed
+    python -m data.synthetic.seed --reset  # wipe the app DB, conversation memory and PDFs; re-seed
+                                           # (stop the server first: it holds the memory DB open)
+    python -m data.synthetic.seed --reset --demo   # ... plus Pooja and Ramya with a week of history
+                                                   # (data/synthetic/demo_history.py; no Gemini quota)
 
 The app also calls `seed_demo` on startup when Lakshmi is missing.
 """
@@ -11,8 +14,9 @@ The app also calls `seed_demo` on startup when Lakshmi is missing.
 import argparse
 from datetime import date, time
 
-from sqlmodel import Session, SQLModel, select
+from sqlmodel import Session, select
 
+from app.config import get_settings
 from app.db import get_engine, init_db
 from app.models import (
     Appointment,
@@ -182,16 +186,36 @@ def seed_demo(session: Session) -> Mother:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--reset", action="store_true", help="drop all app tables first")
+    parser.add_argument("--demo", action="store_true", help="also add Pooja and Ramya with a week of history")
     args = parser.parse_args()
+    if args.demo:
+        import os
+
+        os.environ["SCHEDULER_ENABLED"] = "false"  # the history sends its own reminders, dated in the past
 
     if args.reset:
-        import app.models  # noqa: F401
+        from sqlalchemy import MetaData
 
-        SQLModel.metadata.drop_all(get_engine())
+        # Every table in the file, including ones from older versions of the app
+        # (e.g. share_link) that still point at mother: read them from the database,
+        # then drop them in the right order.
+        existing = MetaData()
+        existing.reflect(get_engine())
+        existing.drop_all(get_engine())
+        settings = get_settings()
+        memory = settings.memory_db_path
+        for path in (memory, memory.with_name(memory.name + "-wal"), memory.with_name(memory.name + "-shm")):
+            path.unlink(missing_ok=True)  # LangGraph conversation memory (synthetic chats only)
+        for pdf in settings.reports_dir.glob("*.pdf"):
+            pdf.unlink()
     init_db()
     with Session(get_engine()) as session:
         mother = seed_demo(session)
         print(f"Seeded {mother.name} ({mother.phone}), status={mother.status.value}")
+    if args.demo:
+        from data.synthetic.demo_history import seed_history
+
+        seed_history()
 
 
 if __name__ == "__main__":

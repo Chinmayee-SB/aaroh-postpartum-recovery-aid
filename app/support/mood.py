@@ -19,7 +19,7 @@ from sqlmodel import Session, col, select
 from app.agent import replies
 from app.audit import audit
 from app.config import get_settings
-from app.models import Alert, AlertLevel, AlertStatus, Message, Mother
+from app.models import Alert, AlertLevel, AlertStatus, AuditLog, Message, Mother
 
 SUPPORT_DAYS = 5  # small steps on the days after she said she feels low
 SUPPORT_TIME = time(11, 0)  # mid-morning: after the morning reminder, before the check-in
@@ -56,6 +56,27 @@ def call_requested(session: Session, mother_id: int) -> bool:
     ).first() is not None  # fmt: skip
 
 
+def offer_call(session: Session, mother: Mother, about: str) -> bool:
+    """Arm "send 1 for a call" unless another question is waiting for her answer (SHARE, or a
+    check-in, whose "1" means "good") or she already has a call request open. `about` goes
+    into the call request. Caller commits."""
+    assert mother.id is not None
+    if mother.pending_action is not None or mother.checkin_pending_at is not None or call_requested(session, mother.id):
+        return False
+    mother.pending_action = "call_offer"
+    session.add(mother)
+    audit(session, actor="system", action="call.offered", mother_id=mother.id, detail={"about": about})
+    return True
+
+
+def _offer_topic(session: Session, mother_id: int) -> str:
+    entry = session.exec(
+        select(AuditLog).where(AuditLog.mother_id == mother_id, AuditLog.action == "call.offered")
+        .order_by(col(AuditLog.id).desc())
+    ).first()  # fmt: skip
+    return str(entry.detail.get("about") or "how she is") if entry else "how she is"
+
+
 def start(session: Session, mother: Mother, today: date | None = None) -> MoodSupport:
     """Call offer, voice note and small steps. Caller commits."""
     assert mother.id is not None
@@ -64,8 +85,9 @@ def start(session: Session, mother: Mother, today: date | None = None) -> MoodSu
     if CALM_VOICE.exists() and not _voice_sent_today(session, mother.id, today):
         support.audio = CALM_VOICE
         support.lines.append(replies.CALM_VOICE_INTRO)
-    if mother.pending_action is None and not call_requested(session, mother.id):
-        mother.pending_action = "call_offer"
+    elif CALM_VOICE.exists():  # already sent today: no second copy, but say where it is
+        support.lines.append(replies.CALM_VOICE_AGAIN)
+    if offer_call(session, mother, "feeling low"):
         support.lines.append(replies.CALL_OFFER)
     if mother.support_from is None or (today - mother.support_from).days > SUPPORT_DAYS:
         mother.support_from = today
@@ -86,8 +108,9 @@ def handle_call_answer(session: Session, mother: Mother, text: str | None) -> re
         return None
     from app.safety.actions import flag_for_health_worker  # local: actions imports this module
 
+    about = _offer_topic(session, mother.id)
     flag_for_health_worker(session, mother_id=mother.id, level=AlertLevel.urgent, rule_id=CALL_RULE,
-                           reason="Call requested: she is feeling low and asked a health worker to call her.")  # fmt: skip
+                           reason=f"Call requested: she asked a health worker to call her ({about}).")  # fmt: skip
     return replies.Reply(replies.CALL_REQUESTED)
 
 

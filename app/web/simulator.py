@@ -40,10 +40,7 @@ def simulator_page(
     request: Request, phone: str | None = None, session: Session = Depends(get_session)
 ) -> HTMLResponse:
     mother = _mother_or_404(session, phone)
-    mothers = session.exec(select(Mother).order_by(col(Mother.id))).all()
-    return templates.TemplateResponse(
-        request, "simulator.html", {"mother": mother, "mothers": mothers}
-    )
+    return templates.TemplateResponse(request, "simulator.html", {"mother": mother})
 
 
 @router.get("/thread", response_class=HTMLResponse)

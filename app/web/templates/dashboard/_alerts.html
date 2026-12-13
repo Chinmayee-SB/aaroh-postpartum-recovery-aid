@@ -1,23 +1,68 @@
-{# Alerts not yet resolved, most serious first. `alerts`, `names` (optional), `back`. #}
-<table class="card alerts" style="padding:0; overflow:hidden">
-  <tr><th>Level</th>{% if names %}<th>Mother</th>{% endif %}<th>What happened</th><th>When</th><th>Status</th><th></th></tr>
+{#- Alerts not yet resolved, most serious first.
+    Needs: `alerts`, `back` (page to return to), `oob` (other parts of the page to refresh),
+    `resolutions`; `names` + `phones` on the home page, `mother` on her page. Each action
+    swaps this list in place (HTMX) and still works as a plain form without JavaScript. -#}
+{%- set notes = {
+  "sent": ("ok", "Message sent. It is in her chat now, from you, not from Aaroh."),
+  "outside_window": ("err", "Not sent: on WhatsApp we can write to her only within 24 hours of her last message. Please call her instead."),
+  "failed": ("err", "Not sent: the message could not be delivered. Please call her, and check the server log."),
+  "empty": ("warn", "Write a message first."),
+} -%}
+<div id="attention" class="alert-list">
+  {% if contact in notes %}<div class="alert {{ notes[contact][0] }} rise-one" role="status">{{ notes[contact][1] }}</div>{% endif %}
   {% for a in alerts %}
-  <tr class="lvl-{{ a.level.value }}">
-    <td><span class="pill lvl {{ a.level.value }}">{{ a.level.value }}</span></td>
-    {% if names %}<td><a href="/dashboard/mothers/{{ a.mother_id }}"><strong>{{ names.get(a.mother_id, a.mother_id) }}</strong></a></td>{% endif %}
-    <td>{{ a.reason }}{% if a.rule_id %}<div class="sub">rule {{ a.rule_id }}</div>{% endif %}</td>
-    <td style="white-space:nowrap">{{ a.created_at | ist }}</td>
-    <td>{{ a.status.value }}</td>
-    <td style="white-space:nowrap">
-      {% if a.status.value == "open" %}
-      <form method="post" action="/dashboard/alerts/{{ a.id }}/acknowledge" style="display:inline">
-        <input type="hidden" name="next_page" value="{{ back }}"><button class="btn secondary small">Acknowledge</button></form>
-      {% endif %}
-      <form method="post" action="/dashboard/alerts/{{ a.id }}/resolve" style="display:inline">
-        <input type="hidden" name="next_page" value="{{ back }}"><button class="btn secondary small">Resolve</button></form>
-    </td>
-  </tr>
+  {%- set who = names.get(a.mother_id, "her") if names else mother.name -%}
+  {%- set phone = phones.get(a.mother_id) if phones else mother.phone -%}
+  {%- set swap = 'hx-target="#attention" hx-select="#attention" hx-swap="outerHTML swap:350ms" hx-select-oob="' ~ oob ~ '"' -%}
+  {%- set wait = waiting_minutes(a) -%}
+  <article class="card alert-item {{ a.level.value }} {{ a.status.value }}{{ ' overdue' if is_overdue(a) }}" id="alert-{{ a.id }}">
+    <div class="alert-main">
+      <span class="pill lvl {{ a.level.value }}">{{ a.level.value }}</span>
+      <div>
+        <div class="what">{% if names %}<a href="/dashboard/mothers/{{ a.mother_id }}">{{ who }}</a> · {% endif %}{{ a.reason }}</div>
+        <div class="meta">{% if wait is not none %}<span class="waiting{{ ' late' if is_overdue(a) }}" data-created="{{ a.created_at.isoformat(timespec='seconds') }}{{ 'Z' if not a.created_at.tzinfo }}" data-late="{{ overdue_after(a) }}" title="Not opened yet. Acknowledge or message her to stop the clock.">waiting {{ waited(wait) }}</span> · {% endif %}{{ a.created_at | ist }}{% if a.rule_id %} · rule {{ a.rule_id }}{% endif %}
+          {%- if a.contacted_at %} · <span class="done">✓ messaged {{ a.contacted_at | ist }} by {{ a.contacted_by }} · <a href="/simulator?phone={{ phone | urlencode }}" target="_blank">see chat ↗</a></span>
+          {%- elif a.status.value == "acknowledged" %} · <span class="done">✓ seen</span>{% endif %}</div>
+      </div>
+      <div class="acts">
+        <button type="button" class="btn small" data-panel="msg">{{ "Message again" if a.contacted_at else "Message her" }}</button>
+        {% if phone %}<a class="btn small secondary" href="tel:{{ phone }}" title="Call {{ phone }}">Call</a>{% endif %}
+        {% if a.status.value == "open" %}
+        <form method="post" action="/dashboard/alerts/{{ a.id }}/acknowledge" hx-post="/dashboard/alerts/{{ a.id }}/acknowledge" {{ swap | safe }}>
+          <input type="hidden" name="next_page" value="{{ back }}"><button class="btn secondary small">Acknowledge</button></form>
+        {% endif %}
+        <button type="button" class="btn small secondary" data-panel="resolve">Resolve</button>
+      </div>
+    </div>
+
+    <form class="panel" data-name="msg" hidden method="post" action="/dashboard/alerts/{{ a.id }}/message"
+          hx-post="/dashboard/alerts/{{ a.id }}/message" {{ swap | safe }}>
+      <input type="hidden" name="next_page" value="{{ back }}">
+      <label class="field" style="margin:0"><span>Message to {{ who.split()[0] if who else "her" }} <span class="sub">· goes to her chat from you, not from Aaroh</span></span>
+        <textarea name="text" rows="5" maxlength="1000">{{ health_worker_hello(who.split()[0] if who else "") }}</textarea></label>
+      <div class="panel-row">
+        <input type="text" name="sender" placeholder="Your name and role, e.g. S. Kavya, ASHA" data-remember="sender" maxlength="80" autocomplete="name">
+        <button class="btn" type="submit">Send to her chat</button>
+        <button class="btn secondary" type="button" data-panel="msg">Cancel</button>
+      </div>
+      <p class="note">Edit it as you like. Her reply comes back to Aaroh as usual, so follow up by phone if she needs you.</p>
+    </form>
+
+    <form class="panel" data-name="resolve" hidden method="post" action="/dashboard/alerts/{{ a.id }}/resolve"
+          hx-post="/dashboard/alerts/{{ a.id }}/resolve" {{ swap | safe }}
+          hx-on::before-request="this.closest('.alert-item').classList.add('leaving')">
+      <input type="hidden" name="next_page" value="{{ back }}">
+      <span style="font-size:13px; font-weight:500; color:var(--ink-2)">What happened?</span>
+      <div class="choices">
+        {% for r in resolutions %}<label class="choice"><input type="radio" name="resolution" value="{{ r }}" required {{ "checked" if loop.first }}><span>{{ r }}</span></label>{% endfor %}
+      </div>
+      <div class="panel-row">
+        <button class="btn" type="submit">Mark resolved</button>
+        <button class="btn secondary" type="button" data-panel="resolve">Cancel</button>
+      </div>
+    </form>
+  </article>
   {% else %}
-  <tr><td colspan="6" class="sub">Nothing needs attention.</td></tr>
+  <div class="card empty"><span class="tick">✓</span>Nothing needs attention.</div>
   {% endfor %}
-</table>
+</div>

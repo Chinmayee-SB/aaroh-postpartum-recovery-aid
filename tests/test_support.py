@@ -67,6 +67,7 @@ def test_voice_note_at_most_once_a_day(client: TestClient, session: Session, fak
     _send(client, "no")  # declines the call; the offer lapses
     _feel_low(client, fake_llm, "innu bejaru")
     assert sum(1 for m in _out(session) if m.attachment == CALM_VOICE.name) == 1
+    assert replies.CALM_VOICE_AGAIN in _out(session)[-1].body  # she is pointed back to it instead
 
 
 def test_one_asks_for_a_call(client: TestClient, session: Session, fake_llm: FakeChatModel) -> None:
@@ -158,3 +159,42 @@ def test_whatsapp_sends_the_voice_note_as_audio(engine: Any, session: Session, w
     uploaded, sent = whatsapp
     assert uploaded == {"uploaded": CALM_VOICE.name, "mime": "audio/ogg"}
     assert sent["type"] == "audio" and sent["audio"] == {"id": "media-fake"}
+
+
+# ---------------------------------------------------------------- everyday symptoms
+
+
+def _say_symptom(client: TestClient, fake_llm: FakeChatModel, words: str = "bennu novu, vomit aaytu") -> None:
+    fake_llm.extraction = [extracted("other", quote="bennu novu", symptom="back pain"), extracted("constipation", quote="vomit")]
+    fake_llm.agent_responses = [AIMessage(content="ಬೆನ್ನು ನೋವು ಕಷ್ಟ.\n\nBack pain and vomiting together must be tiring.")]
+    _send(client, words)
+
+
+def test_everyday_symptom_is_noted_with_a_call_offer(client: TestClient, session: Session, fake_llm: FakeChatModel) -> None:
+    _say_symptom(client, fake_llm)
+    reply = _out(session)[-1].body
+    assert reply.startswith("ಬೆನ್ನು ನೋವು ಕಷ್ಟ.") and reply.rstrip().endswith(replies.SYMPTOM_NOTED_CALL)
+    assert _lakshmi(session).pending_action == "call_offer"
+    assert session.exec(select(Alert)).first() is None  # noted, not an alert: nothing is claimed that did not happen
+    system = fake_llm.agent_inputs[-1][0].content
+    assert replies.SYMPTOM_NOTED_CALL in system  # the agent is told not to repeat it
+
+    _send(client, "1")
+    assert _out(session)[-1].body == replies.CALL_REQUESTED
+    call = session.exec(select(Alert).where(Alert.rule_id == "CALL-REQUEST")).one()
+    assert call.level == AlertLevel.urgent and "back pain, constipation" in call.reason.lower()
+
+    _say_symptom(client, fake_llm, "innu bennu novu")  # a call is already coming: noted only
+    assert _out(session)[-1].body.rstrip().endswith(replies.SYMPTOM_NOTED)
+
+
+def test_symptom_during_a_checkin_makes_one_mean_call(client: TestClient, session: Session, fake_llm: FakeChatModel) -> None:
+    mother = _lakshmi(session)
+    mother.checkin_pending_at = utcnow()
+    session.add(mother)
+    session.commit()
+    _say_symptom(client, fake_llm)  # her own words close the check-in, so "1" cannot be read two ways
+    mother = _lakshmi(session)
+    assert mother.checkin_pending_at is None and mother.pending_action == "call_offer"
+    _send(client, "1")
+    assert _out(session)[-1].body == replies.CALL_REQUESTED

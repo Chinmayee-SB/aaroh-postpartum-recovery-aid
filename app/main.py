@@ -1,17 +1,20 @@
 """FastAPI app. Run as a single process: uvicorn app.main:app --port 8000"""
 
 import logging
+from pathlib import Path
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session
 
 from app.config import get_settings
 from app.db import get_engine, init_db
 from app.scheduling import scheduler
 from app.web.dashboard import router as dashboard_router
+from app.web.evaluation import router as evaluation_router
 from app.web.reports import router as reports_router
 from app.web.simulator import router as simulator_router
 from app.web.simulator import timeline_router
@@ -41,7 +44,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Aaroh", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "web" / "static"), name="static")
 app.include_router(dashboard_router)
+app.include_router(evaluation_router)
 app.include_router(simulator_router)
 app.include_router(whatsapp_router)
 app.include_router(timeline_router)

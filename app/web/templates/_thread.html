@@ -1,16 +1,28 @@
-{% for m in messages %}
-<div class="msg {{ m.direction.value }} {{ m.kind.value }}">
-  {%- if m.direction.value == "outbound" and m.kind.value not in ("reply",) -%}
-  <span class="kind">{{ m.kind.value }}</span>
-{% endif -%}
-  {%- if m.media_type == "application/pdf" and m.attachment %}<a class="doc" href="/reports/{{ m.attachment }}" target="_blank" rel="noopener">📄 Aaroh-report.pdf</a>
-{% elif m.media_type == "audio/ogg" and m.direction.value == "outbound" and m.attachment %}<audio controls preload="none"><source src="/support/{{ m.attachment|replace('.ogg', '.m4a') }}" type="audio/mp4"><source src="/support/{{ m.attachment }}" type="audio/ogg"></audio>
-{% elif m.media_type and m.media_type.startswith("audio") %}🎤 Voice note{% if m.body %}
-{% endif %}{% elif m.media_type %}📎 {{ m.media_type }}{% if m.body %}
-{% endif %}{% endif -%}
-  {{ m.body }}<span class="meta">{{ m.created_at | ist }}</span>
+{#- The chat, redrawn by the simulator page when it changes. Her messages on the right. -#}
+{%- set labels = {"safety": "Safety message", "reminder": "Reminder", "checkin": "Check-in", "support": "A small step", "report": "Report", "consent": "Aaroh", "health_worker": "🩺 Your health worker"} -%}
+{%- for m in messages -%}
+{%- set day = m.created_at | ist_day -%}
+{%- set prev = loop.previtem -%}
+{%- if loop.first or day != (prev.created_at | ist_day) %}
+<div class="day"><span>{{ day }}</span></div>
+{%- endif %}
+{%- set first = loop.first or prev.direction != m.direction or day != (prev.created_at | ist_day) %}
+<div class="msg {{ m.direction.value }} {{ m.kind.value }}{{ ' first' if first }}" data-id="{{ m.id }}">
+  {%- if m.direction.value == "outbound" and m.kind.value in labels %}<span class="kind">{{ labels[m.kind.value] }}</span>{% endif -%}
+  {%- if m.media_type == "application/pdf" and m.attachment -%}
+  <a class="docbox" href="/reports/{{ m.attachment }}" target="_blank" rel="noopener"><span class="docicon">PDF</span><span><b>Aaroh-report.pdf</b><small>PDF document · tap to open</small></span></a>
+  {%- elif m.media_type == "audio/ogg" and m.direction.value == "outbound" and m.attachment -%}
+  <div class="vn"><button class="vn-play" type="button" aria-label="Play voice note"></button><div class="vn-track"><i></i></div><span class="vn-time">0:00</span>
+    <audio preload="metadata"><source src="/support/{{ m.attachment | replace('.ogg', '.m4a') }}" type="audio/mp4"><source src="/support/{{ m.attachment }}" type="audio/ogg"></audio></div>
+  {%- elif m.media_type and m.media_type.startswith("audio") -%}
+  <span class="heard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z"/></svg>Voice note{% if m.body %} · heard as{% endif %}</span>
+  {%- elif m.media_type -%}
+  <span class="heard">📎 {{ m.media_type }}</span>
+  {%- endif -%}
+  {%- if m.body %}<div class="text{{ ' said' if m.media_type and m.media_type.startswith('audio') and m.direction.value == 'inbound' }}">{{ m.body }}</div>{% endif -%}
+  <span class="meta">{{ m.created_at | ist_time }}{% if m.direction.value == "inbound" %}<svg class="ticks" viewBox="0 0 18 11" aria-label="delivered"><path d="M1 6l3 3L11 2M7 9l1 1 7-8"/></svg>{% endif %}</span>
 </div>
-{% else %}
-<div class="empty">No messages yet. Try typing HELP.</div>
-{% endfor %}
+{%- else %}
+<div class="empty-chat">No messages yet.<br>Try <b>HELP</b> below.</div>
+{%- endfor %}
 <span id="status-badge" hx-swap-oob="true" class="badge {{ mother.status.value }}">{{ mother.status.value }}</span>

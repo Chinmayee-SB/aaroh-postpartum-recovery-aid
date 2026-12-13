@@ -338,6 +338,22 @@ def test_flag_for_health_worker_tool(client: TestClient, session: Session, fake_
     assert _last_reply(session).body == "A health worker will contact you."
 
 
+
+def test_flag_reason_never_names_a_condition(client: TestClient, session: Session, fake_llm: FakeChatModel) -> None:
+    from app.agent.tools import plain_reason
+
+    assert plain_reason("No transport to the hospital") == "No transport to the hospital"
+    assert plain_reason("She cries a lot and does not want to talk (possible postpartum depression).") == \
+        "She cries a lot and does not want to talk."  # fmt: skip
+    assert plain_reason("Signs of infection at the wound", "stitches smell bad") == \
+        'Aaroh flagged her message for a follow-up. Her words: "stitches smell bad"'  # fmt: skip
+
+    call = {"name": "flag_for_health_worker", "id": "c1", "args": {"reason": "Likely PPD, needs screening"}}
+    fake_llm.agent_responses = [AIMessage(content="", tool_calls=[call]), AIMessage(content="I have told your health worker.")]
+    _send(client, "yaarigu maatadoke ishta illa")
+    (alert,) = _alerts(session)
+    assert alert.reason == 'Aaroh flagged her message for a follow-up. Her words: "yaarigu maatadoke ishta illa"'
+
 def test_timeline_shows_alerts_and_rule_label(
     client: TestClient, session: Session, fake_llm: FakeChatModel
 ) -> None:
